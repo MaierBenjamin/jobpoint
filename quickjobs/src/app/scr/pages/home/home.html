@@ -1,52 +1,71 @@
 <div class="page">
-  <header class="topbar">
-    <div class="left">
-      <button class="icon-btn">☰</button>
-      <button class="icon-btn">✉</button>
-    </div>
 
-    <div class="brand">Quick-Jobs</div>
+  <header class="header">
+    <div class="logo">Quick-Jobs</div>
 
-    <button class="avatar">
-      <img src="https://i.pravatar.cc/80?img=12" alt="Profil" />
+    <button class="login-btn" routerLink="/login">
+      Login
     </button>
-
-    <div class="search-wrap">
-      <input class="search" type="text" placeholder="Suchen…" />
-    </div>
   </header>
 
-  <main class="content">
-    <p class="headline">Schnell Jobs finden. Einfach Jobs erstellen.</p>
 
-    <div class="cta-row">
-      <button class="cta">Job finden</button>
-      <button class="cta">Job erstellen</button>
+
+  <main class="content">
+
+    <div class="claim">
+      Schnell Jobs finden. Einfach Jobs erstellen.
     </div>
 
-    <h2 class="section-title">Angesagte Jobs!</h2>
 
-    <section class="carousel">
-      <button class="nav left" (click)="prev()">‹</button>
+    <div class="button-row">
+      <button class="main-btn" routerLink="/all-jobs">
+        Job finden
+      </button>
 
-      <div class="track">
+      <button class="main-btn" routerLink="/job-create">
+        Job erstellen
+      </button>
+    </div>
+
+
+
+    <h1 class="title">Angesagte Jobs!</h1>
+
+
+    <div class="carousel">
+
+      <!-- Pfeil links -->
+      <button class="arrow left" (click)="prev()">
+        ‹
+      </button>
+
+     
+      <div class="cards">
+
         <div
           class="card"
-          *ngFor="let item of visibleItems"
+          *ngFor="let card of visible; let i = index"
+          [class.active]="i === 1"
         >
-          <div class="card-overlay">
-            <div class="card-title">{{ item.title }}</div>
-          </div>
+          <img [src]="card.img" [alt]="card.title">
         </div>
+
       </div>
 
-      <button class="nav right" (click)="next()">›</button>
-    </section>
+      <!-- Pfeil rechts -->
+      <button class="arrow right" (click)="next()">
+        ›
+      </button>
+
+    </div>
+
   </main>
 
+
   <footer class="footer">
-    <a>Über Uns</a>
-    <a>AGB</a>
-    <a>Kontakt</a>
+    <a routerLink="/about">Über Uns</a>
+    <a routerLink="/agb">AGB</a>
+    <a routerLink="/contact">Kontakt</a>
   </footer>
+
 </div>

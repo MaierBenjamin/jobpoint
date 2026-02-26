@@ -1,11 +1,7 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  {
-    path: '',
-    loadComponent: () =>
-      import('./scr/pages/home/home').then(m => m.Home),
-  },
+  
 
   {
     path: 'login',
@@ -61,4 +57,12 @@ export const routes: Routes = [
   },
 
   { path: '**', redirectTo: '' },
+
+ {
+    path: '',
+    loadComponent: () =>
+      import('./scr/pages/home/home').then(m => m.HomeComponent),
+  },
+   
+  
 ];

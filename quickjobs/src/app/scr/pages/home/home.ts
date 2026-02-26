@@ -1,32 +1,43 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
+
+type JobCard = {
+  title: string;
+  img: string;
+};
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
 })
-export class Home {
-  items = [
-    { title: 'Haushaltshilfe', img: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952' },
-    { title: 'Gartenarbeit', img: 'https://images.unsplash.com/photo-1599687351724-dfa3c4ff81b1' },
-    { title: 'Umzugshilfe', img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c' },
-    { title: 'Hundesitting', img: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b' },
+export class HomeComponent {
+  cards: JobCard[] = [
+    { title: 'Haushalt', img: 'assets/img/household.jpg' },
+    { title: 'Garten', img: 'assets/img/mower.jpg' },
+    { title: 'Umzug', img: 'assets/img/moving.jpg' },
+    { title: 'Hund', img: 'assets/img/dog.jpg' },
   ];
 
-  index = 0;
+  private centerIndex = 1;
 
-  get visibleItems() {
-    return this.items.slice(this.index, this.index + 3);
+  prev(): void {
+    this.centerIndex = (this.centerIndex - 1 + this.cards.length) % this.cards.length;
   }
 
-  next() {
-    if (this.index < this.items.length - 3) this.index++;
+  next(): void {
+    this.centerIndex = (this.centerIndex + 1) % this.cards.length;
   }
 
-  prev() {
-    if (this.index > 0) this.index--;
+  get visible(): JobCard[] {
+    if (this.cards.length <= 3) return this.cards;
+
+    const leftIndex = (this.centerIndex - 1 + this.cards.length) % this.cards.length;
+    const rightIndex = (this.centerIndex + 1) % this.cards.length;
+
+    return [this.cards[leftIndex], this.cards[this.centerIndex], this.cards[rightIndex]];
   }
 }
