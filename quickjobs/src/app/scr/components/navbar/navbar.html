@@ -1,1 +1,21 @@
-<p>navbar works!</p>
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" routerLink="/">
+      <span class="brand__badge">QuickJobs</span>
+    </a>
+
+    <nav class="links">
+      <a routerLink="/jobs" routerLinkActive="is-active" class="link">Jobs</a>
+      <a routerLink="/jobs/create" routerLinkActive="is-active" class="link">Erstellen</a>
+      <a routerLink="/chat" routerLinkActive="is-active" class="link">Chat</a>
+      <a routerLink="/dashboard" routerLinkActive="is-active" class="link">Dashboard</a>
+      <a routerLink="/settings" routerLinkActive="is-active" class="link">Settings</a>
+    </nav>
+
+    <div class="actions">
+      <a class="avatar" routerLink="/profile" aria-label="Profil">
+        <img class="avatar__img" [src]="avatarSrc" [alt]="avatarAlt" />
+      </a>
+    </div>
+  </div>
+</header>
