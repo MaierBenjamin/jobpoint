@@ -67,6 +67,24 @@ export const routes: Routes = [
       import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
   },  
 
+    {
+    path: 'kontakt',
+    loadComponent: () =>
+      import('./scr/pages/kontakt/kontakt').then(m => m.Kontakt),
+  },  
+
+    {
+    path: 'datenschutz',
+    loadComponent: () =>
+      import('./scr/pages/datenschutz/datenschutz').then(m => m.Datenschutz),
+  },  
+
+      {
+    path: 'agb',
+    loadComponent: () =>
+      import('./scr/pages/agb/agb').then(m => m.Agb),
+  },  
+
   {
     path: '',
     loadComponent: () =>
