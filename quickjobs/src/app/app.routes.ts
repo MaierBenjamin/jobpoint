@@ -62,6 +62,12 @@ export const routes: Routes = [
   },
 
   {
+    path: 'ueber-uns',
+    loadComponent: () =>
+      import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
+  },  
+
+  {
     path: '',
     loadComponent: () =>
       import('./scr/pages/home/home').then(m => m.HomeComponent),
