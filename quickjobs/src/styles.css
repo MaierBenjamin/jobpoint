@@ -4,6 +4,10 @@
   min-height: 100vh;
 }
 
+body {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
 app-footer {
   margin-top: auto;
 }
