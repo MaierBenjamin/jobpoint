@@ -1,0 +1,36 @@
+.app-footer {
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 12px 20px;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-weight: 600;
+  color: #111827;
+}
+
+.footer-links a {
+  text-decoration: none;
+  color: #6b7280;
+  margin: 0 14px;
+  transition: 0.2s;
+}
+
+.footer-links a:hover {
+  color: #111827;
+}
+
+.copy {
+  color: #9ca3af;
+  font-size: 13px;
+}

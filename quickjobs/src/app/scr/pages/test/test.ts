@@ -1,14 +1,12 @@
 import { Component } from '@angular/core';
-import { NavbarComponent } from '../../components/navbar/navbar'; // ggf. Pfad anpassen
+import { NavbarComponent } from '../../components/navbar/navbar';
+import { FooterComponent } from '../../components/footer/footer';
 
 @Component({
   selector: 'app-test',
   standalone: true,
-  imports: [NavbarComponent],
+  imports: [NavbarComponent, FooterComponent],
   templateUrl: './test.html',
-  styleUrl: './test.css',
+  styleUrls: ['./test.css'],
 })
-export class Test {
-
-  
-}
+export class Test {}
