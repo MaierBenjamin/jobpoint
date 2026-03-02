@@ -1,58 +1,98 @@
-<div class="page">
+<div class="home">
+  <main class="shell">
+    <section class="hero">
+      <div class="hero__left">
+        <span class="badge">QuickJobs</span>
+        <h1 class="headline">Schnell Jobs finden. Einfach Jobs erstellen.</h1>
+        <p class="subline">
+          In wenigen Minuten einen Job posten oder direkt passende Aufträge in deiner Nähe finden.
+        </p>
 
-
-
-
-
-  <main class="content">
-
-    <div class="claim">
-      Schnell Jobs finden. Einfach Jobs erstellen.
-    </div>
-
-
-    <div class="button-row">
-      <button class="main-btn" routerLink="/all-jobs">
-        Job finden
-      </button>
-
-      <button class="main-btn" routerLink="/job-create">
-        Job erstellen
-      </button>
-    </div>
-
-
-
-    <h1 class="title">Angesagte Jobs!</h1>
-
-
-    <div class="carousel">
-
-      <!-- Pfeil links -->
-      <button class="arrow left" (click)="prev()">
-        ‹
-      </button>
-
-     
-      <div class="cards">
-
-        <div
-          class="card"
-          *ngFor="let card of visible; let i = index"
-          [class.active]="i === 1"
-        >
-          <img [src]="card.img" [alt]="card.title">
+        <div class="actions">
+          <button class="btn btn--primary" routerLink="/all-jobs">Job finden</button>
+          <button class="btn btn--ghost" routerLink="/job-create">Job erstellen</button>
         </div>
 
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__num">24/7</div>
+            <div class="stat__label">Verfügbar</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num">Schnell</div>
+            <div class="stat__label">Erstellen & Bewerben</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num">Lokal</div>
+            <div class="stat__label">In deiner Nähe</div>
+          </div>
+        </div>
       </div>
 
-      <!-- Pfeil rechts -->
-      <button class="arrow right" (click)="next()">
-        ›
-      </button>
+      <div class="hero__right">
+        <div class="hero-card">
+          <div class="hero-card__top">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+          <div class="hero-card__body">
+            <div class="mock">
+              <div class="mock__line w70"></div>
+              <div class="mock__line w50"></div>
+              <div class="mock__line w90"></div>
+              <div class="mock__chips">
+                <span class="chip">Sofort</span>
+                <span class="chip">Flexibel</span>
+                <span class="chip">Sicher</span>
+              </div>
+              <div class="mock__card">
+                <div class="mock__avatar"></div>
+                <div class="mock__text">
+                  <div class="mock__line w60"></div>
+                  <div class="mock__line w40"></div>
+                </div>
+                <div class="mock__pill">CHF</div>
+              </div>
+              <div class="mock__card">
+                <div class="mock__avatar"></div>
+                <div class="mock__text">
+                  <div class="mock__line w55"></div>
+                  <div class="mock__line w35"></div>
+                </div>
+                <div class="mock__pill">Heute</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Angesagte Jobs</h2>
+        <p class="section__hint">Blättere durch Highlights</p>
+      </div>
+
+<div class="carousel">
+  <button class="nav nav--left" (click)="prev()" aria-label="Zurück">‹</button>
+
+  <div class="viewport">
+    <div class="cards">
+      <div class="card" *ngFor="let card of visible; let i = index" [class.active]="i === 1">
+        <div class="card__media">
+          <img [src]="card.img" [alt]="card.title">
+        </div>
+        <div class="card__meta">
+          <div class="card__title">{{ card.title }}</div>
+          <div class="card__sub">Jetzt ansehen</div>
+        </div>
+      </div>
     </div>
+  </div>
 
+  <button class="nav nav--right" (click)="next()" aria-label="Weiter">›</button>
+</div>
+    </section>
   </main>
-
 </div>
