@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 
 type JobCard = {
   title: string;
@@ -15,6 +15,13 @@ type JobCard = {
   styleUrls: ['./home.css'],
 })
 export class HomeComponent {
+
+  constructor(private router: Router) {}
+
+  goLogin(): void {
+    this.router.navigate(['/login']);
+  }
+
   cards: JobCard[] = [
     { title: 'Haushalt', img: 'assets/img/household.jpg' },
     { title: 'Garten', img: 'assets/img/mower.jpg' },
@@ -38,6 +45,10 @@ export class HomeComponent {
     const leftIndex = (this.centerIndex - 1 + this.cards.length) % this.cards.length;
     const rightIndex = (this.centerIndex + 1) % this.cards.length;
 
-    return [this.cards[leftIndex], this.cards[this.centerIndex], this.cards[rightIndex]];
+    return [
+      this.cards[leftIndex],
+      this.cards[this.centerIndex],
+      this.cards[rightIndex],
+    ];
   }
 }

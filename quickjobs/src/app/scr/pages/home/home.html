@@ -9,8 +9,8 @@
         </p>
 
         <div class="actions">
-          <button class="btn btn--primary" routerLink="/all-jobs">Job finden</button>
-          <button class="btn btn--ghost" routerLink="/job-create">Job erstellen</button>
+          <button class="btn btn--primary" (click)="goLogin()">Job finden</button>
+          <button class="btn btn--ghost" (click)="goLogin()">Job erstellen</button>
         </div>
 
         <div class="stats">
@@ -74,25 +74,30 @@
         <p class="section__hint">Blättere durch Highlights</p>
       </div>
 
-<div class="carousel">
-  <button class="nav nav--left" (click)="prev()" aria-label="Zurück">‹</button>
+      <div class="carousel">
+        <button class="nav nav--left" (click)="prev(); $event.stopPropagation()" aria-label="Zurück">‹</button>
 
-  <div class="viewport">
-    <div class="cards">
-      <div class="card" *ngFor="let card of visible; let i = index" [class.active]="i === 1">
-        <div class="card__media">
-          <img [src]="card.img" [alt]="card.title">
+        <div class="viewport">
+          <div class="cards">
+            <div
+              class="card"
+              *ngFor="let card of visible; let i = index"
+              [class.active]="i === 1"
+              (click)="goLogin()"
+            >
+              <div class="card__media">
+                <img [src]="card.img" [alt]="card.title">
+              </div>
+              <div class="card__meta">
+                <div class="card__title">{{ card.title }}</div>
+                <div class="card__sub">Jetzt ansehen</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="card__meta">
-          <div class="card__title">{{ card.title }}</div>
-          <div class="card__sub">Jetzt ansehen</div>
-        </div>
+
+        <button class="nav nav--right" (click)="next(); $event.stopPropagation()" aria-label="Weiter">›</button>
       </div>
-    </div>
-  </div>
-
-  <button class="nav nav--right" (click)="next()" aria-label="Weiter">›</button>
-</div>
     </section>
   </main>
 </div>
