@@ -40,3 +40,5 @@ Thumbs.db
 
 # Misc
 *.tgz
+.vercel
+.env*.local
