@@ -1,1 +1,78 @@
-<p>register works!</p>
+<section class="register-wrap">
+  <div class="register-card">
+    <div class="head">
+      <span class="badge">QuickJobs</span>
+      <h1>Registrieren</h1>
+      <p>Erstelle dein Konto und starte sofort.</p>
+    </div>
+
+    <form class="form" (ngSubmit)="register()" [formGroup]="form">
+      <div class="grid">
+        <div class="field">
+          <label for="firstName">Vorname</label>
+          <input id="firstName" type="text" formControlName="firstName" placeholder="Vorname" autocomplete="given-name" />
+          <div class="err" *ngIf="form.controls.firstName.touched && form.controls.firstName.invalid">
+            Bitte gültigen Vornamen eingeben
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="lastName">Nachname</label>
+          <input id="lastName" type="text" formControlName="lastName" placeholder="Nachname" autocomplete="family-name" />
+          <div class="err" *ngIf="form.controls.lastName.touched && form.controls.lastName.invalid">
+            Bitte gültigen Nachnamen eingeben
+          </div>
+        </div>
+
+        <div class="field span-2">
+          <label for="email">E-Mail</label>
+          <input id="email" type="email" formControlName="email" placeholder="name@email.com" autocomplete="email" />
+          <div class="err" *ngIf="form.controls.email.touched && form.controls.email.invalid">
+            Bitte gültige E-Mail eingeben
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="phone">Telefonnummer</label>
+          <input id="phone" type="tel" formControlName="phone" placeholder="+41 ..." autocomplete="tel" />
+          <div class="err" *ngIf="form.controls.phone.touched && form.controls.phone.invalid">
+            Bitte gültige Telefonnummer eingeben
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="age">Alter</label>
+          <input id="age" type="number" formControlName="age" placeholder="z.B. 19" inputmode="numeric" />
+          <div class="err" *ngIf="form.controls.age.touched && form.controls.age.invalid">
+            Bitte gültiges Alter eingeben
+          </div>
+        </div>
+
+        <div class="field span-2">
+          <label for="password">Passwort</label>
+          <input id="password" type="password" formControlName="password" placeholder="Mind. 6 Zeichen" autocomplete="new-password" />
+          <div class="err" *ngIf="form.controls.password.touched && form.controls.password.invalid">
+            Mindestens 6 Zeichen
+          </div>
+        </div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" formControlName="isCompany" />
+        <span>Ich bin ein Unternehmen</span>
+      </label>
+
+      <div class="bar" *ngIf="error">{{ error }}</div>
+      <div class="bar ok" *ngIf="ok">{{ ok }}</div>
+
+      <button class="submit" type="submit" [disabled]="loading">
+        {{ loading ? 'Bitte warten...' : 'Registrieren' }}
+      </button>
+
+      <div class="bottom">
+        <span>Schon ein Konto?</span>
+        <a routerLink="/login">Login</a>
+      </div>
+    </form>
+  </div>
+</section>

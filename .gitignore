@@ -42,3 +42,6 @@ Thumbs.db
 *.tgz
 .vercel
 .env*.local
+
+environment.ts
+src/environments/environment.ts

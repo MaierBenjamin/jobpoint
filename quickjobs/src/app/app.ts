@@ -1,12 +1,21 @@
 import { Component, signal } from '@angular/core';
+import { AuthStateService } from './auth-state.service';
 import { RouterOutlet } from '@angular/router';
+import { NavbarComponent } from './scr/components/navbar/navbar';
+import { FooterComponent } from './scr/components/footer/footer';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [CommonModule, RouterOutlet, NavbarComponent, FooterComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
   protected readonly title = signal('quickjobs');
+  constructor(public auth: AuthStateService) {}
+  get showNavbar() {
+    return this.auth.ready && this.auth.loggedIn;
+  }
 }

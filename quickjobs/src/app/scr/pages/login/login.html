@@ -1,1 +1,40 @@
-<p>login works!</p>
+<section class="register-wrap">
+  <div class="register-card">
+    <div class="head">
+      <span class="badge">QuickJobs</span>
+      <h1>Login</h1>
+      <p>Melde dich an und starte sofort.</p>
+    </div>
+
+    <form class="form" (ngSubmit)="login()" [formGroup]="form">
+      <div class="grid">
+        <div class="field span-2">
+          <label for="email">E-Mail</label>
+          <input id="email" type="email" formControlName="email" placeholder="name@email.com" autocomplete="email" />
+          <div class="err" *ngIf="form.controls.email.touched && form.controls.email.invalid">
+            Bitte gültige E-Mail eingeben
+          </div>
+        </div>
+        <div class="field span-2">
+          <label for="password">Passwort</label>
+          <input id="password" type="password" formControlName="password" placeholder="Mind. 6 Zeichen" autocomplete="current-password" />
+          <div class="err" *ngIf="form.controls.password.touched && form.controls.password.invalid">
+            Mindestens 6 Zeichen
+          </div>
+        </div>
+      </div>
+
+      <div class="bar" *ngIf="error">{{ error }}</div>
+      <div class="bar ok" *ngIf="ok">{{ ok }}</div>
+
+      <button class="submit" type="submit" [disabled]="loading">
+        {{ loading ? 'Bitte warten...' : 'Einloggen' }}
+      </button>
+
+      <div class="bottom">
+        <span>Noch kein Konto?</span>
+        <a routerLink="/register">Registrieren</a>
+      </div>
+    </form>
+  </div>
+</section>
