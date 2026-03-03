@@ -40,3 +40,6 @@ Thumbs.db
 
 # Misc
 *.tgz
+
+environment.ts
+src/environments/environment.ts
