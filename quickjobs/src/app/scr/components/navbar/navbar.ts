@@ -12,6 +12,16 @@ export class NavbarComponent {
   @Input() photoUrl: string | null = null;
   @Input() displayName: string | null = null;
 
+  menuOpen = false;
+
+  toggleMenu() {
+    this.menuOpen = !this.menuOpen;
+  }
+
+  closeMenu() {
+    this.menuOpen = false;
+  }
+
   get avatarAlt() {
     return this.displayName?.trim() ? this.displayName : 'Profil';
   }

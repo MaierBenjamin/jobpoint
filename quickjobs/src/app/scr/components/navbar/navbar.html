@@ -4,18 +4,26 @@
       <span class="brand__badge">QuickJobs</span>
     </a>
 
-    <nav class="links">
-      <a routerLink="/jobs" routerLinkActive="is-active" class="link">Jobs</a>
-      <a routerLink="/jobs/create" routerLinkActive="is-active" class="link">Erstellen</a>
-      <a routerLink="/chat" routerLinkActive="is-active" class="link">Chat</a>
-      <a routerLink="/dashboard" routerLinkActive="is-active" class="link">Dashboard</a>
-      <a routerLink="/settings" routerLinkActive="is-active" class="link">Settings</a>
+    <nav class="links" [class.open]="menuOpen">
+      <a routerLink="/jobs" routerLinkActive="is-active" class="link" (click)="closeMenu()">Jobs</a>
+      <a routerLink="/jobs/create" routerLinkActive="is-active" class="link" (click)="closeMenu()">Erstellen</a>
+      <a routerLink="/chat" routerLinkActive="is-active" class="link" (click)="closeMenu()">Chat</a>
+      <a routerLink="/dashboard" routerLinkActive="is-active" class="link" (click)="closeMenu()">Dashboard</a>
+      <a routerLink="/settings" routerLinkActive="is-active" class="link" (click)="closeMenu()">Settings</a>
+      <a class="avatar mobile-avatar" routerLink="/profile" aria-label="Profil" (click)="closeMenu()">
+        <img class="avatar__img" [src]="avatarSrc" [alt]="avatarAlt" />
+      </a>
     </nav>
 
     <div class="actions">
-      <a class="avatar" routerLink="/profile" aria-label="Profil">
+      <a class="avatar desktop-avatar" routerLink="/profile" aria-label="Profil">
         <img class="avatar__img" [src]="avatarSrc" [alt]="avatarAlt" />
       </a>
+      <button class="nav__toggle" (click)="toggleMenu()" aria-label="Menü öffnen/schließen">
+        <span class="nav__toggle-bar"></span>
+        <span class="nav__toggle-bar"></span>
+        <span class="nav__toggle-bar"></span>
+      </button>
     </div>
   </div>
 </header>
