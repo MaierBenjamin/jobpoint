@@ -1,31 +1,35 @@
-import { initializeApp, getApps } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
+import { getAuth, type Auth } from 'firebase/auth';
+import { getFirestore, type Firestore } from 'firebase/firestore';
+import { environment } from '../environments/environment';
 
-const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
-};
+let app: FirebaseApp | null = null;
 
 export function hasFirebaseConfig(): boolean {
-  return Object.values(firebaseConfig).every(v => typeof v === 'string' && v.trim().length > 0);
+  const cfg = (environment as any)?.firebase;
+  return !!(cfg?.apiKey && cfg?.authDomain && cfg?.projectId && cfg?.appId);
 }
 
-export function getFirebaseApp() {
-  if (!hasFirebaseConfig()) return null;
-  return getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+export function getFirebaseApp(): FirebaseApp {
+  if (app) return app;
+
+  if (getApps().length) {
+    app = getApps()[0]!;
+    return app;
+  }
+
+  if (!hasFirebaseConfig()) {
+    throw new Error('Firebase config fehlt. Prüfe .env und ob environment.ts generiert wurde.');
+  }
+
+  app = initializeApp(environment.firebase);
+  return app;
 }
 
-export function getFirebaseAuth() {
-  const app = getFirebaseApp();
-  return app ? getAuth(app) : null;
+export function getFirebaseAuth(): Auth {
+  return getAuth(getFirebaseApp());
 }
 
-export function getFirebaseDb() {
-  const app = getFirebaseApp();
-  return app ? getFirestore(app) : null;
+export function getFirebaseDb(): Firestore {
+  return getFirestore(getFirebaseApp());
 }

@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { getFirebaseAuth, getFirebaseDb, hasFirebaseConfig } from '../../../firebase';
+import { getFirebaseAuth, getFirebaseDb, hasFirebaseConfig, getFirebaseApp } from '../../../firebase';
 
 @Component({
   selector: 'app-register',
@@ -33,56 +33,58 @@ export class RegisterComponent {
     });
   }
 
-  async register() {
-    this.error = '';
-    this.ok = '';
+async register() {
+  this.error = '';
+  this.ok = '';
 
-    if (!hasFirebaseConfig()) {
-      this.error = 'Firebase ist noch nicht konfiguriert';
-      return;
-    }
-
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    this.loading = true;
-
-    try {
-      const { email, password, firstName, lastName, phone, age, isCompany } =
-        this.form.getRawValue();
-
-      const auth = getFirebaseAuth();
-      const db = getFirebaseDb();
-
-      if (!auth || !db) {
-        this.error = 'Firebase ist noch nicht konfiguriert';
-        return;
-      }
-
-      const cred = await createUserWithEmailAndPassword(
-        auth,
-        email as string,
-        password as string
-      );
-
-      await setDoc(doc(db, 'users', cred.user.uid), {
-        firstName,
-        lastName,
-        email,
-        phone,
-        age,
-        isCompany,
-        createdAt: serverTimestamp(),
-      });
-
-      this.ok = 'Registrierung erfolgreich';
-      this.router.navigate(['/login']);
-    } catch (e: any) {
-      this.error = e?.message || 'Registrierung fehlgeschlagen';
-    } finally {
-      this.loading = false;
-    }
+  if (!hasFirebaseConfig()) {
+    this.error = 'Firebase ist noch nicht konfiguriert';
+    return;
   }
+
+  if (this.form.invalid) {
+    this.form.markAllAsTouched();
+    return;
+  }
+
+  this.loading = true;
+
+  try {
+    const { email, password, firstName, lastName, phone, age, isCompany } =
+      this.form.getRawValue();
+
+    const auth = getFirebaseAuth();
+    const db = getFirebaseDb();
+
+    console.log('FIREBASE PROJECT (runtime):', getFirebaseApp().options.projectId);
+    console.log('REGISTER: creating auth user...');
+
+    const cred = await createUserWithEmailAndPassword(auth, email as string, password as string);
+
+    console.log('REGISTER: auth ok uid=', cred.user.uid);
+    console.log('REGISTER: writing firestore user doc...');
+
+    await setDoc(doc(db, 'users', cred.user.uid), {
+      firstName,
+      lastName,
+      email,
+      phone,
+      age,
+      isCompany,
+      createdAt: serverTimestamp(),
+    });
+
+    console.log('REGISTER: firestore write ok');
+
+    this.ok = 'Registrierung erfolgreich';
+    this.router.navigate(['/login']);
+  } catch (e: any) {
+    console.log('REGISTER ERROR FULL:', e);
+    console.log('CODE:', e?.code);
+    console.log('MESSAGE:', e?.message);
+    this.error = `${e?.code ?? ''} ${e?.message ?? 'Registrierung fehlgeschlagen'}`.trim();
+  } finally {
+    this.loading = false;
+  }
+}
 }
