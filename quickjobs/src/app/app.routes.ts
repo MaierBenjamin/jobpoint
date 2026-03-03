@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () =>
-      import('./scr/pages/login/login').then(m => m.Login),
+      import('./scr/pages/login/login').then(m => m.LoginComponent),
   },
   {
     path: 'register',
