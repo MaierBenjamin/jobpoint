@@ -13,9 +13,12 @@
       <a class="avatar mobile-avatar" routerLink="/profile" aria-label="Profil" (click)="closeMenu()">
         <img class="avatar__img" [src]="avatarSrc" [alt]="avatarAlt" />
       </a>
+
+      <button *ngIf="auth.loggedIn" class="link logout-btn" (click)="logout(); closeMenu()">Logout</button>
     </nav>
 
     <div class="actions">
+
       <a class="avatar desktop-avatar" routerLink="/profile" aria-label="Profil">
         <img class="avatar__img" [src]="avatarSrc" [alt]="avatarAlt" />
       </a>

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
+import { AuthStateService } from '../../../auth-state.service';
 
 type JobCard = {
   title: string;
@@ -16,6 +17,7 @@ type JobCard = {
 })
 export class HomeComponent {
 
+  auth = new AuthStateService();
   constructor(private router: Router) {}
 
   goLogin(): void {

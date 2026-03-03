@@ -11,6 +11,7 @@
         <div class="actions">
           <button class="btn btn--primary" (click)="goLogin()">Job finden</button>
           <button class="btn btn--ghost" (click)="goLogin()">Job erstellen</button>
+          <button *ngIf="!auth.loggedIn" class="btn btn--ghost" (click)="goLogin()">Login</button>
         </div>
 
         <div class="stats">
