@@ -10,7 +10,7 @@ export const routes: Routes = [
   {
     path: 'register',
     loadComponent: () =>
-      import('./scr/pages/register/register').then(m => m.Register),
+      import('./scr/pages/register/register').then(m => m.RegisterComponent),
   },
 
   {
