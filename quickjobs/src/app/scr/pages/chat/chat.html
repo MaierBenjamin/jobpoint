@@ -1,1 +1,49 @@
-<p>chat works!</p>
+<div class="chat-shell">
+  <header class="chat-header">
+    <div class="title">
+      <div class="badge">🔥</div>
+      <div>
+        <div class="h1">Chat</div>
+        <div class="sub">Raum: {{ chatRoomId }}</div>
+      </div>
+    </div>
+  </header>
+
+  <main #scrollArea class="chat-body">
+    <div *ngIf="isLoadingMessages" class="loading">
+      Lade Nachrichten…
+    </div>
+
+    <div
+      *ngFor="let message of chatMessages"
+      class="row"
+      [class.mine]="isMessageFromCurrentUser(message)"
+    >
+      <div class="bubble">
+        <div class="meta" *ngIf="!isMessageFromCurrentUser(message)">
+          {{ message.userDisplayName || 'User' }}
+        </div>
+
+        <div class="text">
+          {{ message.text }}
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="chat-input">
+    <textarea
+      [(ngModel)]="messageInputText"
+      (keydown)="handleMessageInputKeydown($event)"
+      placeholder="Schreib eine Nachricht… (Enter = senden, Shift+Enter = neue Zeile)"
+      rows="1"
+    ></textarea>
+
+    <button
+      (click)="sendMessage()"
+      [disabled]="!messageInputText.trim()"
+    >
+      Senden
+    </button>
+  </footer>
+</div>
