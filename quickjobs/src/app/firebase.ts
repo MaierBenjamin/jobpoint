@@ -1,7 +1,7 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
-import { environment } from '../environments/environment';
+import { environment } from '../environments/environment.example';
 
 let app: FirebaseApp | null = null;
 
