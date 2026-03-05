@@ -25,9 +25,9 @@ export class HomeComponent {
   }
 
   cards: JobCard[] = [
-    { title: 'Haushalt', img: '/img/household.jpg' },
-    { title: 'Garten', img: '/img/.jpg' },
-    { title: 'Umzug', img: '/img/moving.jpg' },
+    { title: 'Haushalt', img: '/img/haushaltshilfe.jpg' },
+    { title: 'Garten', img: '/img/garden.jpg' },
+    { title: 'Umzug', img: '/img/move.jpg' },
     { title: 'Hund', img: '/img/dog.jpg' },
   ];
 
