@@ -25,10 +25,10 @@ export class HomeComponent {
   }
 
   cards: JobCard[] = [
-    { title: 'Haushalt', img: '/img/haushaltshilfe.jpg' },
-    { title: 'Garten', img: '/img/garden.jpg' },
+    { title: 'Haushaltshilfe', img: '/img/haushaltshilfe.jpg' },
+    { title: 'Gartenarbeit', img: '/img/garden.jpg' },
     { title: 'Umzug', img: '/img/move.jpg' },
-    { title: 'Hund', img: '/img/dog.jpg' },
+    { title: 'Hundesitting', img: '/img/dog.jpg' },
   ];
 
   private centerIndex = 1;
