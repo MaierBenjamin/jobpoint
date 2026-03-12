@@ -1,12 +1,34 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { getFirebaseAuth, getFirebaseDb } from '../../../firebase';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  addDoc,
+  collection,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  Timestamp,
+} from 'firebase/firestore';
 
 type ChatMessage = {
+  id?: string;
   text: string;
-  userId?: string;
-  userDisplayName?: string;
-  createdTimestamp?: number;
+  userId: string;
+  userDisplayName: string;
+  userEmail?: string;
+  roomId: string;
+  createdAt?: Timestamp | null;
 };
 
 @Component({
@@ -16,25 +38,39 @@ type ChatMessage = {
   styleUrls: ['./chat.css'],
   imports: [CommonModule, FormsModule],
 })
-export class Chat {
-
+export class Chat implements OnInit, OnDestroy {
   @ViewChild('scrollArea') chatScrollContainer?: ElementRef<HTMLElement>;
 
-  chatRoomId = 'default-room';
+  private route = inject(ActivatedRoute);
 
-  isLoadingMessages = false;
-
+  chatRoomId = '';
+  isLoadingMessages = true;
   messageInputText = '';
+  chatMessages: ChatMessage[] = [];
 
-  // testnachricht
-  chatMessages: ChatMessage[] = [
-    { text: 'Hallo 👋', userId: 'other-user', userDisplayName: 'User' }
-  ];
+  currentUser: User | null = null;
 
-  private currentUserId = 'my-user-id';
+  private unsubscribeAuth: (() => void) | null = null;
+  private unsubscribeMessages: (() => void) | null = null;
+
+  ngOnInit(): void {
+    this.unsubscribeAuth = onAuthStateChanged(getFirebaseAuth(), (user) => {
+      this.currentUser = user;
+
+      const roomIdFromRoute = this.route.snapshot.paramMap.get('roomId');
+      this.chatRoomId = roomIdFromRoute?.trim() || 'default-room';
+
+      this.subscribeToMessages();
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.unsubscribeAuth) this.unsubscribeAuth();
+    if (this.unsubscribeMessages) this.unsubscribeMessages();
+  }
 
   isMessageFromCurrentUser(message: ChatMessage): boolean {
-    return message?.userId === this.currentUserId;
+    return !!this.currentUser && message.userId === this.currentUser.uid;
   }
 
   handleMessageInputKeydown(event: KeyboardEvent): void {
@@ -44,25 +80,76 @@ export class Chat {
     }
   }
 
-  sendMessage(): void {
+  async sendMessage(): Promise<void> {
     const trimmedMessageText = (this.messageInputText ?? '').trim();
-    if (!trimmedMessageText) return;
+    if (!trimmedMessageText || !this.currentUser || !this.chatRoomId) return;
 
-    this.chatMessages.push({
-      text: trimmedMessageText,
-      userId: this.currentUserId,
-      userDisplayName: 'Ich',
-      createdTimestamp: Date.now(),
-    });
+    try {
+      const db = getFirebaseDb();
 
-    this.messageInputText = '';
-    this.scrollChatToBottom();
+      await addDoc(collection(db, 'chatRooms', this.chatRoomId, 'messages'), {
+        text: trimmedMessageText,
+        userId: this.currentUser.uid,
+        userDisplayName:
+          this.currentUser.displayName ||
+          this.currentUser.email ||
+          'User',
+        userEmail: this.currentUser.email || '',
+        roomId: this.chatRoomId,
+        createdAt: serverTimestamp(),
+      });
+
+      this.messageInputText = '';
+      this.scrollChatToBottom();
+    } catch (error) {
+      console.error('Fehler beim Senden der Nachricht:', error);
+    }
+  }
+
+  private subscribeToMessages(): void {
+    if (this.unsubscribeMessages) {
+      this.unsubscribeMessages();
+      this.unsubscribeMessages = null;
+    }
+
+    this.isLoadingMessages = true;
+
+    const db = getFirebaseDb();
+
+    const messagesRef = collection(db, 'chatRooms', this.chatRoomId, 'messages');
+    const messagesQuery = query(messagesRef, orderBy('createdAt', 'asc'));
+
+    this.unsubscribeMessages = onSnapshot(
+      messagesQuery,
+      (snapshot) => {
+        this.chatMessages = snapshot.docs.map((doc) => {
+          const data = doc.data() as ChatMessage;
+          return {
+            id: doc.id,
+            text: data.text,
+            userId: data.userId,
+            userDisplayName: data.userDisplayName,
+            userEmail: data.userEmail,
+            roomId: data.roomId,
+            createdAt: data.createdAt ?? null,
+          };
+        });
+
+        this.isLoadingMessages = false;
+        this.scrollChatToBottom();
+      },
+      (error) => {
+        console.error('Fehler beim Laden der Nachrichten:', error);
+        this.isLoadingMessages = false;
+      }
+    );
   }
 
   private scrollChatToBottom(): void {
     queueMicrotask(() => {
       const container = this.chatScrollContainer?.nativeElement;
-      if (container) container.scrollTop = container.scrollHeight;
+      if (!container) return;
+      container.scrollTop = container.scrollHeight;
     });
   }
 }
