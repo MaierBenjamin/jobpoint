@@ -3,20 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "prestart": "cd quickjobs && node generate-env.cjs",
+    "prestart": "cd quickjobs && npm run prestart",
     "start": "cd quickjobs && npm start",
-    "prebuild": "cd quickjobs && node generate-env.cjs",
+    "prebuild": "cd quickjobs && npm run prebuild",
     "build": "cd quickjobs && npm run build"
-  },
-  "dependencies": {
-    "dotenv": "^17.3.1",
-    "firebase": "^10.x.x",
-    "@angular/core": "^21.1.0",
-    "@angular/cli": "^21.1.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^21.1.0",
-    "@angular/cli": "^21.1.0",
-    "@angular/compiler-cli": "^21.1.0"
   }
 }
