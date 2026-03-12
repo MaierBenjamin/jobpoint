@@ -2,8 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from './auth.guard';
 
 export const routes: Routes = [
-
-
   {
     path: 'login',
     loadComponent: () => import('./scr/pages/login/login').then(m => m.LoginComponent),
@@ -12,7 +10,6 @@ export const routes: Routes = [
     path: 'register',
     loadComponent: () => import('./scr/pages/register/register').then(m => m.RegisterComponent),
   },
-
   {
     path: 'dashboard',
     canActivate: [authGuard],
@@ -29,11 +26,10 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/settings/settings').then(m => m.Settings),
   },
   {
-    path: 'chat',
+    path: 'chat/:roomId',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/chat/chat').then(m => m.Chat),
   },
-
   {
     path: 'jobs',
     canActivate: [authGuard],
@@ -54,43 +50,35 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/job-apply/job-apply').then(m => m.JobApply),
   },
-
   {
     path: 'test',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/test/test').then(m => m.Test),
   },
-
   {
     path: 'ueber-uns',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
-  },  
-
+  },
   {
     path: 'kontakt',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/kontakt/kontakt').then(m => m.Kontakt),
-  },  
-
+  },
   {
     path: 'datenschutz',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/datenschutz/datenschutz').then(m => m.Datenschutz),
-  },  
-
+  },
   {
     path: 'agb',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/agb/agb').then(m => m.Agb),
-  },  
-
+  },
   {
     path: '',
     loadComponent: () =>
       import('./scr/pages/home/home').then(m => m.HomeComponent),
   },
-
   { path: '**', redirectTo: '' }
-
 ];
