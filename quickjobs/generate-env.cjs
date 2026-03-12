@@ -1,4 +1,8 @@
-require("dotenv").config();
+try {
+  require("dotenv").config();
+} catch {
+  // dotenv is optional – in CI, env vars come from GitHub Secrets
+}
 const fs = require("fs");
 
 const required = [
