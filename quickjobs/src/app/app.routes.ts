@@ -29,7 +29,7 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/settings/settings').then(m => m.Settings),
   },
   {
-    path: 'chat/:roomId',
+    path: 'chat',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/chat/chat').then(m => m.Chat),
   },
