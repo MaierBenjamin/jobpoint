@@ -23,6 +23,7 @@ export class NavbarComponent {
   @Input() displayName: string | null = null;
 
   menuOpen = false;
+  roomId = 'default-room';
 
   toggleMenu() {
     this.menuOpen = !this.menuOpen;
