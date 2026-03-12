@@ -29,6 +29,10 @@
         </div>
       </div>
     </div>
+
+    <div *ngIf="!isLoadingMessages && chatMessages.length === 0" class="loading">
+      Noch keine Nachrichten vorhanden.
+    </div>
   </main>
 
   <footer class="chat-input">

@@ -1,18 +1,16 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
+import { onAuthStateChanged } from 'firebase/auth';
+import { getFirebaseAuth } from './firebase';
 
-export const authGuard: CanActivateFn = (route, state) => {
+export const authGuard: CanActivateFn = async (): Promise<boolean | UrlTree> => {
   const router = inject(Router);
-  const auth = getAuth();
-  return new Promise<boolean>((resolve) => {
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        resolve(true);
-      } else {
-        router.navigate(['/login']);
-        resolve(false);
-      }
+  const auth = getFirebaseAuth();
+
+  return new Promise((resolve) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      unsubscribe();
+      resolve(user ? true : router.createUrlTree(['/login']));
     });
   });
 };
