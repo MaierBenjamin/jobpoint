@@ -35,7 +35,7 @@ export class AllJobs implements OnInit {
   private router = inject(Router);
 
   async ngOnInit() {
-    this.jobs = await this.jobService.getAllJobs();
+    this.jobs = (await this.jobService.getAllJobs()).filter(job => job.status !== 'assigned');
     this.filter();
     this.loading = false;
   }

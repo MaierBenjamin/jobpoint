@@ -14,6 +14,8 @@
 		<div class="job-meta-bottom">
 			<span>Erstellt am: {{ job.createdAt?.toDate ? (job.createdAt.toDate() | date:'dd.MM.yyyy HH:mm') : (job.createdAt | date:'dd.MM.yyyy HH:mm') }}</span>
 		</div>
+		<button class="apply-btn" (click)="applyForJob()" *ngIf="!applied">Jetzt bewerben</button>
+		<div *ngIf="applied" class="applied-msg">Job wurde deinem Account als aktiv zugewiesen!</div>
 	</div>
 	<div *ngIf="loading" class="loading">Lade Job...</div>
 	<div *ngIf="error" class="err">{{ error }}</div>
