@@ -1,1 +1,20 @@
-<p>job-detail works!</p>
+<div class="job-detail-wrapper">
+	<div class="job-detail-card" *ngIf="job && !loading && !error">
+		<div class="headline">{{ job.title }}</div>
+		<div class="job-meta">
+			<span class="job-category">{{ job.category }}</span>
+			<span class="job-location">{{ job.location }}</span>
+			<span class="job-budget">{{ job.budget | number:'1.0-0' }} CHF</span>
+			<span class="job-status" [ngClass]="job.status">{{ job.status === 'open' ? 'Offen' : job.status }}</span>
+		</div>
+		<div class="job-description">
+			<div class="desc-label">Beschreibung</div>
+			<div class="desc-content">{{ job.description }}</div>
+		</div>
+		<div class="job-meta-bottom">
+			<span>Erstellt am: {{ job.createdAt?.toDate ? (job.createdAt.toDate() | date:'dd.MM.yyyy HH:mm') : (job.createdAt | date:'dd.MM.yyyy HH:mm') }}</span>
+		</div>
+	</div>
+	<div *ngIf="loading" class="loading">Lade Job...</div>
+	<div *ngIf="error" class="err">{{ error }}</div>
+</div>

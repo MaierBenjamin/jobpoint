@@ -1,1 +1,52 @@
-<p>job-create works!</p>
+<div class="job-create-wrapper">
+	<div class="job-create-card">
+		<div class="headline">Job erstellen</div>
+		<div class="subline">Fülle das Formular aus, um einen neuen Job zu veröffentlichen.</div>
+		<form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off" novalidate>
+			<div class="form-row">
+				<label for="title">Titel</label>
+				<input id="title" type="text" formControlName="title" placeholder="Jobtitel" [class.invalid]="form.controls['title'].touched && form.controls['title'].invalid" />
+				<div class="err" *ngIf="form.controls['title'].touched && form.controls['title'].invalid">
+					Titel ist erforderlich
+				</div>
+			</div>
+			<div class="form-row">
+				<label for="description">Beschreibung</label>
+				<textarea id="description" rows="5" formControlName="description" placeholder="Beschreibe den Job" [class.invalid]="form.controls['description'].touched && form.controls['description'].invalid"></textarea>
+				<div class="err" *ngIf="form.controls['description'].touched && form.controls['description'].invalid">
+					Beschreibung ist erforderlich (mind. 10 Zeichen)
+				</div>
+			</div>
+			<div class="form-row">
+				<label for="category">Kategorie</label>
+				<select id="category" formControlName="category" [class.invalid]="form.controls['category'].touched && form.controls['category'].invalid">
+					<option value="" disabled selected>Kategorie wählen</option>
+					<option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+				</select>
+				<div class="err" *ngIf="form.controls['category'].touched && form.controls['category'].invalid">
+					Kategorie ist erforderlich
+				</div>
+			</div>
+			<div class="form-row">
+				<label for="location">Ort</label>
+				<input id="location" type="text" formControlName="location" placeholder="Ort" [class.invalid]="form.controls['location'].touched && form.controls['location'].invalid" />
+				<div class="err" *ngIf="form.controls['location'].touched && form.controls['location'].invalid">
+					Ort ist erforderlich
+				</div>
+			</div>
+			<div class="form-row">
+				<label for="budget">Budget (CHF)</label>
+				<input id="budget" type="number" min="1" formControlName="budget" placeholder="z.B. 100" [class.invalid]="form.controls['budget'].touched && form.controls['budget'].invalid" />
+				<div class="err" *ngIf="form.controls['budget'].touched && form.controls['budget'].invalid">
+					Budget ist erforderlich und muss positiv sein
+				</div>
+			</div>
+			<div class="form-actions">
+				<button class="submit-btn" type="submit" [disabled]="loading">
+					{{ loading ? 'Speichern...' : 'Job erstellen' }}
+				</button>
+			</div>
+			<div class="err" *ngIf="error">{{ error }}</div>
+		</form>
+	</div>
+</div>
