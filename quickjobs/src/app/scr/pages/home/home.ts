@@ -23,6 +23,14 @@ export class HomeComponent {
   goLogin(): void {
     this.router.navigate(['/login']);
   }
+  
+  goJobs(): void {
+    this.router.navigate(['/jobs']);
+  }
+
+  goJobsCreate(): void {
+    this.router.navigate(['/jobs/create']);
+  }
 
   cards: JobCard[] = [
     { title: 'Haushalt', img: '/img/haushaltshilfe.jpg' },
