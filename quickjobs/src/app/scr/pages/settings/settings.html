@@ -1,1 +1,42 @@
-<p>settings works!</p>
+<div class="settings-wrapper">
+	<div class="settings-card">
+		<h2>Einstellungen</h2>
+		<form (ngSubmit)="saveSettings()" #settingsForm="ngForm">
+			<div class="profile-pic-section">
+				<img [src]="profileImageUrl" alt="Profilbild" class="profile-pic" />
+				<button type="button" class="change-pic-btn" disabled>Profilbild ändern</button>
+				<div class="pic-hint">(Profilbild-Änderung ist aktuell nicht verfügbar)</div>
+			</div>
+			<div class="form-group">
+				<label for="firstName">Vorname</label>
+				<input id="firstName" name="firstName" [(ngModel)]="user.firstName" required />
+			</div>
+			<div class="form-group">
+				<label for="lastName">Nachname</label>
+				<input id="lastName" name="lastName" [(ngModel)]="user.lastName" required />
+			</div>
+			<div class="form-group">
+				<label for="email">E-Mail</label>
+				<input id="email" name="email" type="email" [(ngModel)]="user.email" required />
+			</div>
+			<div class="form-group">
+				<label for="phone">Telefonnummer</label>
+				<input id="phone" name="phone" type="tel" [(ngModel)]="user.phone" />
+			</div>
+			<div class="form-group">
+				<label for="password">Neues Passwort</label>
+				<input id="password" name="password" type="password" [(ngModel)]="newPassword" minlength="6" />
+			</div>
+			<div class="form-group">
+				<label for="passwordRepeat">Passwort wiederholen</label>
+				<input id="passwordRepeat" name="passwordRepeat" type="password" [(ngModel)]="repeatPassword" minlength="6" />
+			</div>
+			<div *ngIf="passwordError" class="error">{{ passwordError }}</div>
+			<div class="form-group">
+				<button type="submit" [disabled]="loading">Speichern</button>
+			</div>
+			<div *ngIf="successMessage" class="success">{{ successMessage }}</div>
+			<div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+		</form>
+	</div>
+</div>
