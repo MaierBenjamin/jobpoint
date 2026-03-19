@@ -10,7 +10,9 @@ pnpm-debug.log*
 /out-tsc
 
 # Environment files
-/src/environments/*.local.ts
+/src/environments/*.ts
+/src/environments/*local.ts
+
 
 # IDEs / Editor
 .vscode/
