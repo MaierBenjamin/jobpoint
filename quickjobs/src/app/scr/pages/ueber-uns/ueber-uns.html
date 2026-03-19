@@ -1,18 +1,118 @@
-<!-- bereit zum einfügen (kommentar löschen falls text eingefügt wurde) -->
-<div class="about-page">
+<section class="about-page">
+  <div class="hero-banner">
+    <h1>Kleines Team, grosse Wirkung</h1>
+  </div>
 
-  <section class="hero">
-    <h1>Über uns</h1>
+  <section class="team-section container">
+    <div class="section-header">
+      <span class="badge">Unser Team</span>
+      <h2>Lerne uns kennen</h2>
+      <p>
+        Vier Menschen, ein gemeinsames Ziel: starke digitale Lösungen mit Herz,
+        Verstand und echter Zusammenarbeit.
+      </p>
+    </div>
+
+    <div class="team-grid">
+      <div class="team-card" *ngFor="let member of teamMembers">
+        <div class="image-wrapper">
+          <img [src]="member.image" [alt]="member.name" />
+        </div>
+        <h3>{{ member.name }}</h3>
+        <p class="role">{{ member.role }}</p>
+        <p class="description">{{ member.description }}</p>
+      </div>
+    </div>
   </section>
 
-  <section class="content">
-    <div class="text-block"></div>
+  <section class="company-section">
+    <div class="container company-content">
+      <div class="company-text">
+        <span class="badge">Über die Firma</span>
+        <h2>Persönlich, zuverlässig und wirkungsvoll</h2>
+        <p>
+          Wir sind ein kleines, engagiertes Team mit einer klaren Mission:
+          moderne und durchdachte Lösungen zu schaffen, die nicht nur gut
+          aussehen, sondern auch wirklich funktionieren.
+        </p>
+        <p>
+          Bei uns steht der Mensch im Mittelpunkt – sowohl im Team als auch bei
+          unseren Kundinnen und Kunden.
+        </p>
+        <p>
+          Durch unsere schlanke Struktur können wir flexibel arbeiten, schnell
+          reagieren und jedes Projekt individuell betreuen.
+        </p>
+
+        <div class="company-highlights">
+          <div class="highlight">
+            <h4>{{ stats.years }}+</h4>
+            <span>Jahre Erfahrung</span>
+          </div>
+          <div class="highlight">
+            <h4>{{ stats.projects }}+</h4>
+            <span>Projekte</span>
+          </div>
+          <div class="highlight">
+            <h4>{{ stats.satisfaction }}%</h4>
+            <span>Zufriedenheit</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="company-box">
+        <h3>Was uns ausmacht</h3>
+        <ul>
+          <li>Klare Kommunikation und ehrliche Beratung</li>
+          <li>Moderne und benutzerfreundliche Lösungen</li>
+          <li>Persönliche Betreuung statt Standardprozesse</li>
+          <li>Fokus auf Qualität und langfristige Zusammenarbeit</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
-  <section class="values">
-    <div class="value-card"></div>
-    <div class="value-card"></div>
-    <div class="value-card"></div>
-  </section>
+  <section class="reviews-section container">
+    <div class="section-header reviews-header">
+      <span class="badge">Google Rezensionen</span>
+      <h2>Das sagen unsere Kundinnen und Kunden</h2>
+      <p>Echtes Feedback aus erfolgreichen Zusammenarbeiten.</p>
+    </div>
 
-</div>
+    <div class="reviews-slider">
+      <button class="nav-btn" (click)="prevReview()" aria-label="Vorherige Rezension">
+        ‹
+      </button>
+
+      <div class="reviews-track">
+        <div class="review-card" *ngFor="let review of visibleReviews">
+          <div class="review-top">
+            <div class="review-user">
+              <div class="avatar">{{ review.initials }}</div>
+              <div>
+                <h4>{{ review.name }}</h4>
+                <span>{{ review.date }}</span>
+              </div>
+            </div>
+            <div class="google-label">G</div>
+          </div>
+
+          <div class="stars">
+            <span *ngFor="let star of [1,2,3,4,5]">★</span>
+          </div>
+
+          <p class="review-text">{{ review.text }}</p>
+        </div>
+      </div>
+
+      <button class="nav-btn" (click)="nextReview()" aria-label="Nächste Rezension">
+        ›
+      </button>
+    </div>
+
+    <div class="reviews-footer">
+      <strong>Google Gesamtbewertung {{ overallRating }}</strong>
+      <span> basierend auf {{ totalReviews }} Bewertungen.</span>
+    </div>
+  </section>
+</section>

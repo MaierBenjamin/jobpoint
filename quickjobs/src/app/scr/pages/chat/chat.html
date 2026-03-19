@@ -11,7 +11,7 @@
 
   <main #scrollArea class="chat-body">
     <div *ngIf="isLoadingMessages" class="loading">
-      Lade Nachrichten…
+      Lade Nachrichten...
     </div>
 
     <div
@@ -39,7 +39,7 @@
     <textarea
       [(ngModel)]="messageInputText"
       (keydown)="handleMessageInputKeydown($event)"
-      placeholder="Schreib eine Nachricht… (Enter = senden, Shift+Enter = neue Zeile)"
+      placeholder="Schreib eine Nachricht... (Enter = senden, Shift+Enter = neue Zeile)"
       rows="1"
     ></textarea>
 

@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth.guard';
+import { jobsResolver } from './scr/pages/all-jobs/jobs.resolver';
+import { jobDetailResolver } from './scr/pages/job-detail/job-detail.resolver';
 
 export const routes: Routes = [
   {
@@ -31,20 +33,26 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/chat/chat').then(m => m.Chat),
   },
   {
-    path: 'jobs',
-    canActivate: [authGuard],
-    loadComponent: () => import('./scr/pages/all-jobs/all-jobs').then(m => m.AllJobs),
+  path: 'jobs',
+  loadComponent: () =>
+    import('./scr/pages/all-jobs/all-jobs').then(m => m.AllJobs),
+  resolve: {
+    jobs: jobsResolver
+    }
   },
   {
     path: 'jobs/create',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/job-create/job-create').then(m => m.JobCreate),
   },
-  {
-    path: 'jobs/:id',
-    canActivate: [authGuard],
-    loadComponent: () => import('./scr/pages/job-detail/job-detail').then(m => m.JobDetail),
-  },
+ {
+  path: 'jobs/:id',
+  loadComponent: () =>
+    import('./scr/pages/job-detail/job-detail').then(m => m.JobDetail),
+  resolve: {
+    job: jobDetailResolver
+  }
+},
   {
     path: 'jobs/:id/apply',
     canActivate: [authGuard],
@@ -56,10 +64,10 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/test/test').then(m => m.Test),
   },
   {
-    path: 'ueber-uns',
-    canActivate: [authGuard],
-    loadComponent: () => import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
-  },
+  path: 'ueber-uns',
+  loadComponent: () =>
+    import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
+},
   {
     path: 'kontakt',
     canActivate: [authGuard],
