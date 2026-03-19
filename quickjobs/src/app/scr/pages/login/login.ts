@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { getFirebaseAuth, hasFirebaseConfig } from '../../../firebase';
+import { getFirebaseAuth, hasFirebaseConfig, initFirebaseAuth } from '../../../firebase';
 
 @Component({
   selector: 'app-login',
@@ -44,11 +44,13 @@ export class LoginComponent {
 
     try {
       const { email, password } = this.form.getRawValue();
+
+      await initFirebaseAuth();
       const auth = getFirebaseAuth();
 
       await signInWithEmailAndPassword(auth, email as string, password as string);
 
-      this.router.navigate(['/']);
+      await this.router.navigate(['/']);
     } catch (e: any) {
       const code = e?.code as string | undefined;
 

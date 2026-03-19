@@ -34,6 +34,7 @@ export const routes: Routes = [
   },
   {
   path: 'jobs',
+  canActivate: [authGuard],
   loadComponent: () =>
     import('./scr/pages/all-jobs/all-jobs').then(m => m.AllJobs),
   resolve: {
@@ -47,6 +48,7 @@ export const routes: Routes = [
   },
  {
   path: 'jobs/:id',
+  canActivate: [authGuard],
   loadComponent: () =>
     import('./scr/pages/job-detail/job-detail').then(m => m.JobDetail),
   resolve: {
@@ -65,6 +67,7 @@ export const routes: Routes = [
   },
   {
   path: 'ueber-uns',
+  canActivate: [authGuard],
   loadComponent: () =>
     import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
 },

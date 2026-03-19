@@ -1,9 +1,17 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import {
+  getAuth,
+  setPersistence,
+  browserLocalPersistence,
+  type Auth,
+} from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { environment } from '../environments/environment';
 
 let app: FirebaseApp | null = null;
+let auth: Auth | null = null;
+let db: Firestore | null = null;
+let authInitPromise: Promise<void> | null = null;
 
 export function hasFirebaseConfig(): boolean {
   const cfg = (environment as any)?.firebase;
@@ -27,9 +35,24 @@ export function getFirebaseApp(): FirebaseApp {
 }
 
 export function getFirebaseAuth(): Auth {
-  return getAuth(getFirebaseApp());
+  if (!auth) {
+    auth = getAuth(getFirebaseApp());
+  }
+  return auth;
 }
 
 export function getFirebaseDb(): Firestore {
-  return getFirestore(getFirebaseApp());
+  if (!db) {
+    db = getFirestore(getFirebaseApp());
+  }
+  return db;
+}
+
+export async function initFirebaseAuth(): Promise<void> {
+  if (!authInitPromise) {
+    const firebaseAuth = getFirebaseAuth();
+    authInitPromise = setPersistence(firebaseAuth, browserLocalPersistence).then(() => {});
+  }
+
+  await authInitPromise;
 }

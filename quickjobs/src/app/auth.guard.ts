@@ -1,22 +1,14 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router, UrlTree } from '@angular/router';
-import { onAuthStateChanged } from 'firebase/auth';
-import { getFirebaseAuth } from './firebase';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthStateService } from './auth-state.service';
 
-export const authGuard: CanActivateFn = async (): Promise<boolean | UrlTree> => {
+export const authGuard: CanActivateFn = async () => {
   const router = inject(Router);
-  const auth = getFirebaseAuth();
+  const authState = inject(AuthStateService);
 
-  // 1. Schneller Sync-Check
-  if (auth.currentUser) {
-    return true;
-  }
+  await authState.waitForAuthInit();
 
-  // 2. Asynchron warten, falls noch nicht geladen
-  return new Promise((resolve) => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      unsubscribe();
-      resolve(user ? true : router.createUrlTree(['/login']));
-    });
-  });
+  return authState.loggedIn
+    ? true
+    : router.createUrlTree(['/login']);
 };

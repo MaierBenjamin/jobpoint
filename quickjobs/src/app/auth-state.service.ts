@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
-import { getFirebaseAuth } from './firebase';
+import { getFirebaseAuth, initFirebaseAuth } from './firebase';
 
 @Injectable({ providedIn: 'root' })
 export class AuthStateService {
@@ -8,7 +8,14 @@ export class AuthStateService {
   private _ready = signal(false);
 
   constructor() {
+    this.init();
+  }
+
+  private async init() {
     const auth = getFirebaseAuth();
+
+    await initFirebaseAuth();
+
     onAuthStateChanged(auth, (user) => {
       this._user.set(user);
       this._ready.set(true);
@@ -27,9 +34,24 @@ export class AuthStateService {
     return !!this._user();
   }
 
-  logout() {
+  async waitForAuthInit(): Promise<void> {
+    if (this._ready()) return;
+
+    await new Promise<void>((resolve) => {
+      const check = () => {
+        if (this._ready()) {
+          resolve();
+        } else {
+          setTimeout(check, 50);
+        }
+      };
+      check();
+    });
+  }
+
+  async logout(): Promise<void> {
     const auth = getFirebaseAuth();
-    signOut(auth);
+    await signOut(auth);
     this._user.set(null);
   }
 }
