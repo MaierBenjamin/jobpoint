@@ -30,25 +30,25 @@ export class UeberUns implements OnInit {
     {
       name: 'Hussein Hammade',
       role: 'Webdesigner und Unternehmer',
-      image: '/img/person-1.png',
+      image: '/img/chef.jpeg',
       description: 'Hussein verbindet kreatives Webdesign mit unternehmerischem Denken.'
     },
     {
       name: 'Ärber Idrizaj',
       role: 'Webdesignerin',
-      image: '/img/team2.jpg',
+      image: '/img/arber.jpeg',
       description: 'Ärber entwickelt moderne und benutzerfreundliche Designs.'
     },
     {
       name: 'Benjamin Maier',
       role: 'Content & Kommunikation',
-      image: '/img/team3.jpg',
+      image: '/img/benjamin.jpeg',
       description: 'Benjamin sorgt für klare Inhalte und eine starke Kommunikation.'
     },
     {
       name: 'Michael Hurschler',
       role: 'Entwicklung & Technik',
-      image: '/img/team4.jpg',
+      image: '/img/michi.jpeg',
       description: 'Michael kümmert sich um Technik, Performance und saubere Umsetzung.'
     }
   ];
