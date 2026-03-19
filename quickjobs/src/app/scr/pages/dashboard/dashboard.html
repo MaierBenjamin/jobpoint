@@ -1,1 +1,28 @@
-<p>dashboard works!</p>
+<div class="dashboard-wrapper">
+	<div class="dashboard-card">
+		<div class="headline">Dein Dashboard</div>
+		<div class="summary">
+			<div class="summary-item">
+				<div class="summary-label">Deine Jobs</div>
+				<div class="summary-value">{{ jobs().length }}</div>
+			</div>
+			<div class="summary-item">
+				<div class="summary-label">Verdiente Löhne</div>
+				<div class="summary-value">{{ total() | number:'1.0-0' }} CHF</div>
+			</div>
+		</div>
+		<div *ngIf="loading()" class="loading">Lade deine Jobs...</div>
+		<div *ngIf="error()" class="err">{{ error() }}</div>
+		<div *ngIf="!loading() && jobs().length === 0 && !error()" class="no-jobs">Du hast noch keine Jobs.</div>
+		<div class="jobs-list" *ngIf="!loading() && jobs().length > 0">
+			<div class="job-card" *ngFor="let job of jobs()">
+				<div class="job-title">{{ job.title }}</div>
+				<div class="job-meta">
+					<span class="job-category">{{ job.category }}</span>
+					<span class="job-location">{{ job.location }}</span>
+				</div>
+				<div class="job-budget">{{ job.budget | number:'1.0-0' }} CHF</div>
+			</div>
+		</div>
+	</div>
+</div>
