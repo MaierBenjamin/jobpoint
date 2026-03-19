@@ -9,17 +9,16 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { getFirebaseAuth, getFirebaseDb } from '../../../firebase';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   addDoc,
   collection,
   onSnapshot,
-  orderBy,
   query,
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
+import { getFirebaseAuth, getFirebaseDb } from '../../../firebase';
 
 type ChatMessage = {
   id?: string;
@@ -47,7 +46,6 @@ export class Chat implements OnInit, OnDestroy {
   isLoadingMessages = true;
   messageInputText = '';
   chatMessages: ChatMessage[] = [];
-
   currentUser: User | null = null;
 
   private unsubscribeAuth: (() => void) | null = null;
@@ -56,10 +54,7 @@ export class Chat implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.unsubscribeAuth = onAuthStateChanged(getFirebaseAuth(), (user) => {
       this.currentUser = user;
-
-      const roomIdFromRoute = this.route.snapshot.paramMap.get('roomId');
-      this.chatRoomId = roomIdFromRoute?.trim() || 'default-room';
-
+      this.chatRoomId = this.route.snapshot.paramMap.get('roomId')?.trim() || 'default-room';
       this.subscribeToMessages();
     });
   }
@@ -82,6 +77,7 @@ export class Chat implements OnInit, OnDestroy {
 
   async sendMessage(): Promise<void> {
     const trimmedMessageText = (this.messageInputText ?? '').trim();
+
     if (!trimmedMessageText || !this.currentUser || !this.chatRoomId) return;
 
     try {
@@ -103,6 +99,7 @@ export class Chat implements OnInit, OnDestroy {
       this.scrollChatToBottom();
     } catch (error) {
       console.error('Fehler beim Senden der Nachricht:', error);
+      alert('Nachricht konnte nicht gesendet werden. Prüfe Firestore und die Rules.');
     }
   }
 
@@ -115,25 +112,31 @@ export class Chat implements OnInit, OnDestroy {
     this.isLoadingMessages = true;
 
     const db = getFirebaseDb();
-
     const messagesRef = collection(db, 'chatRooms', this.chatRoomId, 'messages');
-    const messagesQuery = query(messagesRef, orderBy('createdAt', 'asc'));
+    const messagesQuery = query(messagesRef);
 
     this.unsubscribeMessages = onSnapshot(
       messagesQuery,
       (snapshot) => {
-        this.chatMessages = snapshot.docs.map((doc) => {
-          const data = doc.data() as ChatMessage;
-          return {
-            id: doc.id,
-            text: data.text,
-            userId: data.userId,
-            userDisplayName: data.userDisplayName,
-            userEmail: data.userEmail,
-            roomId: data.roomId,
-            createdAt: data.createdAt ?? null,
-          };
-        });
+        this.chatMessages = snapshot.docs
+          .map((doc) => {
+            const data = doc.data() as ChatMessage;
+
+            return {
+              id: doc.id,
+              text: data.text,
+              userId: data.userId,
+              userDisplayName: data.userDisplayName,
+              userEmail: data.userEmail,
+              roomId: data.roomId,
+              createdAt: data.createdAt ?? null,
+            };
+          })
+          .sort((a, b) => {
+            const aTime = a.createdAt?.seconds ?? 0;
+            const bTime = b.createdAt?.seconds ?? 0;
+            return aTime - bTime;
+          });
 
         this.isLoadingMessages = false;
         this.scrollChatToBottom();
@@ -148,8 +151,9 @@ export class Chat implements OnInit, OnDestroy {
   private scrollChatToBottom(): void {
     queueMicrotask(() => {
       const container = this.chatScrollContainer?.nativeElement;
-      if (!container) return;
-      container.scrollTop = container.scrollHeight;
+      if (container) {
+        container.scrollTop = container.scrollHeight;
+      }
     });
   }
 }

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { JobService, Job } from '../../../services/job.service';
 import { FormsModule } from '@angular/forms';
 
@@ -16,9 +16,11 @@ export class AllJobs implements OnInit {
   filteredJobs: Job[] = [];
   error = '';
   loading = true;
+
   filterCategory = 'Alle';
   filterLocation = '';
   filterBudget = '';
+
   categories = [
     'Alle',
     'Haushalt',
@@ -31,24 +33,39 @@ export class AllJobs implements OnInit {
     'Sonstiges',
   ];
 
-  private jobService = inject(JobService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
-  async ngOnInit() {
-    this.jobs = (await this.jobService.getAllJobs()).filter(job => job.status !== 'assigned');
+  ngOnInit() {
+    this.jobs = this.route.snapshot.data['jobs'];
     this.filter();
     this.loading = false;
   }
 
   filter() {
-    if ((this.filterCategory === 'Alle' || !this.filterCategory) && !this.filterLocation && !this.filterBudget) {
+    if (
+      (this.filterCategory === 'Alle' || !this.filterCategory) &&
+      !this.filterLocation &&
+      !this.filterBudget
+    ) {
       this.filteredJobs = [...this.jobs];
       return;
     }
+
     this.filteredJobs = this.jobs.filter(job => {
-      const cat = (this.filterCategory && this.filterCategory !== 'Alle') ? (job.category === this.filterCategory) : true;
-      const loc = this.filterLocation ? (job.location?.toLowerCase().includes(this.filterLocation.toLowerCase())) : true;
-      const bud = this.filterBudget ? (Number(job.budget) <= Number(this.filterBudget)) : true;
+      const cat =
+        this.filterCategory && this.filterCategory !== 'Alle'
+          ? job.category === this.filterCategory
+          : true;
+
+      const loc = this.filterLocation
+        ? job.location?.toLowerCase().includes(this.filterLocation.toLowerCase())
+        : true;
+
+      const bud = this.filterBudget
+        ? Number(job.budget) <= Number(this.filterBudget)
+        : true;
+
       return cat && loc && bud;
     });
   }
