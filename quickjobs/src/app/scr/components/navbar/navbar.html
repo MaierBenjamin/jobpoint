@@ -7,7 +7,11 @@
     <nav class="links" [class.open]="menuOpen">
       <a routerLink="/jobs" routerLinkActive="is-active" class="link" (click)="closeMenu()">Jobs</a>
       <a routerLink="/jobs/create" routerLinkActive="is-active" class="link" (click)="closeMenu()">Erstellen</a>
+<<<<<<< HEAD
       <a [routerLink]="['/chat', roomId]" routerLinkActive="is-active" class="link" (click)="closeMenu()">Chat</a>      
+=======
+      <a [routerLink]="['/chat', 'default-room']" routerLinkActive="is-active" class="link" (click)="closeMenu()">Chat</a>
+>>>>>>> 53766de3ced526daaf6959e09602e946217405a5
       <a routerLink="/dashboard" routerLinkActive="is-active" class="link" (click)="closeMenu()">Dashboard</a>
       <a routerLink="/settings" routerLinkActive="is-active" class="link" (click)="closeMenu()">Settings</a>
       <a class="avatar mobile-avatar" routerLink="/profile" aria-label="Profil" (click)="closeMenu()">

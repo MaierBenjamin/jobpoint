@@ -6,6 +6,11 @@ import { AuthStateService } from '../../../auth-state.service';
 type JobCard = {
   title: string;
   img: string;
+  category: string;
+  time: string;
+  location: string;
+  price: string;
+  badge: string;
 };
 
 @Component({
@@ -16,19 +21,59 @@ type JobCard = {
   styleUrls: ['./home.css'],
 })
 export class HomeComponent {
-
   auth = new AuthStateService();
+
   constructor(private router: Router) {}
 
   goLogin(): void {
     this.router.navigate(['/login']);
   }
+  
+  goJobs(): void {
+    this.router.navigate(['/jobs']);
+  }
+
+  goJobsCreate(): void {
+    this.router.navigate(['/jobs/create']);
+  }
 
   cards: JobCard[] = [
-    { title: 'Haushalt', img: '/img/haushaltshilfe.jpg' },
-    { title: 'Garten', img: '/img/garden.jpg' },
-    { title: 'Umzug', img: '/img/move.jpg' },
-    { title: 'Hund', img: '/img/dog.jpg' },
+    {
+      title: 'Haushaltshilfe gesucht',
+      img: '/img/haushaltshilfe.jpg',
+      category: 'Haushalt',
+      time: 'Heute · flexibel',
+      location: '2,1 km entfernt',
+      price: '20–28.- CHF / Std.',
+      badge: 'Beliebt',
+    },
+    {
+      title: 'Gartenarbeit am Wochenende',
+      img: '/img/garden.jpg',
+      category: 'Garten',
+      time: 'Sa–So',
+      location: '4,3 km entfernt',
+      price: 'ab 60.- CHF / Tag',
+      badge: 'Saisonal',
+    },
+    {
+      title: 'Hilfe beim Umzug',
+      img: '/img/move.jpg',
+      category: 'Umzug',
+      time: 'Morgen',
+      location: '3,4 km entfernt',
+      price: '18–25.- CHF / Std.',
+      badge: 'Dringend',
+    },
+    {
+      title: 'Hundesitting gesucht',
+      img: '/img/dog.jpg',
+      category: 'Tierbetreuung',
+      time: 'Heute oder morgen',
+      location: '1,7 km entfernt',
+      price: '15–22.- CHF / Std.',
+      badge: 'Neu',
+    },
   ];
 
   private centerIndex = 1;

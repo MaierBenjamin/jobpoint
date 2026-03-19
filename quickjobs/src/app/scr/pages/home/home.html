@@ -9,8 +9,8 @@
         </p>
 
         <div class="actions">
-          <button class="btn btn--primary" (click)="goLogin()">Job finden</button>
-          <button class="btn btn--ghost" (click)="goLogin()">Job erstellen</button>
+          <button class="btn btn--primary" (click)="goJobs()">Job finden</button>
+          <button class="btn btn--ghost" (click)="goJobsCreate()">Job erstellen</button>
           <button *ngIf="!auth.loggedIn" class="btn btn--ghost" (click)="goLogin()">Login</button>
         </div>
 
@@ -21,7 +21,7 @@
           </div>
           <div class="stat">
             <div class="stat__num">Schnell</div>
-            <div class="stat__label">Erstellen & Bewerben</div>
+            <div class="stat__label">Erstellen &amp; Bewerben</div>
           </div>
           <div class="stat">
             <div class="stat__num">Lokal</div>
@@ -37,16 +37,19 @@
             <div class="dot"></div>
             <div class="dot"></div>
           </div>
+
           <div class="hero-card__body">
             <div class="mock">
               <div class="mock__line w70"></div>
               <div class="mock__line w50"></div>
               <div class="mock__line w90"></div>
+
               <div class="mock__chips">
                 <span class="chip">Sofort</span>
                 <span class="chip">Flexibel</span>
                 <span class="chip">Sicher</span>
               </div>
+
               <div class="mock__card">
                 <div class="mock__avatar"></div>
                 <div class="mock__text">
@@ -55,6 +58,7 @@
                 </div>
                 <div class="mock__pill">CHF</div>
               </div>
+
               <div class="mock__card">
                 <div class="mock__avatar"></div>
                 <div class="mock__text">
@@ -69,35 +73,73 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section jobs-section">
       <div class="section__head">
-        <h2 class="section__title">Angesagte Jobs</h2>
-        <p class="section__hint">Blättere durch Highlights</p>
+        <div>
+          <h2 class="section__title">Beliebte Jobs in deiner Nähe</h2>
+          <p class="section__subtext">
+            Entdecke Aufträge, die gerade besonders oft gesucht werden.
+          </p>
+        </div>
+
+        <div class="section__chips">
+          <span class="filter-chip active">Alle</span>
+          <span class="filter-chip">Haushalt</span>
+          <span class="filter-chip">Garten</span>
+          <span class="filter-chip">Umzug</span>
+          <span class="filter-chip">Tierbetreuung</span>
+        </div>
       </div>
 
-      <div class="carousel">
-        <button class="nav nav--left" (click)="prev(); $event.stopPropagation()" aria-label="Zurück">‹</button>
+      <div class="carousel jobs-carousel">
+        <button
+          class="nav nav--left"
+          type="button"
+          (click)="prev(); $event.stopPropagation()"
+          aria-label="Zurück"
+        >
+          ‹
+        </button>
 
         <div class="viewport">
           <div class="cards">
-            <div
-              class="card"
+            <article
+              class="card job-card"
               *ngFor="let card of visible; let i = index"
               [class.active]="i === 1"
               (click)="goLogin()"
             >
               <div class="card__media">
-                <img [src]="card.img" [alt]="card.title">
+                <img [src]="card.img" [alt]="card.title" />
+                <span class="card__badge">{{ card.badge }}</span>
               </div>
+
               <div class="card__meta">
+                <div class="card__category">{{ card.category }}</div>
                 <div class="card__title">{{ card.title }}</div>
-                <div class="card__sub">Jetzt ansehen</div>
+
+                <div class="card__details">
+                  <div class="detail-row">{{ card.time }}</div>
+                  <div class="detail-row">{{ card.location }}</div>
+                  <div class="detail-row price">{{ card.price }}</div>
+                </div>
+
+                <div class="card__footer">
+                  <span class="card__cta">Details ansehen</span>
+                </div>
               </div>
-            </div>
+            </article>
           </div>
         </div>
 
-        <button class="nav nav--right" (click)="next(); $event.stopPropagation()" aria-label="Weiter">›</button>
+        <button
+          class="nav nav--right"
+          type="button"
+          (click)="next(); $event.stopPropagation()"
+          aria-label="Weiter"
+        >
+          ›
+        </button>
       </div>
     </section>
   </main>

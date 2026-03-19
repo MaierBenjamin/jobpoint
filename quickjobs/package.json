@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "node generate-env.cjs",
     "start": "ng serve",
+    "prebuild": "node generate-env.cjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "jest",

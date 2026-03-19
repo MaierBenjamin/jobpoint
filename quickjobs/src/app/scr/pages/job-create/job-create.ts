@@ -1,11 +1,72 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { getFirebaseDb } from '../../../services/../firebase';
+import { AuthStateService } from '../../../auth-state.service';
 
 @Component({
   selector: 'app-job-create',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './job-create.html',
   styleUrl: './job-create.css',
 })
 export class JobCreate {
+  form: FormGroup;
+  loading = false;
+  error = '';
 
+  categories = [
+    'Haushalt',
+    'Garten',
+    'Umzug',
+    'Hund',
+    'Nachhilfe',
+    'IT',
+    'Handwerk',
+    'Sonstiges',
+  ];
+
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private auth = inject(AuthStateService);
+
+  constructor() {
+    this.form = this.fb.group({
+      title: ['', [Validators.required, Validators.maxLength(60)]],
+      description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1200)]],
+      category: ['', Validators.required],
+      location: ['', Validators.required],
+      budget: [null, [Validators.required, Validators.min(1)]],
+    });
+  }
+
+  async submit() {
+    this.error = '';
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.loading = true;
+    try {
+      const db = getFirebaseDb();
+      const user = this.auth.user;
+      const data: any = {
+        ...this.form.value,
+        status: 'open',
+        createdAt: serverTimestamp(),
+      };
+      if (user?.uid) {
+        data.createdBy = user.uid;
+      }
+      await addDoc(collection(db, 'jobs'), data);
+      this.router.navigate(['/jobs']);
+    } catch (e: any) {
+      this.error = 'Fehler beim Speichern. Bitte versuche es erneut.';
+    } finally {
+      this.loading = false;
+    }
+  }
 }

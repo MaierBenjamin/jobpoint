@@ -77,7 +77,7 @@ async register() {
     console.log('REGISTER: firestore write ok');
 
     this.ok = 'Registrierung erfolgreich';
-    this.router.navigate(['/login']);
+    this.router.navigate(['/']);
   } catch (e: any) {
     console.log('REGISTER ERROR FULL:', e);
     console.log('CODE:', e?.code);

@@ -1,5 +1,18 @@
-require("dotenv").config();
+try {
+  require("dotenv").config();
+} catch {
+  // dotenv is optional – in CI, env vars come from GitHub Secrets
+}
 const fs = require("fs");
+const path = require("path");
+
+const envFile = path.join(__dirname, "src", "environments", "environment.ts");
+
+// If environment.ts already exists (local dev), skip generation
+if (fs.existsSync(envFile)) {
+  console.log("src/environments/environment.ts already exists – skipping generation.");
+  process.exit(0);
+}
 
 const required = [
   "FIREBASE_API_KEY",
@@ -35,5 +48,5 @@ const content = `export const environment = {
 `;
 
 fs.mkdirSync("./src/environments", { recursive: true });
-fs.writeFileSync("./src/environments/environment.ts", content, "utf8");
+fs.writeFileSync(envFile, content, "utf8");
 console.log("Generated src/environments/environment.ts");
