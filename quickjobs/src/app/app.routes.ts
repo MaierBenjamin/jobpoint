@@ -56,10 +56,10 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/test/test').then(m => m.Test),
   },
   {
-    path: 'ueber-uns',
-    canActivate: [authGuard],
-    loadComponent: () => import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
-  },
+  path: 'ueber-uns',
+  loadComponent: () =>
+    import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
+},
   {
     path: 'kontakt',
     canActivate: [authGuard],
