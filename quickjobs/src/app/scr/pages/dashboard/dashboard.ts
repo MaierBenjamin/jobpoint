@@ -44,7 +44,7 @@ export class Dashboard implements OnInit {
 
     const shouldDelete = typeof window === 'undefined'
       ? true
-      : window.confirm(`Job \"${job.title}\" wirklich löschen?`);
+      : window.confirm(`Job "${job.title}" wirklich löschen?`);
 
     if (!shouldDelete) {
       return;
