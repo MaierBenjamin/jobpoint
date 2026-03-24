@@ -2,7 +2,6 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
   { path: 'dashboard', renderMode: RenderMode.Client },
-  { path: 'profile', renderMode: RenderMode.Client },
   { path: 'chat/:roomId', renderMode: RenderMode.Client },
   { path: 'jobs/create', renderMode: RenderMode.Client },
   { path: 'settings', renderMode: RenderMode.Client },

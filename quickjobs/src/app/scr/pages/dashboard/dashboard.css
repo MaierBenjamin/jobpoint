@@ -27,6 +27,7 @@
 }
 .summary {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 32px;
 	margin-bottom: 18px;
 }
@@ -55,14 +56,49 @@
 	flex-direction: column;
 	gap: 16px;
 }
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+.section-head h2 {
+	margin: 0;
+	font-size: 1.35rem;
+	font-weight: 800;
+	color: #18181b;
+}
+.section-head p {
+	margin: 6px 0 0;
+	color: #52525b;
+}
 .job-card {
 	background: #f8fafc;
 	border-radius: 12px;
 	padding: 18px 22px;
 	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 18px;
+	box-shadow: 0 2px 8px rgba(99,102,241,0.04);
+}
+.job-main {
+	display: flex;
 	flex-direction: column;
 	gap: 6px;
-	box-shadow: 0 2px 8px rgba(99,102,241,0.04);
+	min-width: 0;
+}
+.job-side {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 10px;
+	flex-shrink: 0;
+}
+.job-title-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
 }
 .job-title {
 	font-size: 1.2rem;
@@ -80,8 +116,68 @@
 	font-weight: 600;
 	font-size: 1.1rem;
 }
+.job-status {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 0.9rem;
+	font-weight: 700;
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+.job-status.assigned {
+	background: #dcfce7;
+	color: #166534;
+}
+.job-status.mine {
+	background: #fef3c7;
+	color: #92400e;
+}
+.delete-btn {
+	border: 0;
+	border-radius: 10px;
+	padding: 10px 14px;
+	font-weight: 700;
+	background: #fee2e2;
+	color: #b91c1c;
+	cursor: pointer;
+	transition: background 0.2s ease, color 0.2s ease;
+}
+.delete-btn:hover:not(:disabled) {
+	background: #fecaca;
+	color: #991b1b;
+}
+.delete-btn:disabled {
+	opacity: 0.7;
+	cursor: wait;
+}
 .loading, .err, .no-jobs {
 	margin-top: 18px;
 	color: #ef4444;
 	font-weight: 600;
+}
+.loading, .no-jobs {
+	color: #52525b;
+}
+
+@media (max-width: 700px) {
+	.dashboard-card {
+		padding: 28px 20px 24px;
+	}
+
+	.summary-item {
+		min-width: 0;
+		flex: 1 1 180px;
+	}
+
+	.job-card {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.job-side {
+		width: 100%;
+		align-items: flex-start;
+	}
 }

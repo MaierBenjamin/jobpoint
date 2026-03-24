@@ -3,25 +3,92 @@
 		<div class="headline">Dein Dashboard</div>
 		<div class="summary">
 			<div class="summary-item">
-				<div class="summary-label">Deine Jobs</div>
-				<div class="summary-value">{{ jobs().length }}</div>
+				<div class="summary-label">Meine Jobs</div>
+				<div class="summary-value">{{ myJobs().length }}</div>
+			</div>
+			<div class="summary-item">
+				<div class="summary-label">Erstellte Jobs</div>
+				<div class="summary-value">{{ createdJobs().length }}</div>
+			</div>
+			<div class="summary-item">
+				<div class="summary-label">Vergebene Jobs</div>
+				<div class="summary-value">{{ assignedCreatedJobs().length }}</div>
 			</div>
 			<div class="summary-item">
 				<div class="summary-label">Verdiente Löhne</div>
 				<div class="summary-value">{{ total() | number:'1.0-0' }} CHF</div>
 			</div>
 		</div>
-		<div *ngIf="loading()" class="loading">Lade deine Jobs...</div>
+		<div *ngIf="loading()" class="loading">Lade dein Dashboard...</div>
 		<div *ngIf="error()" class="err">{{ error() }}</div>
-		<div *ngIf="!loading() && jobs().length === 0 && !error()" class="no-jobs">Du hast noch keine Jobs.</div>
-		<div class="jobs-list" *ngIf="!loading() && jobs().length > 0">
-			<div class="job-card" *ngFor="let job of jobs()">
-				<div class="job-title">{{ job.title }}</div>
-				<div class="job-meta">
-					<span class="job-category">{{ job.category }}</span>
-					<span class="job-location">{{ job.location }}</span>
+
+		<div class="section" *ngIf="!loading()">
+			<div class="section-head">
+				<div>
+					<h2>Meine Jobs</h2>
+					<p>Hier siehst du Jobs, die du angenommen hast.</p>
 				</div>
-				<div class="job-budget">{{ job.budget | number:'1.0-0' }} CHF</div>
+			</div>
+
+			<div *ngIf="myJobs().length === 0 && !error()" class="no-jobs">
+				Du hast aktuell keine angenommenen Jobs.
+			</div>
+
+			<div class="jobs-list" *ngIf="myJobs().length > 0">
+				<div class="job-card" *ngFor="let job of myJobs()">
+					<div class="job-main">
+						<div class="job-title-row">
+							<div class="job-title">{{ job.title }}</div>
+							<span class="job-status mine">Aktiv</span>
+						</div>
+						<div class="job-meta">
+							<span class="job-category">{{ job.category }}</span>
+							<span class="job-location">{{ job.location }}</span>
+						</div>
+					</div>
+					<div class="job-side">
+						<div class="job-budget">{{ job.budget | number:'1.0-0' }} CHF</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="section" *ngIf="!loading()">
+			<div class="section-head">
+				<div>
+					<h2>Meine erstellten Jobs</h2>
+					<p>Hier siehst du alle Jobs, die mit deinem Account erstellt wurden.</p>
+				</div>
+			</div>
+
+			<div *ngIf="createdJobs().length === 0 && !error()" class="no-jobs">
+				Du hast noch keine Jobs erstellt.
+			</div>
+
+			<div class="jobs-list" *ngIf="createdJobs().length > 0">
+				<div class="job-card" *ngFor="let job of createdJobs()">
+					<div class="job-main">
+						<div class="job-title-row">
+							<div class="job-title">{{ job.title }}</div>
+							<span class="job-status" [ngClass]="job.status">{{ job.status === 'open' ? 'Offen' : job.status === 'assigned' ? 'Vergeben' : job.status }}</span>
+						</div>
+						<div class="job-meta">
+							<span class="job-category">{{ job.category }}</span>
+							<span class="job-location">{{ job.location }}</span>
+						</div>
+					</div>
+					<div class="job-side">
+						<div class="job-budget">{{ job.budget | number:'1.0-0' }} CHF</div>
+						<button
+							type="button"
+							class="delete-btn"
+							(click)="deleteJob(job)"
+							[disabled]="deletingJobId() === job.id"
+						>
+							{{ deletingJobId() === job.id ? 'Lösche...' : 'Job löschen' }}
+						</button>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
