@@ -5,7 +5,7 @@ import {
   browserLocalPersistence,
   type Auth,
 } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
 import { environment } from '../environments/environment';
 
 let app: FirebaseApp | null = null;
@@ -43,7 +43,15 @@ export function getFirebaseAuth(): Auth {
 
 export function getFirebaseDb(): Firestore {
   if (!db) {
-    db = getFirestore(getFirebaseApp());
+    const firebaseApp = getFirebaseApp();
+
+    if (typeof window !== 'undefined') {
+      db = initializeFirestore(firebaseApp, {
+        experimentalAutoDetectLongPolling: true,
+      });
+    } else {
+      db = getFirestore(firebaseApp);
+    }
   }
   return db;
 }

@@ -1,14 +1,21 @@
 import { Injectable } from '@angular/core';
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
   Firestore,
   getDoc,
   getDocs,
+  orderBy,
   query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
   where,
 } from 'firebase/firestore';
+import { FirebaseError } from 'firebase/app';
 import { getFirebaseDb } from '../firebase';
 
 export interface Job {
@@ -21,13 +28,63 @@ export interface Job {
   status: string;
   createdAt?: any;
   createdBy?: string;
+  assignedTo?: string;
+  assignedApplicantName?: string;
   assignedAt?: any;
 }
+
+export interface JobApplication {
+  id?: string;
+  jobId: string;
+  applicantId: string;
+  applicantName: string;
+  applicantEmail: string;
+  applicantPhone?: string;
+  motivation: string;
+  status: 'pending' | 'selected' | 'rejected';
+  createdAt?: any;
+  selectedAt?: any;
+}
+
+type UserProfileData = {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+};
 
 @Injectable({ providedIn: 'root' })
 export class JobService {
   private get db(): Firestore {
     return getFirebaseDb();
+  }
+
+  private async getUserProfile(userId: string): Promise<UserProfileData> {
+    const userRef = doc(this.db, 'users', userId);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      return {};
+    }
+
+    return userSnap.data() as UserProfileData;
+  }
+
+  private async createUserNotification(
+    userId: string,
+    title: string,
+    message: string,
+    type: string,
+    meta?: Record<string, string>,
+  ): Promise<void> {
+    await addDoc(collection(this.db, 'users', userId, 'notifications'), {
+      title,
+      message,
+      type,
+      meta: meta ?? {},
+      read: false,
+      createdAt: serverTimestamp(),
+    });
   }
 
   async getAllJobs(): Promise<Job[]> {
@@ -62,6 +119,17 @@ export class JobService {
     } as Job));
   }
 
+  async getAssignedJobsForUser(userId: string): Promise<Job[]> {
+    const jobsCollection = collection(this.db, 'jobs');
+    const q = query(jobsCollection, where('assignedTo', '==', userId));
+    const snapshot = await getDocs(q);
+
+    return snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Job));
+  }
+
   async getActiveJobsForUser(userId: string): Promise<Job[]> {
     const activeJobsCollection = collection(this.db, 'users', userId, 'activeJobs');
     const snapshot = await getDocs(activeJobsCollection);
@@ -70,7 +138,7 @@ export class JobService {
       const jobSnapshot = await getDoc(jobDocRef);
 
       if (!jobSnapshot.exists()) {
-        await deleteDoc(activeJobDoc.ref);
+        await deleteDoc(activeJobDoc.ref).catch(() => undefined);
         return null;
       }
 
@@ -92,6 +160,168 @@ export class JobService {
     }
 
     return null;
+  }
+
+  async hasAppliedToJob(jobId: string, applicantId: string): Promise<boolean> {
+    const applicationsRef = collection(this.db, 'jobs', jobId, 'applications');
+    const q = query(applicationsRef, where('applicantId', '==', applicantId));
+
+    try {
+      const snapshot = await getDocs(q);
+      return !snapshot.empty;
+    } catch {
+      return false;
+    }
+  }
+
+  async submitApplication(
+    job: Job,
+    applicantId: string,
+    motivation: string,
+    fallbackProfile: {
+      displayName?: string | null;
+      email?: string | null;
+      phone?: string | null;
+    },
+  ): Promise<void> {
+    if (!job.id) {
+      throw new Error('Job-ID fehlt.');
+    }
+
+    if (job.createdBy === applicantId) {
+      throw new Error('Du kannst dich nicht auf deinen eigenen Job bewerben.');
+    }
+
+    const profile = await this.getUserProfile(applicantId);
+    const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim();
+    const applicantName = fullName || fallbackProfile.displayName?.trim() || 'Unbekannt';
+    const applicantEmail = (profile.email || fallbackProfile.email || '').trim();
+    const applicantPhone = (profile.phone || fallbackProfile.phone || '').trim();
+
+    try {
+      await addDoc(collection(this.db, 'jobs', job.id, 'applications'), {
+        jobId: job.id,
+        applicantId,
+        applicantName,
+        applicantEmail,
+        applicantPhone,
+        motivation: motivation.trim(),
+        status: 'pending',
+        createdAt: serverTimestamp(),
+      } satisfies Omit<JobApplication, 'id' | 'createdAt' | 'selectedAt'> & {
+        createdAt: any;
+      });
+    } catch (e: unknown) {
+      if (e instanceof FirebaseError) {
+        if (e.code === 'permission-denied') {
+          throw new Error('Bewerbung nicht erlaubt. Bitte Firestore Rules fuer jobs/{jobId}/applications pruefen.');
+        }
+
+        if (e.code === 'failed-precondition') {
+          throw new Error('Bewerbung konnte nicht gespeichert werden. Es fehlt vermutlich ein Firestore-Index.');
+        }
+
+        const message = String(e.message || '');
+        if (message.includes('ERR_BLOCKED_BY_CLIENT')) {
+          throw new Error('Bewerbung konnte nicht gesendet werden, weil ein Browser-Blocker Firestore blockiert.');
+        }
+      }
+
+      throw e;
+    }
+
+    if (job.createdBy) {
+      await this.createUserNotification(
+        job.createdBy,
+        'Neue Bewerbung',
+        `${applicantName} hat sich auf "${job.title}" beworben.`,
+        'application:new',
+        { jobId: job.id },
+      ).catch(() => undefined);
+    }
+  }
+
+  async getApplicationsForJob(jobId: string): Promise<JobApplication[]> {
+    const applicationsRef = collection(this.db, 'jobs', jobId, 'applications');
+    let snapshot;
+
+    try {
+      const q = query(applicationsRef, orderBy('createdAt', 'desc'));
+      snapshot = await getDocs(q);
+    } catch {
+      snapshot = await getDocs(applicationsRef);
+    }
+
+    return snapshot.docs.map((applicationDoc) => ({
+      id: applicationDoc.id,
+      ...applicationDoc.data(),
+    } as JobApplication));
+  }
+
+  async assignApplicant(job: Job, application: JobApplication, employerId: string): Promise<void> {
+    if (!job.id || !application.id) {
+      throw new Error('Job oder Bewerbung ist unvollstaendig.');
+    }
+
+    if (job.createdBy && job.createdBy !== employerId) {
+      throw new Error('Nur der Ersteller darf Bewerber auswaehlen.');
+    }
+
+    const jobRef = doc(this.db, 'jobs', job.id);
+    const jobSnapshot = await getDoc(jobRef);
+
+    if (!jobSnapshot.exists()) {
+      throw new Error('Der Job wurde bereits geloescht.');
+    }
+
+    const persistedJob = jobSnapshot.data() as Job;
+
+    if (persistedJob.status === 'assigned') {
+      throw new Error('Dieser Job wurde bereits vergeben.');
+    }
+
+    const applicationsRef = collection(this.db, 'jobs', job.id, 'applications');
+    const applicationsSnapshot = await getDocs(applicationsRef);
+    const batch = writeBatch(this.db);
+
+    batch.update(jobRef, {
+      status: 'assigned',
+      assignedTo: application.applicantId,
+      assignedApplicantName: application.applicantName,
+      assignedAt: serverTimestamp(),
+    });
+
+    applicationsSnapshot.docs.forEach((applicationDoc) => {
+      if (applicationDoc.id === application.id) {
+        batch.update(applicationDoc.ref, {
+          status: 'selected',
+          selectedAt: serverTimestamp(),
+        });
+      } else {
+        batch.update(applicationDoc.ref, {
+          status: 'rejected',
+        });
+      }
+    });
+
+    await batch.commit();
+
+    await Promise.allSettled([
+      this.createUserNotification(
+        employerId,
+        'Bewerber ausgewaehlt',
+        `Du hast ${application.applicantName} fuer "${persistedJob.title}" ausgewaehlt.`,
+        'application:assigned',
+        { jobId: job.id, applicantId: application.applicantId },
+      ),
+      this.createUserNotification(
+        application.applicantId,
+        'Du wurdest ausgewaehlt',
+        `Du wurdest fuer den Job "${persistedJob.title}" ausgewaehlt.`,
+        'application:selected',
+        { jobId: job.id },
+      ),
+    ]);
   }
 
   async deleteJob(id: string): Promise<void> {

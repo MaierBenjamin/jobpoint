@@ -1,33 +1,51 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { JobService, Job } from '../../../services/job.service';
 import { AuthStateService } from '../../../auth-state.service';
-import { collection, setDoc, doc, updateDoc } from 'firebase/firestore';
-import { getFirebaseDb } from '../../../firebase';
 
 @Component({
   selector: 'app-job-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './job-detail.html',
   styleUrl: './job-detail.css',
 })
 export class JobDetail implements OnInit {
   job: Job | null = null;
   loading = true;
+  applyLoading = false;
+  pageError = '';
   error = '';
+  statusHint = '';
+  successMessage = '';
+  motivation = '';
   applied = false;
 
   private route = inject(ActivatedRoute);
   private jobService = inject(JobService);
   private authState = inject(AuthStateService);
 
-  ngOnInit() {
+  async ngOnInit() {
     this.job = this.route.snapshot.data['job'];
 
     if (!this.job) {
-      this.error = 'Job nicht gefunden.';
+      this.pageError = 'Job nicht gefunden.';
+      this.loading = false;
+      return;
+    }
+
+    await this.authState.waitForAuthInit();
+    const user = this.authState.user;
+
+    if (user && this.job.id) {
+      try {
+        this.applied = await this.jobService.hasAppliedToJob(this.job.id, user.uid);
+      } catch {
+        this.applied = false;
+        this.statusHint = 'Bewerbungsstatus konnte nicht geladen werden. Du kannst dich trotzdem bewerben.';
+      }
     }
 
     this.loading = false;
@@ -36,28 +54,61 @@ export class JobDetail implements OnInit {
   async applyForJob() {
     if (!this.job || !this.job.id) return;
 
+    this.error = '';
+    this.successMessage = '';
+    this.statusHint = '';
+
     const user = this.authState.user;
     if (!user) {
       this.error = 'Du musst eingeloggt sein, um dich zu bewerben.';
       return;
     }
 
+    if (this.job.createdBy === user.uid) {
+      this.error = 'Du kannst dich nicht auf deinen eigenen Job bewerben.';
+      return;
+    }
+
+    if (this.job.status !== 'open') {
+      this.error = 'Dieser Job ist nicht mehr offen.';
+      return;
+    }
+
+    if (this.applied) {
+      this.error = 'Du hast dich bereits auf diesen Job beworben.';
+      return;
+    }
+
+    if (this.motivation.trim().length < 20) {
+      this.error = 'Bitte schreibe ein Motivationsschreiben mit mindestens 20 Zeichen.';
+      return;
+    }
+
+    this.applyLoading = true;
+
     try {
-      const db = getFirebaseDb();
-
-      await setDoc(doc(collection(db, 'users', user.uid, 'activeJobs'), this.job.id), {
-        ...this.job,
-        assignedAt: new Date(),
-        status: 'active',
-      });
-
-      await updateDoc(doc(db, 'jobs', this.job.id), { status: 'assigned' });
+      await this.jobService.submitApplication(
+        this.job,
+        user.uid,
+        this.motivation,
+        {
+          displayName: user.displayName,
+          email: user.email,
+        },
+      );
 
       this.applied = true;
-      this.job.status = 'assigned';
+      this.successMessage = 'Bewerbung erfolgreich.';
+      this.motivation = '';
     } catch (e: any) {
       this.error = 'Fehler beim Bewerben: ' + (e?.message || e?.toString() || e);
-      console.error('Fehler beim Bewerben:', e);
+    } finally {
+      this.applyLoading = false;
     }
+  }
+
+  isOwnJob(): boolean {
+    const user = this.authState.user;
+    return !!(user && this.job?.createdBy === user.uid);
   }
 }
