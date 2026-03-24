@@ -18,11 +18,6 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/dashboard/dashboard').then(m => m.Dashboard),
   },
   {
-    path: 'profile',
-    canActivate: [authGuard],
-    loadComponent: () => import('./scr/pages/profile/profile').then(m => m.Profile),
-  },
-  {
     path: 'settings',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/settings/settings').then(m => m.Settings),
