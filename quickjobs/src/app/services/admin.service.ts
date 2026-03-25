@@ -1,0 +1,286 @@
+import { Injectable } from '@angular/core';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  Firestore,
+  getDoc,
+  getDocs,
+  orderBy,
+  query,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
+import { deleteUser, getAuth, updatePassword } from 'firebase/auth';
+import { getFirebaseDb } from '../firebase';
+import { Job, JobApplication } from './job.service';
+
+export interface UserProfile {
+  id?: string;
+  uid?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  isAdmin?: boolean;
+  createdAt?: any;
+  lastLogin?: any;
+}
+
+export interface AssignedJobInfo extends Job {
+  assignedToProfile?: UserProfile;
+  createdByProfile?: UserProfile;
+  selectedApplication?: JobApplication;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms = 4000): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), ms)),
+  ]);
+}
+
+@Injectable({ providedIn: 'root' })
+export class AdminService {
+  private get db(): Firestore {
+    return getFirebaseDb();
+  }
+
+  async isUserAdmin(userId: string): Promise<boolean> {
+    try {
+      const userRef = doc(this.db, 'users', userId);
+      const userSnap = await withTimeout(getDoc(userRef));
+
+      if (!userSnap.exists()) {
+        return false;
+      }
+
+      return (userSnap.data() as UserProfile)?.isAdmin === true;
+    } catch (error) {
+      console.error('Fehler beim Prüfen von Admin-Status:', error);
+      return false;
+    }
+  }
+
+  async getAllUsers(): Promise<UserProfile[]> {
+    try {
+      const usersCollection = collection(this.db, 'users');
+      const snapshot = await withTimeout(getDocs(usersCollection));
+
+      return snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as UserProfile));
+    } catch (error) {
+      console.error('Fehler beim Abrufen aller User:', error);
+      return [];
+    }
+  }
+
+  async getUserProfile(userId: string): Promise<UserProfile | null> {
+    try {
+      const userRef = doc(this.db, 'users', userId);
+      const userSnap = await withTimeout(getDoc(userRef));
+
+      if (!userSnap.exists()) {
+        return null;
+      }
+
+      return { id: userSnap.id, ...userSnap.data() } as UserProfile;
+    } catch (error) {
+      console.error('Fehler beim Abrufen des User-Profils:', error);
+      return null;
+    }
+  }
+
+  async makeUserAdmin(userId: string): Promise<void> {
+    try {
+      const userRef = doc(this.db, 'users', userId);
+      await updateDoc(userRef, { isAdmin: true });
+    } catch (error) {
+      console.error('Fehler beim Setzen von Admin-Status:', error);
+      throw error;
+    }
+  }
+
+  async removeUserAdmin(userId: string): Promise<void> {
+    try {
+      const userRef = doc(this.db, 'users', userId);
+      await updateDoc(userRef, { isAdmin: false });
+    } catch (error) {
+      console.error('Fehler beim Entfernen von Admin-Status:', error);
+      throw error;
+    }
+  }
+
+  async deleteUser(userId: string): Promise<void> {
+    try {
+      const batch = writeBatch(this.db);
+
+      const userRef = doc(this.db, 'users', userId);
+      batch.delete(userRef);
+
+      const userJobsRef = collection(this.db, 'jobs');
+      const userJobsQuery = query(userJobsRef, where('createdBy', '==', userId));
+      const jobsSnapshot = await withTimeout(getDocs(userJobsQuery));
+      jobsSnapshot.docs.forEach(job => {
+        batch.delete(job.ref);
+      });
+
+      const allJobsRef = collection(this.db, 'jobs');
+      const allJobsSnapshot = await withTimeout(getDocs(allJobsRef));
+
+      for (const jobDoc of allJobsSnapshot.docs) {
+        const applicationsRef = collection(this.db, 'jobs', jobDoc.id, 'applications');
+        const appQuery = query(applicationsRef, where('applicantId', '==', userId));
+        const appsSnapshot = await withTimeout(getDocs(appQuery));
+        appsSnapshot.docs.forEach(app => {
+          batch.delete(app.ref);
+        });
+      }
+
+      await batch.commit();
+
+      try {
+        const currentUser = getAuth().currentUser;
+        if (currentUser && currentUser.uid === userId) {
+          await deleteUser(currentUser);
+        }
+      } catch (authError) {
+        console.warn('Konnte Auth-User nicht löschen (evtl. Berechtigungen):', authError);
+      }
+    } catch (error) {
+      console.error('Fehler beim Löschen des Users:', error);
+      throw error;
+    }
+  }
+
+  async deleteUserData(userId: string, fieldsToDelete: string[]): Promise<void> {
+    try {
+      const userRef = doc(this.db, 'users', userId);
+      const updateData: Record<string, null> = {};
+
+      fieldsToDelete.forEach(field => {
+        updateData[field] = null;
+      });
+
+      await updateDoc(userRef, updateData);
+    } catch (error) {
+      console.error('Fehler beim Löschen von User-Daten:', error);
+      throw error;
+    }
+  }
+
+  async getAssignedJobs(): Promise<AssignedJobInfo[]> {
+    try {
+      const jobsCollection = collection(this.db, 'jobs');
+      const snapshot = await withTimeout(getDocs(jobsCollection));
+      const assignedJobs = await Promise.all(
+        snapshot.docs
+          .map(jobDoc => ({ id: jobDoc.id, ...(jobDoc.data() as Job) } as AssignedJobInfo))
+          .filter(job => !!job.assignedTo)
+          .map(async (job) => {
+            const [createdByProfile, assignedToProfile] = await Promise.all([
+              job.createdBy ? this.getUserProfile(job.createdBy) : Promise.resolve(null),
+              job.assignedTo ? this.getUserProfile(job.assignedTo) : Promise.resolve(null),
+            ]);
+
+            return {
+              ...job,
+              ...(createdByProfile ? { createdByProfile } : {}),
+              ...(assignedToProfile ? { assignedToProfile } : {}),
+            };
+          })
+      );
+
+      return assignedJobs.sort((left, right) => {
+        const leftValue = left.assignedAt?.toMillis?.() ?? left.assignedAt?.seconds ?? 0;
+        const rightValue = right.assignedAt?.toMillis?.() ?? right.assignedAt?.seconds ?? 0;
+        return rightValue - leftValue;
+      });
+    } catch (error) {
+      console.error('Fehler beim Abrufen vergebener Jobs:', error);
+      return [];
+    }
+  }
+
+  async getAllJobs(): Promise<Job[]> {
+    try {
+      const jobsCollection = collection(this.db, 'jobs');
+      const q = query(jobsCollection, orderBy('createdAt', 'desc'));
+      const snapshot = await withTimeout(getDocs(q));
+
+      return snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Job));
+    } catch (error) {
+      console.error('Fehler beim Abrufen aller Jobs:', error);
+      return [];
+    }
+  }
+
+  async deleteJob(jobId: string): Promise<void> {
+    try {
+      const batch = writeBatch(this.db);
+
+      const jobRef = doc(this.db, 'jobs', jobId);
+      batch.delete(jobRef);
+
+      const applicationsRef = collection(this.db, 'jobs', jobId, 'applications');
+      const appsSnapshot = await withTimeout(getDocs(applicationsRef));
+      appsSnapshot.docs.forEach(app => {
+        batch.delete(app.ref);
+      });
+
+      await batch.commit();
+    } catch (error) {
+      console.error('Fehler beim Löschen des Jobs:', error);
+      throw error;
+    }
+  }
+
+  async markJobAsContactEstablished(jobId: string): Promise<void> {
+    try {
+      const jobRef = doc(this.db, 'jobs', jobId);
+      await updateDoc(jobRef, {
+        status: 'contact-established',
+        contactEstablishedAt: new Date(),
+      });
+    } catch (error) {
+      console.error('Fehler beim Markieren als Kontakt hergestellt:', error);
+      throw error;
+    }
+  }
+
+  async markJobAsCompleted(jobId: string): Promise<void> {
+    try {
+      const jobRef = doc(this.db, 'jobs', jobId);
+      await updateDoc(jobRef, {
+        status: 'completed',
+        completedAt: new Date(),
+      });
+    } catch (error) {
+      console.error('Fehler beim Markieren als Abgeschlossen:', error);
+      throw error;
+    }
+  }
+
+  async getSelectedApplicationForJob(jobId: string): Promise<JobApplication | null> {
+    try {
+      const applicationsRef = collection(this.db, 'jobs', jobId, 'applications');
+      const q = query(applicationsRef, where('status', '==', 'selected'));
+      const snapshot = await withTimeout(getDocs(q));
+
+      if (snapshot.empty) {
+        return null;
+      }
+
+      return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as JobApplication;
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Bewerbung:', error);
+      return null;
+    }
+  }
+}

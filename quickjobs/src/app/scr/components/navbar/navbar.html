@@ -10,6 +10,7 @@
       <a [routerLink]="['/chat', 'default-room']" routerLinkActive="is-active" class="link" (click)="closeMenu()">Chat</a>
       <a routerLink="/dashboard" routerLinkActive="is-active" class="link" (click)="closeMenu()">Dashboard</a>
       <a routerLink="/settings" routerLinkActive="is-active" class="link" (click)="closeMenu()">Settings</a>
+      <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="is-active" class="link admin-link" (click)="closeMenu()">Admin</a>
       <a class="avatar mobile-avatar" routerLink="/settings" aria-label="Profil" (click)="closeMenu()">
         <img class="avatar__img" [src]="avatarSrc" [alt]="avatarAlt" />
       </a>
