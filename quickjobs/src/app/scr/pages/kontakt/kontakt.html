@@ -1,1 +1,67 @@
-<p>kontakt works!</p>
+<section class="kontakt-page">
+	<div class="hero">
+		<h1>Kontakt</h1>
+		<p>Schreibe uns direkt über das Formular.</p>
+	</div>
+
+	<div class="container content-grid">
+		<article class="info-card">
+			<h2>So erreichst du uns</h2>
+			<p>
+				Wir beantworten Anfragen so schnell wie möglich. Für Projektideen,
+				Kooperationen oder Fragen rund um QuickJobs kannst du uns direkt
+				schreiben.
+			</p>
+
+			<ul>
+				<li><strong>E-Mail:</strong> quickjobs.ch@gmail.com</li>
+				<li><strong>Antwortzeit:</strong> in der Regel innerhalb von 24h</li>
+			</ul>
+		</article>
+
+		<article class="form-card">
+			<h2>Nachricht senden</h2>
+
+			<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+				<label>
+					Name
+					<input type="text" formControlName="name" placeholder="Dein Name" />
+				</label>
+				<p class="field-error" *ngIf="form.controls.name.touched && form.controls.name.invalid">
+					Bitte gib einen gültigen Namen ein.
+				</p>
+
+				<label>
+					E-Mail
+					<input type="email" formControlName="email" placeholder="deine@email.ch" />
+				</label>
+				<p class="field-error" *ngIf="form.controls.email.touched && form.controls.email.invalid">
+					Bitte gib eine gültige E-Mail-Adresse ein.
+				</p>
+
+				<label>
+					Betreff
+					<input type="text" formControlName="subject" placeholder="Worum geht es?" />
+				</label>
+				<p class="field-error" *ngIf="form.controls.subject.touched && form.controls.subject.invalid">
+					Bitte gib einen Betreff ein.
+				</p>
+
+				<label>
+					Nachricht
+					<textarea formControlName="message" rows="7" placeholder="Deine Nachricht"></textarea>
+				</label>
+				<p class="field-error" *ngIf="form.controls.message.touched && form.controls.message.invalid">
+					Bitte schreibe eine Nachricht mit mindestens 10 Zeichen.
+				</p>
+
+				<button type="submit" [disabled]="sending">
+					{{ sending ? 'Wird gesendet...' : 'Nachricht senden' }}
+				</button>
+			</form>
+
+			<p class="status success" *ngIf="successMessage">{{ successMessage }}</p>
+			<p class="status error" *ngIf="errorMessage">{{ errorMessage }}</p>
+		</article>
+	</div>
+</section>

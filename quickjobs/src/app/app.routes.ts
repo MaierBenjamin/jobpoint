@@ -30,7 +30,7 @@ export const routes: Routes = [
   },
   {
   path: 'jobs',
-  canActivate: [authGuard],
+  canActivate: [],
   loadComponent: () =>
     import('./scr/pages/all-jobs/all-jobs').then(m => m.AllJobs),
   resolve: {
@@ -68,23 +68,19 @@ export const routes: Routes = [
   },
   {
   path: 'ueber-uns',
-  canActivate: [authGuard],
   loadComponent: () =>
     import('./scr/pages/ueber-uns/ueber-uns').then(m => m.UeberUns),
 },
   {
     path: 'kontakt',
-    canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/kontakt/kontakt').then(m => m.Kontakt),
   },
   {
     path: 'datenschutz',
-    canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/datenschutz/datenschutz').then(m => m.Datenschutz),
   },
   {
     path: 'agb',
-    canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/agb/agb').then(m => m.Agb),
   },
   {

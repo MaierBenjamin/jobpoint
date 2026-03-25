@@ -12,5 +12,12 @@ export const environment = {
     messagingSenderId: "REPLACE_ME",
     appId: "REPLACE_ME",
     measurementId: "REPLACE_ME"
+  },
+  contact: {
+    providerUrl: "https://api.emailjs.com/api/v1.0/email/send",
+    serviceId: "REPLACE_EMAILJS_SERVICE_ID",
+    templateId: "REPLACE_EMAILJS_TEMPLATE_ID",
+    publicKey: "REPLACE_EMAILJS_PUBLIC_KEY",
+    recipientEmail: "quickjobs.ch@gmail.com"
   }
 };
