@@ -6,6 +6,7 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { getFirebaseDb, getFirebaseAuth } from '../../../firebase';
 import { AuthStateService } from '../../../auth-state.service';
 import { updateEmail, updatePassword } from 'firebase/auth';
+import { ThemeService } from '../../../theme.service';
 
 @Component({
   selector: 'app-settings',
@@ -25,12 +26,15 @@ export class Settings implements OnInit {
   repeatPassword = '';
   passwordError = '';
   loading = false;
+  darkModeEnabled = false;
   successMessage = '';
   errorMessage = '';
   private authState = inject(AuthStateService);
+  private themeService = inject(ThemeService);
 
   async ngOnInit() {
     this.loading = true;
+    this.darkModeEnabled = this.themeService.isDarkMode();
     try {
       const authUser = this.authState.user;
       if (!authUser) throw new Error('Nicht eingeloggt');
@@ -49,6 +53,10 @@ export class Settings implements OnInit {
     } finally {
       this.loading = false;
     }
+  }
+
+  onDarkModeChange(): void {
+    this.themeService.setDarkMode(this.darkModeEnabled);
   }
 
   async saveSettings() {

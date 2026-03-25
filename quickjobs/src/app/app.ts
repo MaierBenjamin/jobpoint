@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './scr/components/navbar/navbar';
 import { FooterComponent } from './scr/components/footer/footer';
 import { CommonModule } from '@angular/common';
+import { ThemeService } from './theme.service';
 
 @Component({
   selector: 'app-root',
@@ -14,7 +15,12 @@ import { CommonModule } from '@angular/common';
 })
 export class App {
   protected readonly title = signal('quickjobs');
-  constructor(public auth: AuthStateService) {}
+  constructor(
+    public auth: AuthStateService,
+    private themeService: ThemeService
+  ) {
+    this.themeService.initTheme();
+  }
   get showNavbar() {
     return this.auth.ready && this.auth.loggedIn;
   }
