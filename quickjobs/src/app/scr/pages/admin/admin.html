@@ -129,7 +129,7 @@
                 (click)="openDeleteConfirmation('job', job.id || '', job.title)"
                 class="btn btn-danger btn-small"
               >
-                Loeschen
+                Löschen
               </button>
             </td>
           </tr>
@@ -201,7 +201,7 @@
                     (click)="openDeleteConfirmation('user', user.id || '', user.firstName + ' ' + user.lastName)"
                     class="dropdown-item danger"
                   >
-                    Loeschen
+                    Löschen
                   </button>
                 </div>
               </div>
@@ -242,7 +242,7 @@
               (click)="deleteUserData(selectedUser.id || '', 'E-Mail')"
               class="btn btn-small btn-danger"
             >
-              Loeschen
+              Löschen
             </button>
           </p>
           <p>
@@ -253,7 +253,7 @@
               (click)="deleteUserData(selectedUser.id || '', 'Telefon')"
               class="btn btn-small btn-danger"
             >
-              Loeschen
+              Löschen
             </button>
           </p>
         </div>
@@ -396,7 +396,7 @@
     </div>
 
     <div class="modal-footer">
-      <button (click)="confirmDelete()" class="btn btn-danger">Ja, loeschen</button>
+      <button (click)="confirmDelete()" class="btn btn-danger">Ja, löschen</button>
       <button (click)="closeModals()" class="btn btn-secondary">Abbrechen</button>
     </div>
   </div>
