@@ -96,6 +96,30 @@
 						</div>
 					</div>
 
+					<div class="payment-status-panel" *ngIf="job.status === 'assigned'">
+						<div class="payment-status-row">
+							<strong>Zahlungsstatus:</strong>
+							<span class="payment-badge" [ngClass]="job.paymentStatus || 'not_started'">
+								{{ paymentStatusLabel(job) }}
+							</span>
+						</div>
+
+						<div class="contact-release" *ngIf="job.paymentStatus === 'confirmed'; else waitingForPayment">
+							Kontaktdaten sind freigegeben.
+						</div>
+						<ng-template #waitingForPayment>
+							<div class="contact-release muted">
+								Kontaktdaten bleiben gesperrt, bis ein Admin die Zahlung bestaetigt.
+							</div>
+						</ng-template>
+
+						<div class="completion-hint" *ngIf="job.paymentStatus === 'confirmed'">
+							Wenn der Job abgeschlossen ist, schreibe uns per E-Mail oder Telefon, damit wir den Job abschliessen koennen.
+							<div><strong>E-Mail:</strong> quickjobs.ch@gmail.com</div>
+							<div><strong>Telefon:</strong> +41 79 000 00 00</div>
+						</div>
+					</div>
+
 					<div class="applications-panel" *ngIf="job.id">
 						<div class="applications-head">
 							<span class="applications-title">
@@ -117,12 +141,16 @@
 									<span class="application-status" [ngClass]="application.status">{{ statusLabel(application.status) }}</span>
 								</div>
 
-								<div class="application-contact">
+								<div class="application-contact" *ngIf="canShowApplicationContact(job, application)">
 									<span *ngIf="application.applicantEmail">{{ application.applicantEmail }}</span>
 									<span *ngIf="application.applicantPhone">{{ application.applicantPhone }}</span>
 									<span *ngIf="application.createdAt?.toDate">
 										{{ application.createdAt.toDate() | date:'dd.MM.yyyy HH:mm' }}
 									</span>
+								</div>
+
+								<div class="application-contact locked" *ngIf="!canShowApplicationContact(job, application) && application.status === 'selected'">
+									Kontaktdaten werden nach bestaetigter Zahlung freigegeben.
 								</div>
 
 								<div class="application-motivation">{{ application.motivation }}</div>

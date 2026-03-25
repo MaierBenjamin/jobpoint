@@ -31,6 +31,10 @@ export interface Job {
   assignedTo?: string;
   assignedApplicantName?: string;
   assignedAt?: any;
+  selectedApplicationId?: string;
+  paymentStatus?: 'not_started' | 'pending' | 'confirmed';
+  paymentRequestedAt?: any;
+  paymentConfirmedAt?: any;
 }
 
 export interface JobApplication {
@@ -289,6 +293,10 @@ export class JobService {
       assignedTo: application.applicantId,
       assignedApplicantName: application.applicantName,
       assignedAt: serverTimestamp(),
+      selectedApplicationId: application.id,
+      paymentStatus: 'not_started',
+      paymentRequestedAt: null,
+      paymentConfirmedAt: null,
     });
 
     applicationsSnapshot.docs.forEach((applicationDoc) => {
@@ -322,6 +330,40 @@ export class JobService {
         { jobId: job.id },
       ),
     ]);
+  }
+
+  async markPaymentPending(jobId: string, applicationId: string, employerId: string): Promise<void> {
+    const jobRef = doc(this.db, 'jobs', jobId);
+    const snapshot = await getDoc(jobRef);
+
+    if (!snapshot.exists()) {
+      throw new Error('Der Job existiert nicht mehr.');
+    }
+
+    const job = snapshot.data() as Job;
+
+    if (job.createdBy && job.createdBy !== employerId) {
+      throw new Error('Nur der Auftraggeber darf die Zahlung bestaetigen.');
+    }
+
+    if (job.selectedApplicationId && job.selectedApplicationId !== applicationId) {
+      throw new Error('Diese Bewerbung ist nicht als ausgewaehlt gespeichert.');
+    }
+
+    await updateDoc(jobRef, {
+      paymentStatus: 'pending',
+      paymentRequestedAt: serverTimestamp(),
+    });
+
+    if (job.assignedTo) {
+      await this.createUserNotification(
+        job.assignedTo,
+        'Zahlung eingereicht',
+        `Der Auftraggeber hat die Zahlung fuer "${job.title}" eingereicht. Wir pruefen jetzt die Freigabe.`,
+        'payment:pending',
+        { jobId },
+      ).catch(() => undefined);
+    }
   }
 
   async deleteJob(id: string): Promise<void> {

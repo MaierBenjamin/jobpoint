@@ -8,6 +8,7 @@ import {
   getDocs,
   orderBy,
   query,
+  serverTimestamp,
   updateDoc,
   where,
   writeBatch,
@@ -32,6 +33,10 @@ export interface AssignedJobInfo extends Job {
   assignedToProfile?: UserProfile;
   createdByProfile?: UserProfile;
   selectedApplication?: JobApplication;
+}
+
+export interface PendingPaymentInfo extends AssignedJobInfo {
+  selectedApplication: JobApplication;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms = 4000): Promise<T> {
@@ -181,15 +186,17 @@ export class AdminService {
           .map(jobDoc => ({ id: jobDoc.id, ...(jobDoc.data() as Job) } as AssignedJobInfo))
           .filter(job => !!job.assignedTo)
           .map(async (job) => {
-            const [createdByProfile, assignedToProfile] = await Promise.all([
+            const [createdByProfile, assignedToProfile, selectedApplication] = await Promise.all([
               job.createdBy ? this.getUserProfile(job.createdBy) : Promise.resolve(null),
               job.assignedTo ? this.getUserProfile(job.assignedTo) : Promise.resolve(null),
+              this.getSelectedApplicationForJob(job.id || ''),
             ]);
 
             return {
               ...job,
               ...(createdByProfile ? { createdByProfile } : {}),
               ...(assignedToProfile ? { assignedToProfile } : {}),
+              ...(selectedApplication ? { selectedApplication } : {}),
             };
           })
       );
@@ -265,6 +272,26 @@ export class AdminService {
       console.error('Fehler beim Markieren als Abgeschlossen:', error);
       throw error;
     }
+  }
+
+  async getPendingPaymentConfirmations(): Promise<PendingPaymentInfo[]> {
+    const jobs = await this.getAssignedJobs();
+
+    return jobs
+      .filter((job): job is PendingPaymentInfo => job.paymentStatus === 'pending' && !!job.selectedApplication)
+      .sort((left, right) => {
+        const leftValue = left.paymentRequestedAt?.toMillis?.() ?? left.paymentRequestedAt?.seconds ?? 0;
+        const rightValue = right.paymentRequestedAt?.toMillis?.() ?? right.paymentRequestedAt?.seconds ?? 0;
+        return rightValue - leftValue;
+      });
+  }
+
+  async confirmPayment(jobId: string): Promise<void> {
+    const jobRef = doc(this.db, 'jobs', jobId);
+    await updateDoc(jobRef, {
+      paymentStatus: 'confirmed',
+      paymentConfirmedAt: serverTimestamp(),
+    });
   }
 
   async getSelectedApplicationForJob(jobId: string): Promise<JobApplication | null> {

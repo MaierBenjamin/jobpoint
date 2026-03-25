@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AdminService, UserProfile, AssignedJobInfo } from '../../../services/admin.service';
+import { AdminService, UserProfile, AssignedJobInfo, PendingPaymentInfo } from '../../../services/admin.service';
 import { AuthStateService } from '../../../auth-state.service';
 import { Job } from '../../../services/job.service';
 
@@ -16,6 +16,7 @@ type TabType = 'assigned-jobs' | 'all-jobs' | 'users';
 export class AdminComponent implements OnInit {
   activeTab: TabType = 'assigned-jobs';
   assignedJobs: AssignedJobInfo[] = [];
+  pendingPayments: PendingPaymentInfo[] = [];
   allJobs: Job[] = [];
   allUsers: UserProfile[] = [];
   errorMessage = '';
@@ -64,8 +65,14 @@ export class AdminComponent implements OnInit {
       'Vergebene Jobs konnten nicht geladen werden. Bitte pruefe Firestore-Regeln oder blockierte Requests.'
     );
 
-    if (jobs) {
+    const pendingPayments = await this.withLoadingTimeout(
+      this.adminService.getPendingPaymentConfirmations(),
+      'Pending-Zahlungen konnten nicht geladen werden.'
+    );
+
+    if (jobs && pendingPayments) {
       this.assignedJobs = jobs;
+      this.pendingPayments = pendingPayments;
       this.activeTab = 'assigned-jobs';
     }
   }
@@ -217,6 +224,29 @@ export class AdminComponent implements OnInit {
       this.errorMessage = 'Fehler beim Markieren des Jobs';
       console.error(error);
     }
+  }
+
+  async confirmPayment(jobId: string, jobTitle: string): Promise<void> {
+    if (!confirm(`Zahlung fuer "${jobTitle}" bestaetigen und Kontaktdaten freigeben?`)) {
+      return;
+    }
+
+    try {
+      await this.adminService.confirmPayment(jobId);
+      this.successMessage = `Zahlung fuer "${jobTitle}" wurde bestaetigt`;
+      await this.loadAssignedJobs();
+      setTimeout(() => (this.successMessage = ''), 3000);
+    } catch (error) {
+      this.errorMessage = 'Fehler beim Bestaetigen der Zahlung';
+      console.error(error);
+    }
+  }
+
+  paymentStatusLabel(status?: string): string {
+    if (status === 'confirmed') return 'Bezahlt / bestaetigt';
+    if (status === 'pending') return 'Wartet auf Bestaetigung';
+    if (status === 'not_started') return 'Noch nicht eingereicht';
+    return status || '-';
   }
 
   formatDate(date: any): string {

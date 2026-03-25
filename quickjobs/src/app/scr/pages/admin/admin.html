@@ -39,6 +39,28 @@
     <h2>Vergebene Jobs</h2>
     <p class="section-subtitle">Diese Jobs wurden bereits an Bewerber vergeben</p>
 
+    <div class="payment-queue" *ngIf="pendingPayments.length > 0">
+      <h3>Zahlung bestaetigen</h3>
+      <p>Diese Zahlungen wurden als ueberwiesen markiert und warten auf Freigabe.</p>
+
+      <div class="payment-list">
+        <div class="payment-card" *ngFor="let item of pendingPayments">
+          <div class="payment-head">
+            <strong>{{ item.title }}</strong>
+            <span class="job-status status-pending">{{ paymentStatusLabel(item.paymentStatus) }}</span>
+          </div>
+          <div class="payment-meta">
+            <div><strong>Auftraggeber:</strong> {{ item.createdByProfile?.firstName }} {{ item.createdByProfile?.lastName }}</div>
+            <div><strong>Bewerber:</strong> {{ item.selectedApplication.applicantName }}</div>
+            <div><strong>Preis:</strong> {{ item.budget }} CHF</div>
+          </div>
+          <button (click)="confirmPayment(item.id || '', item.title)" class="btn btn-success">
+            Zahlung bestaetigen
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div *ngIf="assignedJobs.length === 0" class="empty-state">
       <p>Noch keine vergebenen Jobs</p>
     </div>
@@ -59,6 +81,7 @@
             <span class="meta-item">Budget: {{ job.budget }} €</span>
             <span class="meta-item">Ort: {{ job.location }}</span>
             <span class="meta-item">Vergeben: {{ formatDate(job.assignedAt) }}</span>
+            <span class="meta-item">Zahlung: {{ paymentStatusLabel(job.paymentStatus) }}</span>
           </div>
 
           <div class="party-info">
@@ -77,8 +100,9 @@
               <h4>Bewerber (Zugewiesen)</h4>
               <div class="party-details" *ngIf="job.assignedToProfile">
                 <p><strong>{{ job.assignedToProfile.firstName }} {{ job.assignedToProfile.lastName }}</strong></p>
-                <p>E-Mail: {{ job.assignedToProfile.email }}</p>
-                <p>Telefon: {{ job.assignedToProfile.phone || '-' }}</p>
+                <p *ngIf="job.paymentStatus === 'confirmed'">E-Mail: {{ job.assignedToProfile.email }}</p>
+                <p *ngIf="job.paymentStatus === 'confirmed'">Telefon: {{ job.assignedToProfile.phone || '-' }}</p>
+                <p *ngIf="job.paymentStatus !== 'confirmed'">Kontaktdaten sind bis zur Zahlungsfreigabe verborgen.</p>
               </div>
             </div>
           </div>
@@ -400,4 +424,5 @@
       <button (click)="closeModals()" class="btn btn-secondary">Abbrechen</button>
     </div>
   </div>
+</div>
 
