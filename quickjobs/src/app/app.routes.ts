@@ -30,7 +30,7 @@ export const routes: Routes = [
   },
   {
   path: 'jobs',
-  canActivate: [authGuard],
+  canActivate: [],
   loadComponent: () =>
     import('./scr/pages/all-jobs/all-jobs').then(m => m.AllJobs),
   resolve: {
