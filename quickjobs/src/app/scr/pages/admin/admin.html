@@ -39,6 +39,17 @@
     <h2>Vergebene Jobs</h2>
     <p class="section-subtitle">Diese Jobs wurden bereits an Bewerber vergeben</p>
 
+    <div class="search-container">
+      <input
+        type="text"
+        [(ngModel)]="assignedJobsSearchQuery"
+        (input)="filterAssignedJobs()"
+        placeholder="Nach Job, Auftraggeber oder Bewerber suchen..."
+        class="search-input"
+      />
+      <span class="search-results" *ngIf="assignedJobsSearchQuery">{{ filteredAssignedJobs.length }} Ergebnis(se)</span>
+    </div>
+
     <div class="payment-queue" *ngIf="pendingPayments.length > 0">
       <h3>Zahlung bestaetigen</h3>
       <p>Diese Zahlungen wurden als ueberwiesen markiert und warten auf Freigabe.</p>
@@ -65,8 +76,12 @@
       <p>Noch keine vergebenen Jobs</p>
     </div>
 
-    <div *ngIf="assignedJobs.length > 0" class="jobs-grid">
-      <div *ngFor="let job of assignedJobs" class="job-card">
+    <div *ngIf="assignedJobs.length > 0 && filteredAssignedJobs.length === 0" class="empty-state">
+      <p>Keine Jobs gefunden, die dem Suchbegriff entsprechen</p>
+    </div>
+
+    <div *ngIf="filteredAssignedJobs.length > 0" class="jobs-grid">
+      <div *ngFor="let job of filteredAssignedJobs" class="job-card">
         <div class="job-card-header">
           <h3>{{ job.title }}</h3>
           <span class="job-status" [ngClass]="'status-' + job.status">
@@ -121,11 +136,26 @@
     <h2>Alle Jobs</h2>
     <p class="section-subtitle">Übersicht aller Jobs im System</p>
 
+    <div class="search-container">
+      <input
+        type="text"
+        [(ngModel)]="allJobsSearchQuery"
+        (input)="filterAllJobs()"
+        placeholder="Nach Job-Titel, Ersteller oder Status suchen..."
+        class="search-input"
+      />
+      <span class="search-results" *ngIf="allJobsSearchQuery">{{ filteredAllJobs.length }} Ergebnis(se)</span>
+    </div>
+
     <div *ngIf="allJobs.length === 0" class="empty-state">
       <p>Noch keine Jobs</p>
     </div>
 
-    <div *ngIf="allJobs.length > 0" class="jobs-list">
+    <div *ngIf="allJobs.length > 0 && filteredAllJobs.length === 0" class="empty-state">
+      <p>Keine Jobs gefunden, die dem Suchbegriff entsprechen</p>
+    </div>
+
+    <div *ngIf="filteredAllJobs.length > 0" class="jobs-list">
       <table class="jobs-table">
         <thead>
           <tr>
@@ -138,7 +168,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let job of allJobs">
+          <tr *ngFor="let job of filteredAllJobs">
             <td><strong>{{ job.title }}</strong></td>
             <td>{{ job.createdBy || '-' }}</td>
             <td>{{ job.budget }} €</td>
@@ -166,11 +196,26 @@
     <h2>User Verwaltung</h2>
     <p class="section-subtitle">Verwalte Benutzer, Admin-Status und Daten</p>
 
+    <div class="search-container">
+      <input
+        type="text"
+        [(ngModel)]="usersSearchQuery"
+        (input)="filterAllUsers()"
+        placeholder="Nach Name, E-Mail oder Telefon suchen..."
+        class="search-input"
+      />
+      <span class="search-results" *ngIf="usersSearchQuery">{{ filteredAllUsers.length }} Ergebnis(se)</span>
+    </div>
+
     <div *ngIf="allUsers.length === 0" class="empty-state">
       <p>Noch keine User</p>
     </div>
 
-    <div *ngIf="allUsers.length > 0" class="users-list">
+    <div *ngIf="allUsers.length > 0 && filteredAllUsers.length === 0" class="empty-state">
+      <p>Keine User gefunden, die dem Suchbegriff entsprechen</p>
+    </div>
+
+    <div *ngIf="filteredAllUsers.length > 0" class="users-list">
       <table class="users-table">
         <thead>
           <tr>
@@ -183,7 +228,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let user of allUsers">
+          <tr *ngFor="let user of filteredAllUsers">
             <td>
               <div class="user-cell">
                 <div class="user-avatar">{{ getInitials(user) }}</div>
