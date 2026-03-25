@@ -105,11 +105,11 @@ export class Dashboard implements OnInit {
 
   paymentStatusLabel(job: Job): string {
     if (job.paymentStatus === 'confirmed') {
-      return 'bezahlt / bestaetigt';
+      return 'bezahlt / bestätigt';
     }
 
     if (job.paymentStatus === 'pending') {
-      return 'pending / wartet auf Bestaetigung';
+      return 'pending / wartet auf Bestätigung';
     }
 
     return 'Zahlung offen';
@@ -188,7 +188,7 @@ export class Dashboard implements OnInit {
         };
       });
 
-      this.success.set('Bewerber wurde ausgewaehlt. Bitte jetzt die Zahlung abschliessen.');
+      this.success.set('Bewerber wurde ausgewählt. Bitte jetzt die Zahlung abschliessen.');
       await this.router.navigate(['/checkout', job.id, application.id]);
     } catch (e: any) {
       this.error.set(e?.message || 'Fehler beim Auswählen des Bewerbers.');
