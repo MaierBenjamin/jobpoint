@@ -22,6 +22,7 @@ export class AuthStateService {
     });
   }
 
+  
   get user() {
     return this._user();
   }
