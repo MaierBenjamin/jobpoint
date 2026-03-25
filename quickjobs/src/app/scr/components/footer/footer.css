@@ -12,6 +12,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -19,11 +21,20 @@
   color: #111827;
 }
 
+.footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
 .footer-links a {
   text-decoration: none;
   color: #6b7280;
   margin: 0 14px;
   transition: 0.2s;
+  white-space: nowrap;
 }
 
 .footer-links a:hover {
@@ -33,4 +44,37 @@
 .copy {
   color: #9ca3af;
   font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .app-footer {
+    padding: 16px;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .footer-links {
+    width: 100%;
+  }
+
+  .footer-links a {
+    margin: 0 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .footer-links {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .footer-links a {
+    margin: 0;
+  }
 }
