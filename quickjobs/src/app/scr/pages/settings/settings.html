@@ -7,6 +7,21 @@
 				<button type="button" class="change-pic-btn" disabled>Profilbild ändern</button>
 				<div class="pic-hint">(Profilbild-Änderung ist aktuell nicht verfügbar)</div>
 			</div>
+			<div class="theme-section">
+				<div class="theme-labels">
+					<div class="theme-title">Design</div>
+					<div class="theme-subtitle">Darkmode für die gesamte Seite aktivieren</div>
+				</div>
+				<label class="theme-switch">
+					<input
+						type="checkbox"
+						name="darkModeEnabled"
+						[(ngModel)]="darkModeEnabled"
+						(change)="onDarkModeChange()"
+					/>
+					<span class="theme-slider"></span>
+				</label>
+			</div>
 			<div class="form-row">
 				<div class="form-group">
 					<label for="firstName">Vorname</label>
