@@ -137,6 +137,26 @@
   color: rgba(15, 23, 42, 0.95);
 }
 
+.link.admin-link {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(249, 115, 22, 0.12));
+  color: rgba(239, 68, 68, 0.88);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  font-weight: 700;
+  padding: 8px 12px;
+}
+
+.link.admin-link:hover {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(249, 115, 22, 0.2));
+  color: rgba(239, 68, 68, 0.95);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.link.admin-link.is-active {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(249, 115, 22, 0.25));
+  color: rgba(239, 68, 68, 0.95);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
 .actions {
   display: flex;
   align-items: center;

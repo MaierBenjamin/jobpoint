@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth.guard';
+import { adminGuard } from './admin.guard';
 import { jobsResolver } from './scr/pages/all-jobs/jobs.resolver';
 import { jobDetailResolver } from './scr/pages/job-detail/job-detail.resolver';
 
@@ -59,6 +60,11 @@ export const routes: Routes = [
     path: 'test',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/test/test').then(m => m.Test),
+  },
+  {
+    path: 'admin',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () => import('./scr/pages/admin/admin').then(m => m.AdminComponent),
   },
   {
   path: 'ueber-uns',

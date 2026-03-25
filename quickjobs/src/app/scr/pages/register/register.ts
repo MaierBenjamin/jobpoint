@@ -71,6 +71,7 @@ async register() {
       phone,
       age,
       isCompany,
+      isAdmin: false,
       createdAt: serverTimestamp(),
     });
 

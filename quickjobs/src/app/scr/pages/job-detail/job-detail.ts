@@ -41,7 +41,13 @@ export class JobDetail implements OnInit {
 
     if (user && this.job.id) {
       try {
-        this.applied = await this.jobService.hasAppliedToJob(this.job.id, user.uid);
+        const timeout = new Promise<boolean>((_, reject) =>
+          setTimeout(() => reject(new Error('timeout')), 5000)
+        );
+        this.applied = await Promise.race([
+          this.jobService.hasAppliedToJob(this.job.id, user.uid),
+          timeout,
+        ]);
       } catch {
         this.applied = false;
         this.statusHint = 'Bewerbungsstatus konnte nicht geladen werden. Du kannst dich trotzdem bewerben.';

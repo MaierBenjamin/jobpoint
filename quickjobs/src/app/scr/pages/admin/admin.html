@@ -1,0 +1,403 @@
+<div class="admin-dashboard">
+  <div class="admin-header">
+    <h1>Admin Dashboard</h1>
+    <p class="header-subtitle">Verwalte Jobs, User und Bewerbungen</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div class="tab-navigation">
+    <button
+      [class.active]="activeTab === 'assigned-jobs'"
+      (click)="loadAssignedJobs()"
+      class="tab-button"
+    >
+      Vergebene Jobs
+    </button>
+    <button
+      [class.active]="activeTab === 'all-jobs'"
+      (click)="loadAllJobs()"
+      class="tab-button"
+    >
+      Alle Jobs
+    </button>
+    <button
+      [class.active]="activeTab === 'users'"
+      (click)="loadAllUsers()"
+      class="tab-button"
+    >
+      User Verwaltung
+    </button>
+  </div>
+
+  <div *ngIf="activeTab === 'assigned-jobs'" class="tab-content">
+    <h2>Vergebene Jobs</h2>
+    <p class="section-subtitle">Diese Jobs wurden bereits an Bewerber vergeben</p>
+
+    <div *ngIf="assignedJobs.length === 0" class="empty-state">
+      <p>Noch keine vergebenen Jobs</p>
+    </div>
+
+    <div *ngIf="assignedJobs.length > 0" class="jobs-grid">
+      <div *ngFor="let job of assignedJobs" class="job-card">
+        <div class="job-card-header">
+          <h3>{{ job.title }}</h3>
+          <span class="job-status" [ngClass]="'status-' + job.status">
+            {{ job.status === 'contact-established' ? 'Kontakt hergestellt' : job.status === 'completed' ? 'Abgeschlossen' : job.status }}
+          </span>
+        </div>
+
+        <div class="job-card-body">
+          <p class="job-description">{{ job.description | slice: 0: 100 }}...</p>
+
+          <div class="job-meta">
+            <span class="meta-item">Budget: {{ job.budget }} €</span>
+            <span class="meta-item">Ort: {{ job.location }}</span>
+            <span class="meta-item">Vergeben: {{ formatDate(job.assignedAt) }}</span>
+          </div>
+
+          <div class="party-info">
+            <div class="party">
+              <h4>Auftraggeber</h4>
+              <div class="party-details" *ngIf="job.createdByProfile">
+                <p><strong>{{ job.createdByProfile.firstName }} {{ job.createdByProfile.lastName }}</strong></p>
+                <p>E-Mail: {{ job.createdByProfile.email }}</p>
+                <p>Telefon: {{ job.createdByProfile.phone || '-' }}</p>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="party">
+              <h4>Bewerber (Zugewiesen)</h4>
+              <div class="party-details" *ngIf="job.assignedToProfile">
+                <p><strong>{{ job.assignedToProfile.firstName }} {{ job.assignedToProfile.lastName }}</strong></p>
+                <p>E-Mail: {{ job.assignedToProfile.email }}</p>
+                <p>Telefon: {{ job.assignedToProfile.phone || '-' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="job-card-footer">
+          <button (click)="showJobDetails(job)" class="btn btn-primary">
+            Details anzeigen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'all-jobs'" class="tab-content">
+    <h2>Alle Jobs</h2>
+    <p class="section-subtitle">Übersicht aller Jobs im System</p>
+
+    <div *ngIf="allJobs.length === 0" class="empty-state">
+      <p>Noch keine Jobs</p>
+    </div>
+
+    <div *ngIf="allJobs.length > 0" class="jobs-list">
+      <table class="jobs-table">
+        <thead>
+          <tr>
+            <th>Titel</th>
+            <th>Ersteller</th>
+            <th>Budget</th>
+            <th>Status</th>
+            <th>Erstellt am</th>
+            <th>Aktionen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let job of allJobs">
+            <td><strong>{{ job.title }}</strong></td>
+            <td>{{ job.createdBy || '-' }}</td>
+            <td>{{ job.budget }} €</td>
+            <td>
+              <span class="job-status" [ngClass]="'status-' + job.status">
+                {{ job.status }}
+              </span>
+            </td>
+            <td>{{ formatDate(job.createdAt) }}</td>
+            <td>
+              <button
+                (click)="openDeleteConfirmation('job', job.id || '', job.title)"
+                class="btn btn-danger btn-small"
+              >
+                Loeschen
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'users'" class="tab-content">
+    <h2>User Verwaltung</h2>
+    <p class="section-subtitle">Verwalte Benutzer, Admin-Status und Daten</p>
+
+    <div *ngIf="allUsers.length === 0" class="empty-state">
+      <p>Noch keine User</p>
+    </div>
+
+    <div *ngIf="allUsers.length > 0" class="users-list">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>E-Mail</th>
+            <th>Telefon</th>
+            <th>Admin?</th>
+            <th>Erstellt am</th>
+            <th>Aktionen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of allUsers">
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar">{{ getInitials(user) }}</div>
+                <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+              </div>
+            </td>
+            <td>{{ user.email || '-' }}</td>
+            <td>{{ user.phone || '-' }}</td>
+            <td>
+              <span class="admin-badge" *ngIf="user.isAdmin">ADMIN</span>
+              <span *ngIf="!user.isAdmin" class="user-badge">User</span>
+            </td>
+            <td>{{ formatDate(user.createdAt) }}</td>
+            <td class="actions-cell">
+              <button
+                (click)="showUserDetails(user.id || '')"
+                class="btn btn-secondary btn-small"
+              >
+                Details
+              </button>
+              <div class="action-dropdown">
+                <button class="btn-more">⋮</button>
+                <div class="dropdown-menu">
+                  <button
+                    *ngIf="!user.isAdmin"
+                    (click)="makeUserAdmin(user.id || '')"
+                    class="dropdown-item danger"
+                  >
+                    Admin machen
+                  </button>
+                  <button
+                    *ngIf="user.isAdmin"
+                    (click)="removeUserAdmin(user.id || '')"
+                    class="dropdown-item"
+                  >
+                    Admin entfernen
+                  </button>
+                  <button
+                    (click)="openDeleteConfirmation('user', user.id || '', user.firstName + ' ' + user.lastName)"
+                    class="dropdown-item danger"
+                  >
+                    Loeschen
+                  </button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showUserDetailsModal" class="modal-overlay" (click)="closeModals()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>User Details</h2>
+      <button (click)="closeModals()" class="btn-close">X</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedUser">
+      <div class="user-details">
+        <div class="detail-avatar">{{ getInitials(selectedUser) }}</div>
+
+        <div class="detail-group">
+          <h3>Persönliche Informationen</h3>
+          <p>
+            <label>Vorname:</label>
+            <span>{{ selectedUser.firstName || '-' }}</span>
+          </p>
+          <p>
+            <label>Nachname:</label>
+            <span>{{ selectedUser.lastName || '-' }}</span>
+          </p>
+          <p>
+            <label>E-Mail:</label>
+            <span>{{ selectedUser.email || '-' }}</span>
+            <button
+              *ngIf="selectedUser.email"
+              (click)="deleteUserData(selectedUser.id || '', 'E-Mail')"
+              class="btn btn-small btn-danger"
+            >
+              Loeschen
+            </button>
+          </p>
+          <p>
+            <label>Telefon:</label>
+            <span>{{ selectedUser.phone || '-' }}</span>
+            <button
+              *ngIf="selectedUser.phone"
+              (click)="deleteUserData(selectedUser.id || '', 'Telefon')"
+              class="btn btn-small btn-danger"
+            >
+              Loeschen
+            </button>
+          </p>
+        </div>
+
+        <div class="detail-group">
+          <h3>Account Status</h3>
+          <p>
+            <label>Admin:</label>
+            <span *ngIf="selectedUser.isAdmin" class="admin-badge">JA</span>
+            <span *ngIf="!selectedUser.isAdmin" class="user-badge">NEIN</span>
+          </p>
+          <p>
+            <label>Account ID:</label>
+            <span class="code">{{ selectedUser.id }}</span>
+          </p>
+          <p>
+            <label>Erstellt am:</label>
+            <span>{{ formatDate(selectedUser.createdAt) }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button (click)="closeModals()" class="btn btn-secondary">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showJobDetailsModal" class="modal-overlay" (click)="closeModals()">
+  <div class="modal modal-large" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ selectedJob?.title }}</h2>
+      <button (click)="closeModals()" class="btn-close">X</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedJob">
+      <div class="job-details">
+        <div class="detail-group">
+          <h3>Job Informationen</h3>
+          <p>
+            <label>Titel:</label>
+            <span>{{ selectedJob.title }}</span>
+          </p>
+          <p>
+            <label>Beschreibung:</label>
+            <span>{{ selectedJob.description }}</span>
+          </p>
+          <p>
+            <label>Kategorie:</label>
+            <span>{{ selectedJob.category }}</span>
+          </p>
+          <p>
+            <label>Ort:</label>
+            <span>{{ selectedJob.location }}</span>
+          </p>
+          <p>
+            <label>Budget:</label>
+            <span>{{ selectedJob.budget }} €</span>
+          </p>
+          <p>
+            <label>Status:</label>
+            <span class="job-status" [ngClass]="'status-' + selectedJob.status">
+              {{ selectedJob.status }}
+            </span>
+          </p>
+        </div>
+
+        <div class="detail-group">
+          <h3>Auftraggeber (Job-Ersteller)</h3>
+          <div *ngIf="selectedJob.createdByProfile" class="contact-info">
+            <p>
+              <strong>{{ selectedJob.createdByProfile.firstName }} {{ selectedJob.createdByProfile.lastName }}</strong>
+            </p>
+            <p>E-Mail: <a [href]="'mailto:' + selectedJob.createdByProfile.email">{{ selectedJob.createdByProfile.email }}</a></p>
+            <p>Telefon: {{ selectedJob.createdByProfile.phone || '-' }}</p>
+          </div>
+        </div>
+
+        <div class="detail-group">
+          <h3>Bewerber (Zugewiesen)</h3>
+          <div *ngIf="selectedJob.assignedToProfile" class="contact-info">
+            <p>
+              <strong>{{ selectedJob.assignedToProfile.firstName }} {{ selectedJob.assignedToProfile.lastName }}</strong>
+            </p>
+            <p>E-Mail: <a [href]="'mailto:' + selectedJob.assignedToProfile.email">{{ selectedJob.assignedToProfile.email }}</a></p>
+            <p>Telefon: {{ selectedJob.assignedToProfile.phone || '-' }}</p>
+          </div>
+        </div>
+
+        <div class="detail-group">
+          <h3>Zeitstempel</h3>
+          <p>
+            <label>Erstellt am:</label>
+            <span>{{ formatDate(selectedJob.createdAt) }}</span>
+          </p>
+          <p>
+            <label>Vergeben am:</label>
+            <span>{{ formatDate(selectedJob.assignedAt) }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        *ngIf="selectedJob?.status !== 'contact-established' && selectedJob?.status !== 'completed'"
+        (click)="markAsContactEstablished(selectedJob?.id || '', selectedJob?.title || '')"
+        class="btn btn-primary"
+      >
+        Kontakt hergestellt
+      </button>
+      <button
+        *ngIf="selectedJob?.status !== 'completed'"
+        (click)="markAsCompleted(selectedJob?.id || '', selectedJob?.title || '')"
+        class="btn btn-success"
+      >
+        Abgeschlossen
+      </button>
+      <button (click)="closeModals()" class="btn btn-secondary">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showConfirmDelete" class="modal-overlay" (click)="closeModals()">
+  <div class="modal modal-small" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Bestaetigung erforderlich</h2>
+      <button (click)="closeModals()" class="btn-close">X</button>
+    </div>
+
+    <div class="modal-body">
+      <p>Bist du sicher, dass du <strong>{{ confirmDeleteName }}</strong> löschen möchtest?</p>
+      <p *ngIf="confirmDeleteType === 'user'" class="warning-text">
+        Dies wird den Benutzer und alle zugehörigen Daten löschen.
+      </p>
+      <p *ngIf="confirmDeleteType === 'job'" class="warning-text">
+        Dies wird den Job und alle zugehörigen Bewerbungen löschen.
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button (click)="confirmDelete()" class="btn btn-danger">Ja, loeschen</button>
+      <button (click)="closeModals()" class="btn btn-secondary">Abbrechen</button>
+    </div>
+  </div>
+
