@@ -1,28 +1,36 @@
 <div class="dashboard-wrapper">
-	<div class="dashboard-card">
-		<div class="headline">Dein Dashboard</div>
-		<div class="summary">
-			<div class="summary-item">
-				<div class="summary-label">Meine Jobs</div>
-				<div class="summary-value">{{ myJobs().length }}</div>
-			</div>
-			<div class="summary-item">
-				<div class="summary-label">Erstellte Jobs</div>
-				<div class="summary-value">{{ createdJobs().length }}</div>
-			</div>
-			<div class="summary-item">
-				<div class="summary-label">Vergebene Jobs</div>
-				<div class="summary-value">{{ assignedCreatedJobs().length }}</div>
-			</div>
-			<div class="summary-item">
-				<div class="summary-label">Verdiente Löhne</div>
-				<div class="summary-value">{{ total() | number:'1.0-0' }} CHF</div>
-			</div>
-			<div class="summary-item">
-				<div class="summary-label">Bewerbungen gesamt</div>
-				<div class="summary-value">{{ totalApplications() }}</div>
+	<div class="dashboard-container">
+
+		<div class="dashboard-header">
+			<div>
+				<h1 class="header-title">Dein Dashboard</h1>
+				<p class="header-subtitle">Übersicht deiner Jobs und Bewerbungen</p>
 			</div>
 		</div>
+
+		<div class="stats-grid">
+			<div class="stat-card stat-blue">
+				<div class="stat-label">Meine Jobs</div>
+				<div class="stat-value">{{ myJobs().length }}</div>
+			</div>
+			<div class="stat-card stat-violet">
+				<div class="stat-label">Erstellte Jobs</div>
+				<div class="stat-value">{{ createdJobs().length }}</div>
+			</div>
+			<div class="stat-card stat-green">
+				<div class="stat-label">Vergebene Jobs</div>
+				<div class="stat-value">{{ assignedCreatedJobs().length }}</div>
+			</div>
+			<div class="stat-card stat-emerald">
+				<div class="stat-label">Verdiente Löhne</div>
+				<div class="stat-value">{{ total() | number:'1.0-0' }} CHF</div>
+			</div>
+			<div class="stat-card stat-orange">
+				<div class="stat-label">Bewerbungen</div>
+				<div class="stat-value">{{ totalApplications() }}</div>
+			</div>
+		</div>
+
 		<div *ngIf="loading()" class="loading">Lade dein Dashboard...</div>
 		<div *ngIf="error()" class="err">{{ error() }}</div>
 		<div *ngIf="success()" class="ok">{{ success() }}</div>
@@ -31,8 +39,9 @@
 			<div class="section-head">
 				<div>
 					<h2>Meine Jobs</h2>
-					<p>Hier siehst du Jobs, die du angenommen hast.</p>
+					<p>Jobs, die du angenommen hast</p>
 				</div>
+				<span class="section-count">{{ myJobs().length }}</span>
 			</div>
 
 			<div *ngIf="myJobs().length === 0 && !error()" class="no-jobs">
@@ -58,12 +67,15 @@
 			</div>
 		</div>
 
+		<div class="section-divider" *ngIf="!loading()"></div>
+
 		<div class="section" *ngIf="!loading()">
 			<div class="section-head">
 				<div>
 					<h2>Meine erstellten Jobs</h2>
-					<p>Hier siehst du alle Jobs, die mit deinem Account erstellt wurden.</p>
+					<p>Jobs, die du erstellt hast</p>
 				</div>
+				<span class="section-count">{{ createdJobs().length }}</span>
 			</div>
 
 			<div *ngIf="createdJobs().length === 0 && !error()" class="no-jobs">
@@ -72,6 +84,7 @@
 
 			<div class="jobs-list" *ngIf="createdJobs().length > 0">
 				<div class="created-job-block" *ngFor="let job of createdJobs()">
+
 					<div class="job-card">
 						<div class="job-main">
 							<div class="job-title-row">
@@ -79,8 +92,8 @@
 								<span class="job-status" [ngClass]="job.status">{{ job.status === 'open' ? 'Offen' : job.status === 'assigned' ? 'Vergeben' : job.status }}</span>
 							</div>
 							<div class="job-meta">
-								<span class="job-category">{{ job.category }}</span>
-								<span class="job-location">{{ job.location }}</span>
+								<span class="job-meta-item"><span class="job-meta-key">Kategorie</span> {{ job.category }}</span>
+								<span class="job-meta-item"><span class="job-meta-key">Ort</span> {{ job.location }}</span>
 							</div>
 						</div>
 						<div class="job-side">
@@ -96,78 +109,81 @@
 						</div>
 					</div>
 
-					<div class="payment-status-panel" *ngIf="job.status === 'assigned'">
-						<div class="payment-status-row">
-							<strong>Zahlungsstatus:</strong>
-							<span class="payment-badge" [ngClass]="job.paymentStatus || 'not_started'">
-								{{ paymentStatusLabel(job) }}
-							</span>
-						</div>
+					<div class="job-details-container">
 
-						<div class="contact-release" *ngIf="job.paymentStatus === 'confirmed'; else waitingForPayment">
-							Kontaktdaten sind freigegeben.
-						</div>
-						<ng-template #waitingForPayment>
-							<div class="contact-release muted">
-								Kontaktdaten bleiben gesperrt, bis ein Admin die Zahlung bestaetigt.
+						<div class="payment-status-panel" *ngIf="job.status === 'assigned'">
+							<div class="panel-label">Zahlung</div>
+							<div class="payment-status-row">
+								<span class="payment-status-text">Status:</span>
+								<span class="payment-badge" [ngClass]="job.paymentStatus || 'not_started'">
+									{{ paymentStatusLabel(job) }}
+								</span>
 							</div>
-						</ng-template>
-
-						<div class="completion-hint" *ngIf="job.paymentStatus === 'confirmed'">
-							Wenn der Job abgeschlossen ist, schreibe uns per E-Mail oder Telefon, damit wir den Job abschliessen koennen.
-							<div><strong>E-Mail:</strong> quickjobs.ch@gmail.com</div>
-							<div><strong>Telefon:</strong> +41 79 000 00 00</div>
-						</div>
-					</div>
-
-					<div class="applications-panel" *ngIf="job.id">
-						<div class="applications-head">
-							<span class="applications-title">
-								{{ job.status === 'assigned' ? 'Ausgewählter Bewerber' : 'Bewerbungen' }}
-							</span>
-							<span class="applications-count">{{ getVisibleApplicationsCount(job) }}</span>
-						</div>
-
-						<div *ngIf="isApplicationsLoading(job.id)" class="applications-loading">Bewerbungen werden geladen...</div>
-
-						<div *ngIf="!isApplicationsLoading(job.id) && getVisibleApplicationsCount(job) === 0" class="applications-empty">
-							Noch keine Bewerbungen für diesen Job.
-						</div>
-
-						<div class="applications-list" *ngIf="!isApplicationsLoading(job.id) && getVisibleApplicationsCount(job) > 0">
-							<div class="application-card" *ngFor="let application of getVisibleApplications(job)">
-								<div class="application-top-row">
-									<div class="application-name">{{ application.applicantName }}</div>
-									<span class="application-status" [ngClass]="application.status">{{ statusLabel(application.status) }}</span>
+							<div class="contact-release" *ngIf="job.paymentStatus === 'confirmed'; else waitingForPayment">
+								Kontaktdaten sind freigegeben.
+							</div>
+							<ng-template #waitingForPayment>
+								<div class="contact-release muted">
+									Kontaktdaten bleiben gesperrt, bis ein Admin die Zahlung bestätigt.
 								</div>
-
-								<div class="application-contact" *ngIf="canShowApplicationContact(job, application)">
-									<span *ngIf="application.applicantEmail">{{ application.applicantEmail }}</span>
-									<span *ngIf="application.applicantPhone">{{ application.applicantPhone }}</span>
-									<span *ngIf="application.createdAt?.toDate">
-										{{ application.createdAt.toDate() | date:'dd.MM.yyyy HH:mm' }}
-									</span>
-								</div>
-
-								<div class="application-contact locked" *ngIf="!canShowApplicationContact(job, application) && application.status === 'selected'">
-									Kontaktdaten werden nach bestaetigter Zahlung freigegeben.
-								</div>
-
-								<div class="application-motivation">{{ application.motivation }}</div>
-
-								<button
-									type="button"
-									class="assign-btn"
-									(click)="assignApplicant(job, application)"
-									[disabled]="job.status !== 'open' || application.status !== 'pending' || selectingApplicationId() === application.id"
-								>
-									{{ selectingApplicationId() === application.id ? 'Wird zugewiesen...' : 'Bewerber auswählen' }}
-								</button>
+							</ng-template>
+							<div class="completion-hint" *ngIf="job.paymentStatus === 'confirmed'">
+								Wenn der Job abgeschlossen ist, melde dich per E-Mail oder Telefon.
+								<div><strong>E-Mail:</strong> quickjobs.ch@gmail.com</div>
+								<div><strong>Telefon:</strong> +41 79 000 00 00</div>
 							</div>
 						</div>
+
+						<div class="applications-panel" *ngIf="job.id">
+							<div class="panel-label">{{ job.status === 'assigned' ? 'Ausgewählter Bewerber' : 'Bewerbungen' }}</div>
+							<div class="applications-head">
+								<span class="applications-title">Insgesamt</span>
+								<span class="applications-count">{{ getVisibleApplicationsCount(job) }}</span>
+							</div>
+
+							<div *ngIf="isApplicationsLoading(job.id)" class="applications-loading">Bewerbungen werden geladen...</div>
+
+							<div *ngIf="!isApplicationsLoading(job.id) && getVisibleApplicationsCount(job) === 0" class="applications-empty">
+								Noch keine Bewerbungen für diesen Job.
+							</div>
+
+							<div class="applications-list" *ngIf="!isApplicationsLoading(job.id) && getVisibleApplicationsCount(job) > 0">
+								<div class="application-card" *ngFor="let application of getVisibleApplications(job)">
+									<div class="application-top-row">
+										<div class="application-name">{{ application.applicantName }}</div>
+										<span class="application-status" [ngClass]="application.status">{{ statusLabel(application.status) }}</span>
+									</div>
+
+									<div class="application-contact" *ngIf="canShowApplicationContact(job, application)">
+										<span *ngIf="application.applicantEmail">{{ application.applicantEmail }}</span>
+										<span *ngIf="application.applicantPhone">{{ application.applicantPhone }}</span>
+										<span *ngIf="application.createdAt?.toDate">
+											{{ application.createdAt.toDate() | date:'dd.MM.yyyy HH:mm' }}
+										</span>
+									</div>
+
+									<div class="application-contact locked" *ngIf="!canShowApplicationContact(job, application) && application.status === 'selected'">
+										Kontaktdaten werden nach bestätigter Zahlung freigegeben.
+									</div>
+
+									<div class="application-motivation">{{ application.motivation }}</div>
+
+									<button
+										type="button"
+										class="assign-btn"
+										(click)="assignApplicant(job, application)"
+										[disabled]="job.status !== 'open' || application.status !== 'pending' || selectingApplicationId() === application.id"
+									>
+										{{ selectingApplicationId() === application.id ? 'Wird zugewiesen...' : 'Bewerber auswählen' }}
+									</button>
+								</div>
+							</div>
+						</div>
+
 					</div>
 				</div>
 			</div>
 		</div>
+
 	</div>
 </div>
