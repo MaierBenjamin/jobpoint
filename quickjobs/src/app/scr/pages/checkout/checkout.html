@@ -1,0 +1,47 @@
+<div class="checkout-page">
+  <div class="checkout-card">
+    <h1>Checkout</h1>
+    <p class="subtitle">Bitte überweise den Betrag und bestätige danach den Zahlungseingang.</p>
+
+    <div *ngIf="loading()" class="state">Checkout wird geladen...</div>
+    <div *ngIf="error()" class="state error">{{ error() }}</div>
+    <div *ngIf="success()" class="state success">{{ success() }}</div>
+
+    <ng-container *ngIf="!loading() && job() && application()">
+      <div class="summary-grid">
+        <div class="summary-item">
+          <label>Jobtitel</label>
+          <div>{{ job()!.title }}</div>
+        </div>
+        <div class="summary-item">
+          <label>Ausgewählter Bewerber</label>
+          <div>{{ application()!.applicantName }}</div>
+        </div>
+        <div class="summary-item">
+          <label>Preis</label>
+          <div class="price">{{ total() | number:'1.0-0' }} CHF</div>
+        </div>
+      </div>
+
+      <div class="placeholder-box">
+        <h2>TWINT QR-Code (Platzhalter)</h2>
+        <div class="qr-placeholder">QR</div>
+        <p>Hier wird später der echte TWINT-QR-Code angezeigt.</p>
+      </div>
+
+      <div class="placeholder-box">
+        <h2>Zahlungsinformationen (Platzhalter)</h2>
+        <p>Empfänger: QuickJobs AG</p>
+        <p>Referenz: {{ job()!.id }}-{{ application()!.id }}</p>
+        <p>Wichtig: Nach der Überweisung auf "Ich habe bezahlt" klicken.</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-secondary" (click)="goBack()">Zurück</button>
+        <button type="button" class="btn-primary" (click)="markAsPaid()" [disabled]="confirming()">
+          {{ confirming() ? 'Wird gespeichert...' : 'Ich habe bezahlt' }}
+        </button>
+      </div>
+    </ng-container>
+  </div>
+</div>

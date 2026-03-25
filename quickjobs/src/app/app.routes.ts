@@ -57,6 +57,11 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/job-apply/job-apply').then(m => m.JobApply),
   },
   {
+    path: 'checkout/:jobId/:applicationId',
+    canActivate: [authGuard],
+    loadComponent: () => import('./scr/pages/checkout/checkout').then(m => m.Checkout),
+  },
+  {
     path: 'test',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/test/test').then(m => m.Test),

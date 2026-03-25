@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { JobService, Job, JobApplication } from '../../../services/job.service';
 import { AuthStateService } from '../../../auth-state.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
@@ -29,6 +30,7 @@ export class Dashboard implements OnInit {
 
   private jobService = inject(JobService);
   private authState = inject(AuthStateService);
+  private router = inject(Router);
 
   async ngOnInit() {
     await this.loadJobs();
@@ -93,6 +95,26 @@ export class Dashboard implements OnInit {
     return applications;
   }
 
+  canShowApplicationContact(job: Job, application: JobApplication): boolean {
+    return job.paymentStatus === 'confirmed' && application.status === 'selected';
+  }
+
+  canShowSelectedContact(job: Job): boolean {
+    return job.paymentStatus === 'confirmed';
+  }
+
+  paymentStatusLabel(job: Job): string {
+    if (job.paymentStatus === 'confirmed') {
+      return 'bezahlt / bestaetigt';
+    }
+
+    if (job.paymentStatus === 'pending') {
+      return 'pending / wartet auf Bestaetigung';
+    }
+
+    return 'Zahlung offen';
+  }
+
   getVisibleApplicationsCount(job?: Job): number {
     return this.getVisibleApplications(job).length;
   }
@@ -141,6 +163,8 @@ export class Dashboard implements OnInit {
                 status: 'assigned',
                 assignedTo: application.applicantId,
                 assignedApplicantName: application.applicantName,
+                selectedApplicationId: application.id,
+                paymentStatus: 'not_started',
               }
             : currentJob
         )
@@ -164,7 +188,8 @@ export class Dashboard implements OnInit {
         };
       });
 
-      this.success.set('Bewerber wurde ausgewählt und der Job zugewiesen.');
+      this.success.set('Bewerber wurde ausgewaehlt. Bitte jetzt die Zahlung abschliessen.');
+      await this.router.navigate(['/checkout', job.id, application.id]);
     } catch (e: any) {
       this.error.set(e?.message || 'Fehler beim Auswählen des Bewerbers.');
     } finally {
