@@ -227,15 +227,15 @@
         <div class="detail-group">
           <h3>Persönliche Informationen</h3>
           <p>
-            <label>Vorname:</label>
+            <strong>Vorname:</strong>
             <span>{{ selectedUser.firstName || '-' }}</span>
           </p>
           <p>
-            <label>Nachname:</label>
+            <strong>Nachname:</strong>
             <span>{{ selectedUser.lastName || '-' }}</span>
           </p>
           <p>
-            <label>E-Mail:</label>
+            <strong>E-Mail:</strong>
             <span>{{ selectedUser.email || '-' }}</span>
             <button
               *ngIf="selectedUser.email"
@@ -246,7 +246,7 @@
             </button>
           </p>
           <p>
-            <label>Telefon:</label>
+            <strong>Telefon:</strong>
             <span>{{ selectedUser.phone || '-' }}</span>
             <button
               *ngIf="selectedUser.phone"
@@ -261,16 +261,16 @@
         <div class="detail-group">
           <h3>Account Status</h3>
           <p>
-            <label>Admin:</label>
+            <strong>Admin:</strong>
             <span *ngIf="selectedUser.isAdmin" class="admin-badge">JA</span>
             <span *ngIf="!selectedUser.isAdmin" class="user-badge">NEIN</span>
           </p>
           <p>
-            <label>Account ID:</label>
+            <strong>Account ID:</strong>
             <span class="code">{{ selectedUser.id }}</span>
           </p>
           <p>
-            <label>Erstellt am:</label>
+            <strong>Erstellt am:</strong>
             <span>{{ formatDate(selectedUser.createdAt) }}</span>
           </p>
         </div>
@@ -295,27 +295,27 @@
         <div class="detail-group">
           <h3>Job Informationen</h3>
           <p>
-            <label>Titel:</label>
+            <strong>Titel:</strong>
             <span>{{ selectedJob.title }}</span>
           </p>
           <p>
-            <label>Beschreibung:</label>
+            <strong>Beschreibung:</strong>
             <span>{{ selectedJob.description }}</span>
           </p>
           <p>
-            <label>Kategorie:</label>
+            <strong>Kategorie:</strong>
             <span>{{ selectedJob.category }}</span>
           </p>
           <p>
-            <label>Ort:</label>
+            <strong>Ort:</strong>
             <span>{{ selectedJob.location }}</span>
           </p>
           <p>
-            <label>Budget:</label>
+            <strong>Budget:</strong>
             <span>{{ selectedJob.budget }} €</span>
           </p>
           <p>
-            <label>Status:</label>
+            <strong>Status:</strong>
             <span class="job-status" [ngClass]="'status-' + selectedJob.status">
               {{ selectedJob.status }}
             </span>
@@ -347,11 +347,11 @@
         <div class="detail-group">
           <h3>Zeitstempel</h3>
           <p>
-            <label>Erstellt am:</label>
+            <strong>Erstellt am:</strong>
             <span>{{ formatDate(selectedJob.createdAt) }}</span>
           </p>
           <p>
-            <label>Vergeben am:</label>
+            <strong>Vergeben am:</strong>
             <span>{{ formatDate(selectedJob.assignedAt) }}</span>
           </p>
         </div>
