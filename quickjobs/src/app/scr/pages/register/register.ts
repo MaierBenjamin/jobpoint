@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { getFirebaseAuth, getFirebaseDb, hasFirebaseConfig, getFirebaseApp } from '../../../firebase';
+import { getFirebaseAuth, getFirebaseDb, hasFirebaseConfig } from '../../../firebase';
 
 @Component({
   selector: 'app-register',
@@ -14,7 +14,6 @@ import { getFirebaseAuth, getFirebaseDb, hasFirebaseConfig, getFirebaseApp } fro
   styleUrls: ['./register.css'],
 })
 export class RegisterComponent {
-
   loading = false;
   error = '';
   ok = '';
@@ -28,6 +27,8 @@ export class RegisterComponent {
       email: ['', [Validators.required, Validators.email]],
       phone: ['', [Validators.required, Validators.minLength(8)]],
       age: [null as number | null, [Validators.required, Validators.min(13), Validators.max(120)]],
+      qualifications: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
+      aboutMe: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(1000)]],
       isCompany: [false],
       password: ['', [Validators.required, Validators.minLength(6)]],
     });
@@ -50,40 +51,50 @@ async register() {
   this.loading = true;
 
   try {
-    const { email, password, firstName, lastName, phone, age, isCompany } =
+    const { email, password, firstName, lastName, phone, age, qualifications, aboutMe, isCompany } =
       this.form.getRawValue();
+    const normalizedEmail = String(email || '').trim().toLowerCase();
 
     const auth = getFirebaseAuth();
     const db = getFirebaseDb();
 
-    console.log('FIREBASE PROJECT (runtime):', getFirebaseApp().options.projectId);
-    console.log('REGISTER: creating auth user...');
-
-    const cred = await createUserWithEmailAndPassword(auth, email as string, password as string);
-
-    console.log('REGISTER: auth ok uid=', cred.user.uid);
-    console.log('REGISTER: writing firestore user doc...');
+    const cred = await createUserWithEmailAndPassword(auth, normalizedEmail, password as string);
 
     await setDoc(doc(db, 'users', cred.user.uid), {
       firstName,
       lastName,
-      email,
+      email: normalizedEmail,
       phone,
       age,
+      qualifications,
+      aboutMe,
       isCompany,
       isAdmin: false,
       createdAt: serverTimestamp(),
     });
 
-    console.log('REGISTER: firestore write ok');
-
     this.ok = 'Registrierung erfolgreich';
     this.router.navigate(['/']);
   } catch (e: any) {
-    console.log('REGISTER ERROR FULL:', e);
-    console.log('CODE:', e?.code);
-    console.log('MESSAGE:', e?.message);
-    this.error = `${e?.code ?? ''} ${e?.message ?? 'Registrierung fehlgeschlagen'}`.trim();
+    const code = String(e?.code || '');
+
+    if (code === 'auth/email-already-in-use') {
+      this.error = 'Diese E-Mail ist bereits registriert. Bitte melde dich an oder nutze Passwort vergessen.';
+    } else if (code === 'auth/weak-password') {
+      this.error = 'Das Passwort ist zu schwach. Bitte mindestens 6 Zeichen verwenden.';
+    } else if (code === 'auth/invalid-email') {
+      this.error = 'Die E-Mail-Adresse ist ungültig.';
+    } else if (code === 'auth/operation-not-allowed') {
+      this.error = 'E-Mail/Passwort-Login ist in Firebase Auth nicht aktiviert.';
+    } else if (code === 'auth/unauthorized-domain') {
+      this.error = 'Diese Domain ist in Firebase Auth nicht freigegeben.';
+    } else if (code === 'auth/network-request-failed') {
+      this.error = 'Netzwerkfehler. Bitte prüfe Verbindung, Adblocker und versuche es erneut.';
+    } else {
+      this.error = `${code} ${e?.message ?? 'Registrierung fehlgeschlagen'}`.trim();
+    }
+
+    console.error('Register error:', e);
   } finally {
     this.loading = false;
   }

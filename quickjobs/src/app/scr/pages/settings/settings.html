@@ -2,21 +2,6 @@
 	<div class="settings-card">
 		<div class="headline">Einstellungen</div>
 		<form (ngSubmit)="saveSettings()" #settingsForm="ngForm">
-			<div class="profile-pic-section">
-				<img [src]="profileImageUrl" alt="Profilbild" class="profile-pic" />
-				<input
-					#profileImageInput
-					type="file"
-					accept="image/*"
-					class="profile-file-input"
-					(change)="onProfileImageSelected($event)"
-				/>
-				<button type="button" class="change-pic-btn" (click)="profileImageInput.click()">Profilbild ändern</button>
-				<div class="pic-hint">PNG, JPG oder WEBP. Bild wird automatisch optimiert und sofort gespeichert.</div>
-				<div *ngIf="profileImageSaving" class="pic-saving">Profilbild wird gespeichert...</div>
-				<div *ngIf="profileImageSuccess" class="success pic-success">{{ profileImageSuccess }}</div>
-				<div *ngIf="profileImageError" class="error pic-error">{{ profileImageError }}</div>
-			</div>
 			<div class="theme-section">
 				<div class="theme-labels">
 					<div class="theme-title">Design</div>
@@ -54,6 +39,30 @@
 			</div>
 			<div class="form-row">
 				<div class="form-group">
+					<label for="age">Alter</label>
+					<input id="age" name="age" type="number" min="13" max="120" [(ngModel)]="user.age" />
+				</div>
+				<div class="form-group checkbox-group">
+					<label>
+						<input id="isCompany" name="isCompany" type="checkbox" [(ngModel)]="user.isCompany" />
+						<span>Ich bin ein Unternehmen</span>
+					</label>
+				</div>
+			</div>
+			<div class="form-row single-row">
+				<div class="form-group full-width">
+					<label for="qualifications">Qualifikationen</label>
+					<textarea id="qualifications" name="qualifications" rows="3" [(ngModel)]="user.qualifications" maxlength="500"></textarea>
+				</div>
+			</div>
+			<div class="form-row single-row">
+				<div class="form-group full-width">
+					<label for="aboutMe">Über mich / Erfahrung</label>
+					<textarea id="aboutMe" name="aboutMe" rows="4" [(ngModel)]="user.aboutMe" maxlength="1000"></textarea>
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group">
 					<label for="password">Neues Passwort</label>
 					<input id="password" name="password" type="password" [(ngModel)]="newPassword" minlength="6" />
 				</div>
@@ -63,7 +72,7 @@
 				</div>
 			</div>
 			<div *ngIf="passwordError" class="error">{{ passwordError }}</div>
-			<button class="btn btn--primary" type="submit" [disabled]="loading || profileImageSaving">Speichern</button>
+			<button class="btn btn--primary" type="submit" [disabled]="loading">Speichern</button>
 			<div *ngIf="successMessage" class="success">{{ successMessage }}</div>
 			<div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 		</form>
