@@ -235,7 +235,7 @@ export class JobService {
     }
 
     if (job.createdBy) {
-      await this.createUserNotification(
+      this.createUserNotification(
         job.createdBy,
         'Neue Bewerbung',
         `${applicantName} hat sich auf "${job.title}" beworben.`,
