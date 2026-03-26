@@ -4,8 +4,9 @@ import { AdminService } from '../../../services/admin.service';
 import { Router } from '@angular/router';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { doc, getDoc } from 'firebase/firestore';
+import { getFirebaseDb } from '../../../firebase';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-navbar',
@@ -17,6 +18,7 @@ import { takeUntil } from 'rxjs/operators';
 export class NavbarComponent implements OnInit, OnDestroy {
   @Input() photoUrl: string | null = null;
   @Input() displayName: string | null = null;
+  private profileImageUrl: string | null = null;
 
   menuOpen = false;
   roomId = 'default-room';
@@ -32,6 +34,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.auth.waitForAuthInit().then(() => {
       this.checkAdminStatus();
+      this.loadProfileImage();
     });
   }
 
@@ -54,6 +57,21 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
   }
 
+  private async loadProfileImage(): Promise<void> {
+    const user = this.auth.user;
+    if (!user) {
+      this.profileImageUrl = null;
+      return;
+    }
+
+    try {
+      const snapshot = await getDoc(doc(getFirebaseDb(), 'users', user.uid));
+      this.profileImageUrl = (snapshot.data()?.['profileImageUrl'] as string | undefined)?.trim() || null;
+    } catch {
+      this.profileImageUrl = null;
+    }
+  }
+
   logout(): void {
     this.auth.logout();
     this.isAdmin = false;
@@ -69,12 +87,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   get avatarAlt(): string {
-    return this.displayName?.trim() ? this.displayName : 'Profil';
+    return this.displayName?.trim() || this.auth.user?.displayName?.trim() || 'Profil';
   }
 
   get avatarSrc(): string {
-    return this.photoUrl?.trim()
-      ? this.photoUrl
-      : 'https://api.dicebear.com/9.x/initials/svg?seed=QuickJobs';
+    const explicitPhoto = this.photoUrl?.trim();
+    if (explicitPhoto) return explicitPhoto;
+
+    if (this.profileImageUrl?.trim()) return this.profileImageUrl;
+
+    const userPhoto = this.auth.user?.photoURL?.trim();
+    if (userPhoto) return userPhoto;
+
+    const nameSeed = this.avatarAlt || this.auth.user?.email || 'QuickJobs';
+    return `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(nameSeed)}`;
   }
 }

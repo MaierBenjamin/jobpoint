@@ -43,8 +43,12 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/job-create/job-create').then(m => m.JobCreate),
   },
  {
+    path: 'jobs/:id/apply',
+    canActivate: [authGuard],
+    loadComponent: () => import('./scr/pages/job-apply/job-apply').then(m => m.JobApply),
+  },
+  {
   path: 'jobs/:id',
-  canActivate: [authGuard],
   loadComponent: () =>
     import('./scr/pages/job-detail/job-detail').then(m => m.JobDetail),
   resolve: {
@@ -52,9 +56,9 @@ export const routes: Routes = [
   }
 },
   {
-    path: 'jobs/:id/apply',
+    path: 'checkout/:jobId/:applicationId',
     canActivate: [authGuard],
-    loadComponent: () => import('./scr/pages/job-apply/job-apply').then(m => m.JobApply),
+    loadComponent: () => import('./scr/pages/checkout/checkout').then(m => m.Checkout),
   },
   {
     path: 'test',

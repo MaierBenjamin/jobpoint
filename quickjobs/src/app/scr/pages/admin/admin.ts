@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AdminService, UserProfile, AssignedJobInfo } from '../../../services/admin.service';
+import { FormsModule } from '@angular/forms';
+import { AdminService, UserProfile, AssignedJobInfo, PendingPaymentInfo } from '../../../services/admin.service';
 import { AuthStateService } from '../../../auth-state.service';
 import { Job } from '../../../services/job.service';
 
@@ -9,17 +10,25 @@ type TabType = 'assigned-jobs' | 'all-jobs' | 'users';
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
 export class AdminComponent implements OnInit {
   activeTab: TabType = 'assigned-jobs';
   assignedJobs: AssignedJobInfo[] = [];
+  filteredAssignedJobs: AssignedJobInfo[] = [];
+  pendingPayments: PendingPaymentInfo[] = [];
   allJobs: Job[] = [];
+  filteredAllJobs: Job[] = [];
   allUsers: UserProfile[] = [];
+  filteredAllUsers: UserProfile[] = [];
   errorMessage = '';
   successMessage = '';
+
+  assignedJobsSearchQuery = '';
+  allJobsSearchQuery = '';
+  usersSearchQuery = '';
 
   showConfirmDelete = false;
   confirmDeleteType: 'user' | 'job' = 'user';
@@ -64,8 +73,16 @@ export class AdminComponent implements OnInit {
       'Vergebene Jobs konnten nicht geladen werden. Bitte pruefe Firestore-Regeln oder blockierte Requests.'
     );
 
-    if (jobs) {
+    const pendingPayments = await this.withLoadingTimeout(
+      this.adminService.getPendingPaymentConfirmations(),
+      'Pending-Zahlungen konnten nicht geladen werden.'
+    );
+
+    if (jobs && pendingPayments) {
       this.assignedJobs = jobs;
+      this.filteredAssignedJobs = jobs;
+      this.assignedJobsSearchQuery = '';
+      this.pendingPayments = pendingPayments;
       this.activeTab = 'assigned-jobs';
     }
   }
@@ -78,6 +95,8 @@ export class AdminComponent implements OnInit {
 
     if (jobs) {
       this.allJobs = jobs;
+      this.filteredAllJobs = jobs;
+      this.allJobsSearchQuery = '';
       this.activeTab = 'all-jobs';
     }
   }
@@ -90,6 +109,8 @@ export class AdminComponent implements OnInit {
 
     if (users) {
       this.allUsers = users;
+      this.filteredAllUsers = users;
+      this.usersSearchQuery = '';
       this.activeTab = 'users';
     }
   }
@@ -219,6 +240,29 @@ export class AdminComponent implements OnInit {
     }
   }
 
+  async confirmPayment(jobId: string, jobTitle: string): Promise<void> {
+    if (!confirm(`Zahlung fuer "${jobTitle}" bestaetigen und Kontaktdaten freigeben?`)) {
+      return;
+    }
+
+    try {
+      await this.adminService.confirmPayment(jobId);
+      this.successMessage = `Zahlung fuer "${jobTitle}" wurde bestaetigt`;
+      await this.loadAssignedJobs();
+      setTimeout(() => (this.successMessage = ''), 3000);
+    } catch (error) {
+      this.errorMessage = 'Fehler beim Bestaetigen der Zahlung';
+      console.error(error);
+    }
+  }
+
+  paymentStatusLabel(status?: string): string {
+    if (status === 'confirmed') return 'Bezahlt / bestaetigt';
+    if (status === 'pending') return 'Wartet auf Bestaetigung';
+    if (status === 'not_started') return 'Noch nicht eingereicht';
+    return status || '-';
+  }
+
   formatDate(date: any): string {
     if (!date) return '-';
     if (date.toDate) {
@@ -246,6 +290,44 @@ export class AdminComponent implements OnInit {
     this.showUserDetailsModal = false;
     this.showJobDetailsModal = false;
     this.showConfirmDelete = false;
+  }
+
+  filterAssignedJobs(): void {
+    const query = this.assignedJobsSearchQuery.toLowerCase();
+    this.filteredAssignedJobs = this.assignedJobs.filter(job => {
+      const titleMatch = job.title?.toLowerCase().includes(query);
+      const creatorMatch = 
+        job.createdByProfile?.firstName?.toLowerCase().includes(query) ||
+        job.createdByProfile?.lastName?.toLowerCase().includes(query) ||
+        job.createdByProfile?.email?.toLowerCase().includes(query);
+      const applicantMatch =
+        job.assignedToProfile?.firstName?.toLowerCase().includes(query) ||
+        job.assignedToProfile?.lastName?.toLowerCase().includes(query) ||
+        job.assignedToProfile?.email?.toLowerCase().includes(query);
+      return titleMatch || creatorMatch || applicantMatch;
+    });
+  }
+
+  filterAllJobs(): void {
+    const query = this.allJobsSearchQuery.toLowerCase();
+    this.filteredAllJobs = this.allJobs.filter(job => {
+      const titleMatch = job.title?.toLowerCase().includes(query);
+      const creatorMatch = job.createdBy?.toLowerCase().includes(query);
+      const statusMatch = job.status?.toLowerCase().includes(query);
+      return titleMatch || creatorMatch || statusMatch;
+    });
+  }
+
+  filterAllUsers(): void {
+    const query = this.usersSearchQuery.toLowerCase();
+    this.filteredAllUsers = this.allUsers.filter(user => {
+      const nameMatch = 
+        user.firstName?.toLowerCase().includes(query) ||
+        user.lastName?.toLowerCase().includes(query);
+      const emailMatch = user.email?.toLowerCase().includes(query);
+      const phoneMatch = user.phone?.toLowerCase().includes(query);
+      return nameMatch || emailMatch || phoneMatch;
+    });
   }
 
   getInitials(user: UserProfile | undefined): string {
