@@ -104,12 +104,22 @@ export class Settings implements OnInit {
       this.errorMessage = 'Nicht eingeloggt.';
       return;
     }
-    if (this.newPassword || this.repeatPassword) {
-      if (this.newPassword.length < 6) {
+    const nextPassword = String(this.newPassword || '').trim();
+    const repeatNextPassword = String(this.repeatPassword || '').trim();
+    const wantsPasswordChange = nextPassword.length > 0 || repeatNextPassword.length > 0;
+
+    if (wantsPasswordChange) {
+      if (!nextPassword || !repeatNextPassword) {
+        this.passwordError = 'Bitte beide Passwortfelder ausfüllen.';
+        return;
+      }
+
+      if (nextPassword.length < 6) {
         this.passwordError = 'Das Passwort muss mindestens 6 Zeichen lang sein.';
         return;
       }
-      if (this.newPassword !== this.repeatPassword) {
+
+      if (nextPassword !== repeatNextPassword) {
         this.passwordError = 'Die Passwörter stimmen nicht überein.';
         return;
       }
@@ -137,8 +147,8 @@ export class Settings implements OnInit {
       if (this.user.email && this.user.email !== authUser.email) {
         await updateEmail(authUser, this.user.email);
       }
-      if (this.newPassword) {
-        await updatePassword(authUser, this.newPassword);
+      if (wantsPasswordChange) {
+        await updatePassword(authUser, nextPassword);
       }
 
       this.successMessage = 'Einstellungen gespeichert!';

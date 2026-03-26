@@ -64,11 +64,11 @@
 			<div class="form-row">
 				<div class="form-group">
 					<label for="password">Neues Passwort</label>
-					<input id="password" name="password" type="password" [(ngModel)]="newPassword" minlength="6" />
+					<input id="password" name="password" type="password" autocomplete="new-password" [(ngModel)]="newPassword" minlength="6" />
 				</div>
 				<div class="form-group">
 					<label for="passwordRepeat">Passwort wiederholen</label>
-					<input id="passwordRepeat" name="passwordRepeat" type="password" [(ngModel)]="repeatPassword" minlength="6" />
+					<input id="passwordRepeat" name="passwordRepeat" type="password" autocomplete="new-password" [(ngModel)]="repeatPassword" minlength="6" />
 				</div>
 			</div>
 			<div *ngIf="passwordError" class="error">{{ passwordError }}</div>
