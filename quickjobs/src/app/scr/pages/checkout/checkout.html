@@ -10,15 +10,15 @@
     <ng-container *ngIf="!loading() && job() && application()">
       <div class="summary-grid">
         <div class="summary-item">
-          <label>Jobtitel</label>
+          <div>Jobtitel</div>
           <div>{{ job()!.title }}</div>
         </div>
         <div class="summary-item">
-          <label>Ausgewählter Bewerber</label>
+          <div>Ausgewählter Bewerber</div>
           <div>{{ application()!.applicantName }}</div>
         </div>
         <div class="summary-item">
-          <label>Preis</label>
+          <div>Preis</div>
           <div class="price">{{ total() | number:'1.0-0' }} CHF</div>
         </div>
       </div>

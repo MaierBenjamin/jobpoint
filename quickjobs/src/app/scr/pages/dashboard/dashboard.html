@@ -251,7 +251,7 @@
 							<strong>{{ isEmployerFor(job) ? job.assignedApplicantName : 'dem Auftraggeber' }}</strong>?
 						</p>
 						<div class="rating-points-row">
-							<label class="rating-label">Punkte (1–10)</label>
+							<div class="rating-label">Punkte (1–10)</div>
 							<div class="rating-dots-input">
 								<button
 									*ngFor="let s of [1,2,3,4,5,6,7,8,9,10]"
@@ -263,8 +263,9 @@
 							</div>
 						</div>
 						<div class="rating-reason-row">
-							<label class="rating-label">Begründung (mind. 10 Zeichen)</label>
+							<label class="rating-label" [attr.for]="'rating-reason-' + (job.id || 'unknown')">Begründung (mind. 10 Zeichen)</label>
 							<textarea
+								[id]="'rating-reason-' + (job.id || 'unknown')"
 								class="rating-textarea"
 								rows="3"
 								placeholder="Beschreibe deine Erfahrung..."
