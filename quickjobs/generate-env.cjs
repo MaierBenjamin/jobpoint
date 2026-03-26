@@ -43,6 +43,13 @@ const content = `export const environment = {
     storageBucket: "${process.env.FIREBASE_STORAGE_BUCKET}",
     messagingSenderId: "${process.env.FIREBASE_MESSAGING_SENDER_ID}",
     appId: "${process.env.FIREBASE_APP_ID}"${measurement}
+  },
+  contact: {
+    providerUrl: "https://api.emailjs.com/api/v1.0/email/send",
+    serviceId: "${process.env.EMAILJS_SERVICE_ID || ''}",
+    templateId: "${process.env.EMAILJS_TEMPLATE_ID || ''}",
+    publicKey: "${process.env.EMAILJS_PUBLIC_KEY || ''}",
+    recipientEmail: "${process.env.EMAILJS_RECIPIENT_EMAIL || 'quickjobs.ch@gmail.com'}"
   }
 };
 `;
