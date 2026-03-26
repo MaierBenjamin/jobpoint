@@ -36,6 +36,9 @@ export class JobDetail implements OnInit {
       return;
     }
 
+    // Zeige Job-Daten direkt, ohne zu warten auf Auth-Prüfung.
+    this.loading = false;
+
     await this.authState.waitForAuthInit();
     const user = this.authState.user;
 
@@ -53,8 +56,6 @@ export class JobDetail implements OnInit {
         this.statusHint = 'Bewerbungsstatus konnte nicht geladen werden. Du kannst dich trotzdem bewerben.';
       }
     }
-
-    this.loading = false;
   }
 
   async applyForJob() {

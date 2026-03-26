@@ -9,6 +9,7 @@
     "build": "cd quickjobs && npm run build"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1"
+    "@emailjs/browser": "^4.4.1",
+    "emailjs": "^5.0.0"
   }
 }
