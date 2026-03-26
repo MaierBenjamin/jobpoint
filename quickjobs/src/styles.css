@@ -435,8 +435,7 @@ body.dark-theme .form-row select:focus {
 
 body.dark-theme .btn--ghost,
 body.dark-theme .btn-secondary,
-body.dark-theme .clear-btn,
-body.dark-theme .change-pic-btn {
+body.dark-theme .clear-btn {
   background: #1f2937 !important;
   color: #e5e7eb !important;
   border-color: #334155 !important;

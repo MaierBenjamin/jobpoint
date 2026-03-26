@@ -172,6 +172,21 @@
 										Kontaktdaten werden nach bestätigter Zahlung freigegeben.
 									</div>
 
+									<div class="application-profile" *ngIf="application.applicantQualifications || application.applicantAboutMe || application.applicantAge">
+										<div class="application-profile-row" *ngIf="application.applicantAge">
+											<span class="profile-label">Alter</span>
+											<span>{{ application.applicantAge }}</span>
+										</div>
+										<div class="application-profile-row" *ngIf="application.applicantQualifications">
+											<span class="profile-label">Qualifikationen</span>
+											<span>{{ application.applicantQualifications }}</span>
+										</div>
+										<div class="application-profile-row" *ngIf="application.applicantAboutMe">
+											<span class="profile-label">Über mich</span>
+											<span>{{ application.applicantAboutMe }}</span>
+										</div>
+									</div>
+
 									<div class="application-motivation">{{ application.motivation }}</div>
 
 									<button
