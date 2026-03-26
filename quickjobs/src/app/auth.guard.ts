@@ -10,5 +10,5 @@ export const authGuard: CanActivateFn = async () => {
 
   return authState.loggedIn
     ? true
-    : router.createUrlTree(['/login']);
+    : router.createUrlTree(['/login'], { queryParams: { verification: 'required' } });
 };
