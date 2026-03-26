@@ -11,6 +11,10 @@
 			<div class="desc-label">Beschreibung</div>
 			<div class="desc-content">{{ job.description }}</div>
 		</div>
+		<div class="job-description" *ngIf="job.qualifications">
+			<div class="desc-label">Benötigte Qualifikationen</div>
+			<div class="desc-content">{{ job.qualifications }}</div>
+		</div>
 		<div class="job-meta-bottom">
 			<span>Erstellt am: {{ job.createdAt?.toDate ? (job.createdAt.toDate() | date:'dd.MM.yyyy HH:mm') : (job.createdAt | date:'dd.MM.yyyy HH:mm') }}</span>
 		</div>

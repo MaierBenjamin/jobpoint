@@ -18,6 +18,19 @@
 				</div>
 			</div>
 			<div class="form-row">
+				<label for="qualifications">Benötigte Qualifikationen (optional)</label>
+				<textarea
+					id="qualifications"
+					rows="3"
+					formControlName="qualifications"
+					placeholder="z.B. Erfahrung im Gartenbau, Führerschein Kategorie B"
+					[class.invalid]="form.controls['qualifications'].touched && form.controls['qualifications'].invalid"
+				></textarea>
+				<div class="err" *ngIf="form.controls['qualifications'].touched && form.controls['qualifications'].invalid">
+					Maximal 400 Zeichen erlaubt
+				</div>
+			</div>
+			<div class="form-row">
 				<label for="category">Kategorie</label>
 				<select id="category" formControlName="category" [class.invalid]="form.controls['category'].touched && form.controls['category'].invalid">
 					<option value="" disabled selected>Kategorie wählen</option>

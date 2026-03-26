@@ -30,6 +30,7 @@ export interface Job {
   id?: string;
   title: string;
   description: string;
+  qualifications?: string;
   category: string;
   location: string;
   budget: number;
