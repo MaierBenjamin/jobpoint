@@ -88,7 +88,7 @@ export class JobService {
 
   private async getUserProfile(userId: string): Promise<UserProfileData> {
     const userRef = doc(this.db, 'users', userId);
-    const userSnap = await getDoc(userRef);
+    const userSnap = await this.withTimeout(getDoc(userRef));
 
     if (!userSnap.exists()) {
       return {};

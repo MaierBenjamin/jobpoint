@@ -15,7 +15,6 @@ import { AuthStateService } from '../../../auth-state.service';
 export class JobDetail implements OnInit {
   job: Job | null = null;
   loading = true;
-  applyLoading = false;
   pageError = '';
   error = '';
   statusHint = '';
@@ -91,8 +90,6 @@ export class JobDetail implements OnInit {
       return;
     }
 
-    this.applyLoading = true;
-
     try {
       await this.jobService.submitApplication(
         this.job,
@@ -109,8 +106,6 @@ export class JobDetail implements OnInit {
       this.motivation = '';
     } catch (e: any) {
       this.error = 'Fehler beim Bewerben: ' + (e?.message || e?.toString() || e);
-    } finally {
-      this.applyLoading = false;
     }
   }
 
