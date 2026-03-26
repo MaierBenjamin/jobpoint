@@ -4,8 +4,18 @@
 		<form (ngSubmit)="saveSettings()" #settingsForm="ngForm">
 			<div class="profile-pic-section">
 				<img [src]="profileImageUrl" alt="Profilbild" class="profile-pic" />
-				<button type="button" class="change-pic-btn" disabled>Profilbild ändern</button>
-				<div class="pic-hint">(Profilbild-Änderung ist aktuell nicht verfügbar)</div>
+				<input
+					#profileImageInput
+					type="file"
+					accept="image/*"
+					class="profile-file-input"
+					(change)="onProfileImageSelected($event)"
+				/>
+				<button type="button" class="change-pic-btn" (click)="profileImageInput.click()">Profilbild ändern</button>
+				<div class="pic-hint">PNG, JPG oder WEBP. Bild wird automatisch optimiert und sofort gespeichert.</div>
+				<div *ngIf="profileImageSaving" class="pic-saving">Profilbild wird gespeichert...</div>
+				<div *ngIf="profileImageSuccess" class="success pic-success">{{ profileImageSuccess }}</div>
+				<div *ngIf="profileImageError" class="error pic-error">{{ profileImageError }}</div>
 			</div>
 			<div class="theme-section">
 				<div class="theme-labels">
@@ -53,7 +63,7 @@
 				</div>
 			</div>
 			<div *ngIf="passwordError" class="error">{{ passwordError }}</div>
-			<button class="btn btn--primary" type="submit" [disabled]="loading">Speichern</button>
+			<button class="btn btn--primary" type="submit" [disabled]="loading || profileImageSaving">Speichern</button>
 			<div *ngIf="successMessage" class="success">{{ successMessage }}</div>
 			<div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 		</form>
