@@ -1,0 +1,255 @@
+﻿.ds-page {
+  min-height: calc(100vh - 120px);
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 60%, #f8fafc 100%);
+  font-family: Arial, Helvetica, sans-serif;
+  color: #0f172a;
+}
+
+.ds-hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #fff;
+  padding: 56px 24px 48px;
+  text-align: center;
+}
+
+.ds-hero .badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  margin-bottom: 14px;
+}
+
+.ds-hero h1 {
+  margin: 0 0 10px;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.ds-hero p {
+  margin: 0;
+  opacity: 0.82;
+  font-size: 0.95rem;
+}
+
+.ds-container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.ds-section {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid rgba(15,23,42,0.07);
+  box-shadow: 0 4px 18px rgba(99,102,241,0.06);
+  padding: 28px 28px 24px;
+}
+
+.ds-section h2 {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #4f46e5;
+  border-bottom: 2px solid #e0e7ff;
+  padding-bottom: 8px;
+}
+
+.ds-section h3 {
+  margin: 18px 0 8px;
+  font-size: 0.97rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.ds-section p {
+  margin: 0 0 10px;
+  line-height: 1.7;
+  font-size: 0.95rem;
+  color: #334155;
+}
+
+.ds-section p:last-child {
+  margin-bottom: 0;
+}
+
+.ds-section ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.8;
+  font-size: 0.95rem;
+  color: #334155;
+}
+
+.ds-section a {
+  color: #4f46e5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ds-section a:hover {
+  text-decoration: underline;
+}
+
+.ds-section code {
+  background: #eef2ff;
+  color: #4338ca;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.88rem;
+}
+
+.ds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  margin-top: 10px;
+}
+
+.ds-table thead tr {
+  background: #eef2ff;
+}
+
+.ds-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 700;
+  color: #4338ca;
+  border-bottom: 2px solid #c7d2fe;
+}
+
+.ds-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e0e7ff;
+  color: #334155;
+  vertical-align: top;
+}
+
+.ds-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ds-contact {
+  text-align: center;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  border-color: #c7d2fe;
+}
+
+.ds-contact h2 {
+  border-color: #c7d2fe;
+}
+
+.contact-link {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #5b8cff, #7b5bff);
+  color: #fff !important;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.97rem;
+}
+
+.contact-link:hover {
+  text-decoration: none !important;
+  opacity: 0.9;
+}
+
+@media (max-width: 600px) {
+  .ds-hero h1 {
+    font-size: 1.5rem;
+  }
+  .ds-section {
+    padding: 20px 16px;
+  }
+  .ds-container {
+    padding: 24px 12px 48px;
+  }
+}
+
+:host-context(body.dark-theme) .ds-page {
+  background:
+    radial-gradient(1000px 520px at 8% 0%, rgba(59, 130, 246, 0.14), transparent 60%),
+    radial-gradient(860px 520px at 92% 8%, rgba(99, 102, 241, 0.16), transparent 62%),
+    linear-gradient(180deg, #0b1220 0%, #111827 58%, #0b1220 100%) !important;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-theme) .ds-hero {
+  background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 50%, #5b21b6 100%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+:host-context(body.dark-theme) .ds-hero .badge {
+  background: rgba(15, 23, 42, 0.45) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #e2e8f0 !important;
+}
+
+:host-context(body.dark-theme) .ds-container {
+  filter: drop-shadow(0 10px 28px rgba(2, 6, 23, 0.42));
+}
+
+:host-context(body.dark-theme) .ds-section {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.45) !important;
+}
+
+:host-context(body.dark-theme) .ds-section h2 {
+  color: #c7d2fe !important;
+  border-bottom-color: #334155 !important;
+}
+
+:host-context(body.dark-theme) .ds-section h3 {
+  color: #e2e8f0 !important;
+}
+
+:host-context(body.dark-theme) .ds-section p,
+:host-context(body.dark-theme) .ds-section li,
+:host-context(body.dark-theme) .ds-section td {
+  color: #cbd5e1 !important;
+}
+
+:host-context(body.dark-theme) .ds-section strong,
+:host-context(body.dark-theme) .ds-section th {
+  color: #f8fafc !important;
+}
+
+:host-context(body.dark-theme) .ds-section a {
+  color: #93c5fd !important;
+}
+
+:host-context(body.dark-theme) .ds-section code {
+  background: rgba(59, 130, 246, 0.2);
+  color: #bfdbfe;
+}
+
+:host-context(body.dark-theme) .ds-table thead tr {
+  background: #111827;
+}
+
+:host-context(body.dark-theme) .ds-table th {
+  border-bottom-color: #334155;
+}
+
+:host-context(body.dark-theme) .ds-table td {
+  border-bottom-color: #334155;
+}
+
+:host-context(body.dark-theme) .ds-contact {
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.22), rgba(91, 33, 182, 0.2)) !important;
+  border-color: rgba(129, 140, 248, 0.35) !important;
+}
+
+:host-context(body.dark-theme) .contact-link {
+  background: linear-gradient(135deg, #2563eb, #6d28d9);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+}
