@@ -5,8 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getFirebaseDb } from '../../../firebase';
 import { AuthStateService } from '../../../auth-state.service';
-import { updateEmail, updatePassword, updateProfile } from 'firebase/auth';
+import { sendEmailVerification, updateEmail, updatePassword, updateProfile } from 'firebase/auth';
 import { ThemeService } from '../../../theme.service';
+import { Router } from '@angular/router';
+import { isValidPhoneNumber, normalizePhoneNumber } from '../../../validators/phone.validator';
 
 @Component({
   selector: 'app-settings',
@@ -34,6 +36,7 @@ export class Settings implements OnInit {
   errorMessage = '';
   private authState = inject(AuthStateService);
   private themeService = inject(ThemeService);
+  private router = inject(Router);
 
   private async ensureUserProfileDocument(uid: string): Promise<void> {
     const db = getFirebaseDb();
@@ -124,16 +127,31 @@ export class Settings implements OnInit {
         return;
       }
     }
+
+    const normalizedEmail = String(this.user.email || '').trim().toLowerCase();
+    const normalizedPhone = normalizePhoneNumber(this.user.phone);
+
+    if (!normalizedEmail) {
+      this.errorMessage = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+      return;
+    }
+
+    if (normalizedPhone && !isValidPhoneNumber(normalizedPhone)) {
+      this.errorMessage = 'Bitte eine gültige Telefonnummer mit 10 bis 15 Ziffern eingeben.';
+      return;
+    }
+
     this.loading = true;
     try {
       const fullName = `${this.user.firstName} ${this.user.lastName}`.trim();
+      const emailChanged = normalizedEmail !== String(authUser.email || '').trim().toLowerCase();
 
       const db = getFirebaseDb();
       await setDoc(doc(db, 'users', authUser.uid), {
         firstName: this.user.firstName,
         lastName: this.user.lastName,
-        phone: this.user.phone,
-        email: this.user.email,
+        phone: normalizedPhone,
+        email: normalizedEmail,
         age: this.user.age,
         isCompany: this.user.isCompany,
         qualifications: this.user.qualifications,
@@ -144,18 +162,38 @@ export class Settings implements OnInit {
         displayName: fullName || null,
       });
 
-      if (this.user.email && this.user.email !== authUser.email) {
-        await updateEmail(authUser, this.user.email);
+      if (emailChanged) {
+        await updateEmail(authUser, normalizedEmail);
+        await sendEmailVerification(authUser);
       }
       if (wantsPasswordChange) {
         await updatePassword(authUser, nextPassword);
+      }
+
+      this.user.email = normalizedEmail;
+      this.user.phone = normalizedPhone;
+
+      if (emailChanged) {
+        await this.authState.logout();
+        await this.router.navigate(['/login'], { queryParams: { verification: 'sent' } });
+        return;
       }
 
       this.successMessage = 'Einstellungen gespeichert!';
       this.newPassword = '';
       this.repeatPassword = '';
     } catch (e: any) {
-      this.errorMessage = e?.message || 'Fehler beim Speichern.';
+      const code = String(e?.code || '');
+
+      if (code === 'auth/requires-recent-login') {
+        this.errorMessage = 'Bitte melde dich erneut an, bevor du E-Mail oder Passwort änderst.';
+      } else if (code === 'auth/email-already-in-use') {
+        this.errorMessage = 'Diese E-Mail-Adresse wird bereits verwendet.';
+      } else if (code === 'auth/invalid-email') {
+        this.errorMessage = 'Die E-Mail-Adresse ist ungültig.';
+      } else {
+        this.errorMessage = e?.message || 'Fehler beim Speichern.';
+      }
     } finally {
       this.loading = false;
     }

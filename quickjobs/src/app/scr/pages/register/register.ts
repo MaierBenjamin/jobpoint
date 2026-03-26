@@ -2,9 +2,10 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, signOut, updateProfile } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { getFirebaseAuth, getFirebaseDb, hasFirebaseConfig } from '../../../firebase';
+import { getFirebaseAuth, getFirebaseDb, hasFirebaseConfig, initFirebaseAuth } from '../../../firebase';
+import { normalizePhoneNumber, phoneNumberValidator } from '../../../validators/phone.validator';
 
 @Component({
   selector: 'app-register',
@@ -25,7 +26,7 @@ export class RegisterComponent {
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required, Validators.minLength(8)]],
+      phone: ['', [Validators.required, phoneNumberValidator()]],
       age: [null as number | null, [Validators.required, Validators.min(13), Validators.max(120)]],
       qualifications: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
       aboutMe: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(1000)]],
@@ -54,17 +55,23 @@ async register() {
     const { email, password, firstName, lastName, phone, age, qualifications, aboutMe, isCompany } =
       this.form.getRawValue();
     const normalizedEmail = String(email || '').trim().toLowerCase();
+    const normalizedPhone = normalizePhoneNumber(phone as string);
 
+    await initFirebaseAuth();
     const auth = getFirebaseAuth();
     const db = getFirebaseDb();
 
     const cred = await createUserWithEmailAndPassword(auth, normalizedEmail, password as string);
 
+    await updateProfile(cred.user, {
+      displayName: `${String(firstName || '').trim()} ${String(lastName || '').trim()}`.trim() || null,
+    });
+
     await setDoc(doc(db, 'users', cred.user.uid), {
       firstName,
       lastName,
       email: normalizedEmail,
-      phone,
+      phone: normalizedPhone,
       age,
       qualifications,
       aboutMe,
@@ -73,8 +80,11 @@ async register() {
       createdAt: serverTimestamp(),
     });
 
-    this.ok = 'Registrierung erfolgreich';
-    this.router.navigate(['/']);
+    await sendEmailVerification(cred.user);
+    await signOut(auth);
+
+    this.ok = 'Registrierung erfolgreich. Bitte bestätige jetzt deine E-Mail-Adresse.';
+    await this.router.navigate(['/login'], { queryParams: { verification: 'sent' } });
   } catch (e: any) {
     const code = String(e?.code || '');
 
@@ -90,6 +100,8 @@ async register() {
       this.error = 'Diese Domain ist in Firebase Auth nicht freigegeben.';
     } else if (code === 'auth/network-request-failed') {
       this.error = 'Netzwerkfehler. Bitte prüfe Verbindung, Adblocker und versuche es erneut.';
+    } else if (code === 'auth/too-many-requests') {
+      this.error = 'Zu viele Anfragen. Bitte warte kurz und versuche es erneut.';
     } else {
       this.error = `${code} ${e?.message ?? 'Registrierung fehlgeschlagen'}`.trim();
     }
