@@ -63,6 +63,15 @@ export class JobService {
     return getFirebaseDb();
   }
 
+  private withTimeout<T>(promise: Promise<T>, ms = 8000): Promise<T> {
+    return Promise.race([
+      promise,
+      new Promise<T>((_, reject) =>
+        setTimeout(() => reject(new Error('Firestore-Anfrage hat zu lange gedauert. Bitte Seite neu laden.')), ms)
+      ),
+    ]);
+  }
+
   private async getUserProfile(userId: string): Promise<UserProfileData> {
     const userRef = doc(this.db, 'users', userId);
     const userSnap = await getDoc(userRef);
@@ -93,7 +102,7 @@ export class JobService {
 
   async getAllJobs(): Promise<Job[]> {
     const jobsCollection = collection(this.db, 'jobs');
-    const snapshot = await getDocs(jobsCollection);
+    const snapshot = await this.withTimeout(getDocs(jobsCollection));
 
     return snapshot.docs.map(doc => ({
       id: doc.id,
@@ -104,7 +113,7 @@ export class JobService {
   async getJobsByCategory(category: string): Promise<Job[]> {
     const jobsCollection = collection(this.db, 'jobs');
     const q = query(jobsCollection, where('category', '==', category));
-    const snapshot = await getDocs(q);
+    const snapshot = await this.withTimeout(getDocs(q));
 
     return snapshot.docs.map(doc => ({
       id: doc.id,
@@ -115,7 +124,7 @@ export class JobService {
   async getJobsByCreator(userId: string): Promise<Job[]> {
     const jobsCollection = collection(this.db, 'jobs');
     const q = query(jobsCollection, where('createdBy', '==', userId));
-    const snapshot = await getDocs(q);
+    const snapshot = await this.withTimeout(getDocs(q));
 
     return snapshot.docs.map(doc => ({
       id: doc.id,
@@ -126,7 +135,7 @@ export class JobService {
   async getAssignedJobsForUser(userId: string): Promise<Job[]> {
     const jobsCollection = collection(this.db, 'jobs');
     const q = query(jobsCollection, where('assignedTo', '==', userId));
-    const snapshot = await getDocs(q);
+    const snapshot = await this.withTimeout(getDocs(q));
 
     return snapshot.docs.map(doc => ({
       id: doc.id,
@@ -136,7 +145,7 @@ export class JobService {
 
   async getActiveJobsForUser(userId: string): Promise<Job[]> {
     const activeJobsCollection = collection(this.db, 'users', userId, 'activeJobs');
-    const snapshot = await getDocs(activeJobsCollection);
+    const snapshot = await this.withTimeout(getDocs(activeJobsCollection));
     const jobs = await Promise.all(snapshot.docs.map(async (activeJobDoc) => {
       const jobDocRef = doc(this.db, 'jobs', activeJobDoc.id);
       const jobSnapshot = await getDoc(jobDocRef);
@@ -157,7 +166,7 @@ export class JobService {
 
   async getJobById(id: string): Promise<Job | null> {
     const jobDocRef = doc(this.db, 'jobs', id);
-    const jobSnap = await getDoc(jobDocRef);
+    const jobSnap = await this.withTimeout(getDoc(jobDocRef));
 
     if (jobSnap.exists()) {
       return { id: jobSnap.id, ...jobSnap.data() } as Job;
@@ -171,7 +180,7 @@ export class JobService {
     const q = query(applicationsRef, where('applicantId', '==', applicantId));
 
     try {
-      const snapshot = await getDocs(q);
+      const snapshot = await this.withTimeout(getDocs(q));
       return !snapshot.empty;
     } catch {
       return false;
@@ -264,18 +273,18 @@ export class JobService {
 
   async assignApplicant(job: Job, application: JobApplication, employerId: string): Promise<void> {
     if (!job.id || !application.id) {
-      throw new Error('Job oder Bewerbung ist unvollstaendig.');
+      throw new Error('Job oder Bewerbung ist unvollständig.');
     }
 
     if (job.createdBy && job.createdBy !== employerId) {
-      throw new Error('Nur der Ersteller darf Bewerber auswaehlen.');
+      throw new Error('Nur der Ersteller darf Bewerber auswählen.');
     }
 
     const jobRef = doc(this.db, 'jobs', job.id);
     const jobSnapshot = await getDoc(jobRef);
 
     if (!jobSnapshot.exists()) {
-      throw new Error('Der Job wurde bereits geloescht.');
+      throw new Error('Der Job wurde bereits gelöscht.');
     }
 
     const persistedJob = jobSnapshot.data() as Job;
@@ -317,15 +326,15 @@ export class JobService {
     await Promise.allSettled([
       this.createUserNotification(
         employerId,
-        'Bewerber ausgewaehlt',
-        `Du hast ${application.applicantName} fuer "${persistedJob.title}" ausgewaehlt.`,
+        'Bewerber ausgewählt',
+        `Du hast ${application.applicantName} für "${persistedJob.title}" ausgewählt.`,
         'application:assigned',
         { jobId: job.id, applicantId: application.applicantId },
       ),
       this.createUserNotification(
         application.applicantId,
-        'Du wurdest ausgewaehlt',
-        `Du wurdest fuer den Job "${persistedJob.title}" ausgewaehlt.`,
+        'Du wurdest ausgewählt',
+        `Du wurdest für den Job "${persistedJob.title}" ausgewählt.`,
         'application:selected',
         { jobId: job.id },
       ),
@@ -343,11 +352,11 @@ export class JobService {
     const job = snapshot.data() as Job;
 
     if (job.createdBy && job.createdBy !== employerId) {
-      throw new Error('Nur der Auftraggeber darf die Zahlung bestaetigen.');
+      throw new Error('Nur der Auftraggeber darf die Zahlung bestätigen.');
     }
 
     if (job.selectedApplicationId && job.selectedApplicationId !== applicationId) {
-      throw new Error('Diese Bewerbung ist nicht als ausgewaehlt gespeichert.');
+      throw new Error('Diese Bewerbung ist nicht als ausgewählt gespeichert.');
     }
 
     await updateDoc(jobRef, {
@@ -359,7 +368,7 @@ export class JobService {
       await this.createUserNotification(
         job.assignedTo,
         'Zahlung eingereicht',
-        `Der Auftraggeber hat die Zahlung fuer "${job.title}" eingereicht. Wir pruefen jetzt die Freigabe.`,
+        `Der Auftraggeber hat die Zahlung für "${job.title}" eingereicht. Wir prüfen jetzt die Freigabe.`,
         'payment:pending',
         { jobId },
       ).catch(() => undefined);

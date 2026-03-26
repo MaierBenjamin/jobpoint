@@ -145,3 +145,17 @@
 .bottom a:hover {
   text-decoration: underline;
 }
+
+.link-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}

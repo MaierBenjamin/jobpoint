@@ -47,7 +47,7 @@ export function getFirebaseDb(): Firestore {
 
     if (typeof window !== 'undefined') {
       db = initializeFirestore(firebaseApp, {
-        experimentalAutoDetectLongPolling: true,
+        experimentalForceLongPolling: true,
       });
     } else {
       db = getFirestore(firebaseApp);

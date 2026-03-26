@@ -4,6 +4,10 @@ import { JobService, Job } from '../../../services/job.service';
 
 export const jobsResolver: ResolveFn<Job[]> = async () => {
   const jobService = inject(JobService);
-  const jobs = await jobService.getAllJobs();
-  return jobs.filter(job => job.status !== 'assigned');
+  try {
+    const jobs = await jobService.getAllJobs();
+    return jobs.filter(job => job.status !== 'assigned');
+  } catch {
+    return [];
+  }
 };

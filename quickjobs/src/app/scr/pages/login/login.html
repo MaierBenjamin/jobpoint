@@ -2,11 +2,11 @@
   <div class="register-card">
     <div class="head">
       <span class="badge">QuickJobs</span>
-      <h1>Login</h1>
-      <p>Melde dich an und starte sofort.</p>
+      <h1>{{ forgotMode ? 'Passwort zurücksetzen' : 'Login' }}</h1>
+      <p>{{ forgotMode ? 'Gib deine E-Mail ein, um einen Reset-Link zu erhalten.' : 'Melde dich an und starte sofort.' }}</p>
     </div>
 
-    <form class="form" (ngSubmit)="login()" [formGroup]="form">
+    <form class="form" (ngSubmit)="login()" [formGroup]="form" *ngIf="!forgotMode">
       <div class="grid">
         <div class="field span-2">
           <label for="email">E-Mail</label>
@@ -32,8 +32,34 @@
       </button>
 
       <div class="bottom">
+        <button type="button" class="link-btn" (click)="toggleForgot()">Passwort vergessen?</button>
+      </div>
+      <div class="bottom">
         <span>Noch kein Konto?</span>
         <a routerLink="/register">Registrieren</a>
+      </div>
+    </form>
+
+    <form class="form" (ngSubmit)="sendReset()" [formGroup]="resetForm" *ngIf="forgotMode">
+      <div class="grid">
+        <div class="field span-2">
+          <label for="reset-email">E-Mail</label>
+          <input id="reset-email" type="email" formControlName="email" placeholder="name@email.com" autocomplete="email" />
+          <div class="err" *ngIf="resetForm.controls.email.touched && resetForm.controls.email.invalid">
+            Bitte gültige E-Mail eingeben
+          </div>
+        </div>
+      </div>
+
+      <div class="bar" *ngIf="error">{{ error }}</div>
+      <div class="bar ok" *ngIf="ok">{{ ok }}</div>
+
+      <button class="submit" type="submit" [disabled]="loading">
+        {{ loading ? 'Bitte warten...' : 'Reset-Link senden' }}
+      </button>
+
+      <div class="bottom">
+        <button type="button" class="link-btn" (click)="toggleForgot()">Zurück zum Login</button>
       </div>
     </form>
   </div>
