@@ -1,6 +1,7 @@
 
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { JobService, Job, JobApplication } from '../../../services/job.service';
 import { AuthStateService } from '../../../auth-state.service';
 import { Router } from '@angular/router';
@@ -8,7 +9,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -20,9 +21,26 @@ export class Dashboard implements OnInit {
   loading = signal(true);
   deletingJobId = signal<string | null>(null);
   selectingApplicationId = signal<string | null>(null);
+  submittingRatingJobId = signal<string | null>(null);
+  ratingForms = signal<Record<string, { points: number; reason: string }>>({});
+  ratingSuccessJobIds = signal<Set<string>>(new Set());
   error = signal('');
   success = signal('');
+
+  activeMyJobs = computed(() => this.myJobs().filter(job => job.status !== 'completed'));
+  activeCreatedJobs = computed(() => this.createdJobs().filter(job => job.status !== 'completed'));
   assignedCreatedJobs = computed(() => this.createdJobs().filter(job => job.status === 'assigned'));
+  completedJobs = computed(() => {
+    const seen = new Set<string>();
+    return [...this.createdJobs(), ...this.myJobs()].filter(job => {
+      if (job.status !== 'completed' || !job.id || seen.has(job.id)) return false;
+      seen.add(job.id);
+      return true;
+    });
+  });
+
+  applicantProfiles = signal<Record<string, { avgRating?: number; ratingCount?: number }>>({});
+
   totalApplications = computed(() =>
     Object.values(this.applicationsByJob()).reduce((sum, applications) => sum + applications.length, 0)
   );
@@ -41,6 +59,11 @@ export class Dashboard implements OnInit {
 
     if (!user || !job.id || job.createdBy !== user.uid) {
       this.error.set('Dieser Job kann nicht gelöscht werden.');
+      return;
+    }
+
+    if (job.status === 'completed') {
+      this.error.set('Abgeschlossene Jobs können nur von einem Admin gelöscht werden.');
       return;
     }
 
@@ -204,6 +227,79 @@ export class Dashboard implements OnInit {
     return status;
   }
 
+  isEmployerFor(job: Job): boolean {
+    return job.createdBy === this.authState.user?.uid;
+  }
+
+  isEmployeeFor(job: Job): boolean {
+    return job.assignedTo === this.authState.user?.uid;
+  }
+
+  hasRated(job: Job): boolean {
+    if (this.isEmployerFor(job)) return !!job.ratedByEmployer;
+    if (this.isEmployeeFor(job)) return !!job.ratedByEmployee;
+    return false;
+  }
+
+  getReceivedRating(job: Job): { points: number; reason: string } | null {
+    if (this.isEmployerFor(job) && job.employeeRating) {
+      return { points: job.employeeRating.points, reason: job.employeeRating.reason };
+    }
+    if (this.isEmployeeFor(job) && job.employerRating) {
+      return { points: job.employerRating.points, reason: job.employerRating.reason };
+    }
+    return null;
+  }
+
+  getRatingForm(jobId: string): { points: number; reason: string } {
+    return this.ratingForms()[jobId] ?? { points: 5, reason: '' };
+  }
+
+  setRatingPoints(jobId: string, points: number): void {
+    this.ratingForms.update(forms => ({ ...forms, [jobId]: { ...this.getRatingForm(jobId), points } }));
+  }
+
+  setRatingReason(jobId: string, reason: string): void {
+    this.ratingForms.update(forms => ({ ...forms, [jobId]: { ...this.getRatingForm(jobId), reason } }));
+  }
+
+  async submitRatingForJob(job: Job): Promise<void> {
+    const user = this.authState.user;
+    if (!user || !job.id) return;
+
+    const role: 'employer' | 'employee' = this.isEmployerFor(job) ? 'employer' : 'employee';
+    const toUserId = role === 'employer' ? job.assignedTo : job.createdBy;
+
+    if (!toUserId) {
+      this.error.set('Bewertung konnte nicht zugeordnet werden.');
+      return;
+    }
+
+    const form = this.getRatingForm(job.id);
+    this.submittingRatingJobId.set(job.id);
+    this.error.set('');
+
+    try {
+      await this.jobService.submitRating(job.id, user.uid, toUserId, role, form.points, form.reason);
+
+      const ratedFlag = role === 'employer' ? 'ratedByEmployer' : 'ratedByEmployee';
+      const ratingField = role === 'employer' ? 'employerRating' : 'employeeRating';
+
+      this.createdJobs.update(jobs => jobs.map(j =>
+        j.id === job.id ? { ...j, [ratedFlag]: true, [ratingField]: { points: form.points, reason: form.reason, fromUserId: user.uid } } : j
+      ));
+      this.myJobs.update(jobs => jobs.map(j =>
+        j.id === job.id ? { ...j, [ratedFlag]: true, [ratingField]: { points: form.points, reason: form.reason, fromUserId: user.uid } } : j
+      ));
+
+      this.ratingSuccessJobIds.update(ids => new Set([...ids, job.id!]));
+    } catch (e: any) {
+      this.error.set(e?.message || 'Fehler beim Speichern der Bewertung.');
+    } finally {
+      this.submittingRatingJobId.set(null);
+    }
+  }
+
   private async loadJobs() {
     this.loading.set(true);
     this.error.set('');
@@ -276,5 +372,26 @@ export class Dashboard implements OnInit {
 
     this.applicationsByJob.set(applicationsByJob);
     this.loadingApplicationsByJob.set({});
+
+    // Load applicant profiles for avg rating display
+    const applicantIds = new Set<string>();
+    Object.values(applicationsByJob).forEach(apps => apps.forEach(a => applicantIds.add(a.applicantId)));
+    if (applicantIds.size > 0) {
+      const profiles = await Promise.all(
+        [...applicantIds].map(async id => {
+          const p = await this.jobService.getUserPublicProfile(id).catch(() => null);
+          return [id, p] as const;
+        })
+      );
+      const profileMap: Record<string, { avgRating?: number; ratingCount?: number }> = {};
+      profiles.forEach(([id, p]) => {
+        if (p) profileMap[id] = { avgRating: p.avgRating, ratingCount: p.ratingCount };
+      });
+      this.applicantProfiles.set(profileMap);
+    }
+  }
+
+  getApplicantRating(applicantId: string): { avgRating?: number; ratingCount?: number } | null {
+    return this.applicantProfiles()[applicantId] ?? null;
   }
 }

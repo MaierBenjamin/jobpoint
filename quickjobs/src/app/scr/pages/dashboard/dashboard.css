@@ -542,6 +542,236 @@ background: #94a3b8;
 cursor: not-allowed;
 }
 
+.application-name-row {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.applicant-rating {
+font-size: 0.78rem;
+font-weight: 600;
+color: #92400e;
+background: #fef3c7;
+border: 1px solid #fde68a;
+padding: 2px 8px;
+border-radius: 999px;
+white-space: nowrap;
+}
+
+/* Completed jobs */
+.job-status.completed {
+background: #d1fae5;
+color: #065f46;
+}
+
+.completed-count {
+background: #d1fae5;
+color: #065f46;
+}
+
+.completed-job-block {
+border: 1.5px solid #a7f3d0;
+border-radius: 14px;
+overflow: hidden;
+}
+
+.completed-card {
+border: none;
+border-radius: 0;
+background: #f0fdf4;
+border-bottom: 1.5px solid #a7f3d0;
+}
+
+.completed-card:hover {
+box-shadow: none;
+}
+
+.completed-rating-received {
+background: #ecfdf5;
+border-bottom: 1.5px solid #a7f3d0;
+padding: 14px 20px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+
+.rating-display {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.rating-score {
+font-size: 1.5rem;
+font-weight: 800;
+color: #065f46;
+background: white;
+border: 1.5px solid #a7f3d0;
+border-radius: 10px;
+padding: 4px 12px;
+min-width: 64px;
+text-align: center;
+}
+
+.rating-stars {
+display: flex;
+gap: 4px;
+align-items: center;
+}
+
+.rating-dot {
+width: 14px;
+height: 14px;
+border-radius: 50%;
+background: #d1d5db;
+transition: background 0.15s;
+}
+
+.rating-dot.filled {
+background: #10b981;
+}
+
+.rating-reason-text {
+font-size: 0.88rem;
+color: #374151;
+background: white;
+border: 1px solid #d1fae5;
+border-radius: 7px;
+padding: 9px 11px;
+white-space: pre-line;
+line-height: 1.5;
+}
+
+.completed-rating-form {
+background: #f8fafc;
+padding: 16px 20px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+
+.rating-form-hint {
+font-size: 0.9rem;
+color: #374151;
+margin: 0;
+}
+
+.rating-points-row,
+.rating-reason-row {
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+
+.rating-label {
+font-size: 0.78rem;
+font-weight: 700;
+color: #6b7280;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+
+.rating-dots-input {
+display: flex;
+gap: 5px;
+flex-wrap: wrap;
+}
+
+.rating-dot-btn {
+width: 34px;
+height: 34px;
+border-radius: 50%;
+border: 1.5px solid #d1d5db;
+background: white;
+font-size: 0.82rem;
+font-weight: 700;
+color: #6b7280;
+cursor: pointer;
+transition: all 0.15s;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+
+.rating-dot-btn.active {
+background: #10b981;
+border-color: #10b981;
+color: white;
+}
+
+.rating-dot-btn:hover:not(.active) {
+border-color: #10b981;
+color: #10b981;
+}
+
+.rating-textarea {
+width: 100%;
+border: 1.5px solid #d1d5db;
+border-radius: 8px;
+padding: 9px 11px;
+font-size: 0.88rem;
+color: #374151;
+resize: vertical;
+font-family: inherit;
+line-height: 1.5;
+transition: border-color 0.2s;
+box-sizing: border-box;
+}
+
+.rating-textarea:focus {
+outline: none;
+border-color: #10b981;
+box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.rating-submit-btn {
+align-self: flex-start;
+border: none;
+border-radius: 8px;
+padding: 9px 18px;
+font-size: 0.9rem;
+font-weight: 700;
+background: #10b981;
+color: white;
+cursor: pointer;
+transition: background 0.2s;
+}
+
+.rating-submit-btn:hover:not(:disabled) {
+background: #059669;
+}
+
+.rating-submit-btn:disabled {
+background: #9ca3af;
+cursor: not-allowed;
+}
+
+.completed-rating-done {
+background: #d1fae5;
+padding: 12px 20px;
+font-size: 0.9rem;
+font-weight: 600;
+color: #065f46;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.rating-done-icon {
+background: #10b981;
+color: white;
+border-radius: 50%;
+width: 20px;
+height: 20px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: 0.75rem;
+font-weight: 800;
+}
+
 @media (max-width: 700px) {
 .dashboard-wrapper {
 padding: 16px 14px 60px;
@@ -578,5 +808,15 @@ align-items: center;
 .application-top-row {
 flex-direction: column;
 align-items: flex-start;
+}
+
+.rating-dots-input {
+gap: 4px;
+}
+
+.rating-dot-btn {
+width: 30px;
+height: 30px;
+font-size: 0.76rem;
 }
 }

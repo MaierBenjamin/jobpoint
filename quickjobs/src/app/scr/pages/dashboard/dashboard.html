@@ -11,7 +11,7 @@
 		<div class="stats-grid">
 			<div class="stat-card stat-blue">
 				<div class="stat-label">Meine Jobs</div>
-				<div class="stat-value">{{ myJobs().length }}</div>
+				<div class="stat-value">{{ activeMyJobs().length }}</div>
 			</div>
 			<div class="stat-card stat-violet">
 				<div class="stat-label">Erstellte Jobs</div>
@@ -22,8 +22,8 @@
 				<div class="stat-value">{{ assignedCreatedJobs().length }}</div>
 			</div>
 			<div class="stat-card stat-emerald">
-				<div class="stat-label">Verdiente Löhne</div>
-				<div class="stat-value">{{ total() | number:'1.0-0' }} CHF</div>
+				<div class="stat-label">Abgeschlossene Jobs</div>
+				<div class="stat-value">{{ completedJobs().length }}</div>
 			</div>
 			<div class="stat-card stat-orange">
 				<div class="stat-label">Bewerbungen</div>
@@ -41,15 +41,15 @@
 					<h2>Meine Jobs</h2>
 					<p>Jobs, die du angenommen hast</p>
 				</div>
-				<span class="section-count">{{ myJobs().length }}</span>
+				<span class="section-count">{{ activeMyJobs().length }}</span>
 			</div>
 
-			<div *ngIf="myJobs().length === 0 && !error()" class="no-jobs">
+			<div *ngIf="activeMyJobs().length === 0 && !error()" class="no-jobs">
 				Du hast aktuell keine angenommenen Jobs.
 			</div>
 
-			<div class="jobs-list" *ngIf="myJobs().length > 0">
-				<div class="job-card" *ngFor="let job of myJobs()">
+			<div class="jobs-list" *ngIf="activeMyJobs().length > 0">
+				<div class="job-card" *ngFor="let job of activeMyJobs()">
 					<div class="job-main">
 						<div class="job-title-row">
 							<div class="job-title">{{ job.title }}</div>
@@ -78,12 +78,12 @@
 				<span class="section-count">{{ createdJobs().length }}</span>
 			</div>
 
-			<div *ngIf="createdJobs().length === 0 && !error()" class="no-jobs">
-				Du hast noch keine Jobs erstellt.
+			<div *ngIf="activeCreatedJobs().length === 0 && !error()" class="no-jobs">
+				Du hast noch keine aktiven Jobs erstellt.
 			</div>
 
-			<div class="jobs-list" *ngIf="createdJobs().length > 0">
-				<div class="created-job-block" *ngFor="let job of createdJobs()">
+			<div class="jobs-list" *ngIf="activeCreatedJobs().length > 0">
+				<div class="created-job-block" *ngFor="let job of activeCreatedJobs()">
 
 					<div class="job-card">
 						<div class="job-main">
@@ -150,7 +150,13 @@
 							<div class="applications-list" *ngIf="!isApplicationsLoading(job.id) && getVisibleApplicationsCount(job) > 0">
 								<div class="application-card" *ngFor="let application of getVisibleApplications(job)">
 									<div class="application-top-row">
-										<div class="application-name">{{ application.applicantName }}</div>
+										<div class="application-name-row">
+											<div class="application-name">{{ application.applicantName }}</div>
+											<span class="applicant-rating" *ngIf="getApplicantRating(application.applicantId)?.ratingCount">
+												⭐ {{ getApplicantRating(application.applicantId)?.avgRating | number:'1.1-1' }}
+												&middot; {{ getApplicantRating(application.applicantId)?.ratingCount }} Bewertung(en)
+											</span>
+										</div>
 										<span class="application-status" [ngClass]="application.status">{{ statusLabel(application.status) }}</span>
 									</div>
 
@@ -181,6 +187,106 @@
 						</div>
 
 					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="section-divider" *ngIf="!loading()"></div>
+
+		<!-- Abgeschlossene Jobs -->
+		<div class="section" *ngIf="!loading()">
+			<div class="section-head">
+				<div>
+					<h2>Abgeschlossene Jobs</h2>
+					<p>Jobs, die abgeschlossen wurden</p>
+				</div>
+				<span class="section-count completed-count">{{ completedJobs().length }}</span>
+			</div>
+
+			<div *ngIf="completedJobs().length === 0 && !error()" class="no-jobs">
+				Noch keine abgeschlossenen Jobs.
+			</div>
+
+			<div class="jobs-list" *ngIf="completedJobs().length > 0">
+				<div class="completed-job-block" *ngFor="let job of completedJobs()">
+
+					<div class="job-card completed-card">
+						<div class="job-main">
+							<div class="job-title-row">
+								<div class="job-title">{{ job.title }}</div>
+								<span class="job-status completed">Abgeschlossen</span>
+							</div>
+							<div class="job-meta">
+								<span class="job-meta-item"><span class="job-meta-key">Kategorie</span> {{ job.category }}</span>
+								<span class="job-meta-item"><span class="job-meta-key">Ort</span> {{ job.location }}</span>
+								<span class="job-meta-item" *ngIf="isEmployerFor(job)"><span class="job-meta-key">Deine Rolle</span> Auftraggeber</span>
+								<span class="job-meta-item" *ngIf="isEmployeeFor(job) && !isEmployerFor(job)"><span class="job-meta-key">Deine Rolle</span> Auftragnehmer</span>
+							</div>
+						</div>
+						<div class="job-side">
+							<div class="job-budget">{{ job.budget | number:'1.0-0' }} CHF</div>
+						</div>
+					</div>
+
+					<!-- Erhaltene Bewertung -->
+					<div class="completed-rating-received" *ngIf="getReceivedRating(job) as received">
+						<div class="panel-label">Erhaltene Bewertung</div>
+						<div class="rating-display">
+							<span class="rating-score">{{ received.points }}/10</span>
+							<div class="rating-stars">
+								<span *ngFor="let s of [1,2,3,4,5,6,7,8,9,10]"
+									class="rating-dot"
+									[class.filled]="s <= received.points">
+								</span>
+							</div>
+						</div>
+						<div class="rating-reason-text">{{ received.reason }}</div>
+					</div>
+
+					<!-- Bewertung abgeben -->
+					<div class="completed-rating-form" *ngIf="!hasRated(job) && !ratingSuccessJobIds().has(job.id || '')">
+						<div class="panel-label">Bewertung abgeben</div>
+						<p class="rating-form-hint">
+							Wie war deine Erfahrung mit
+							<strong>{{ isEmployerFor(job) ? job.assignedApplicantName : 'dem Auftraggeber' }}</strong>?
+						</p>
+						<div class="rating-points-row">
+							<label class="rating-label">Punkte (1–10)</label>
+							<div class="rating-dots-input">
+								<button
+									*ngFor="let s of [1,2,3,4,5,6,7,8,9,10]"
+									type="button"
+									class="rating-dot-btn"
+									[class.active]="getRatingForm(job.id || '').points >= s"
+									(click)="setRatingPoints(job.id || '', s)"
+								>{{ s }}</button>
+							</div>
+						</div>
+						<div class="rating-reason-row">
+							<label class="rating-label">Begründung (mind. 10 Zeichen)</label>
+							<textarea
+								class="rating-textarea"
+								rows="3"
+								placeholder="Beschreibe deine Erfahrung..."
+								[ngModel]="getRatingForm(job.id || '').reason"
+								(ngModelChange)="setRatingReason(job.id || '', $event)"
+							></textarea>
+						</div>
+						<button
+							type="button"
+							class="rating-submit-btn"
+							(click)="submitRatingForJob(job)"
+							[disabled]="submittingRatingJobId() === job.id || getRatingForm(job.id || '').reason.length < 10"
+						>
+							{{ submittingRatingJobId() === job.id ? 'Bewertung wird gespeichert...' : 'Bewertung absenden' }}
+						</button>
+					</div>
+
+					<!-- Bewertung bereits abgegeben -->
+					<div class="completed-rating-done" *ngIf="hasRated(job) || ratingSuccessJobIds().has(job.id || '')">
+						<span class="rating-done-icon">✓</span> Deine Bewertung wurde abgegeben.
+					</div>
+
 				</div>
 			</div>
 		</div>

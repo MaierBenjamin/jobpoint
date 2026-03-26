@@ -9,6 +9,7 @@ import {
   getDocs,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -17,6 +18,13 @@ import {
 } from 'firebase/firestore';
 import { FirebaseError } from 'firebase/app';
 import { getFirebaseDb } from '../firebase';
+
+export interface JobRating {
+  points: number;
+  reason: string;
+  fromUserId: string;
+  createdAt?: any;
+}
 
 export interface Job {
   id?: string;
@@ -35,6 +43,11 @@ export interface Job {
   paymentStatus?: 'not_started' | 'pending' | 'confirmed';
   paymentRequestedAt?: any;
   paymentConfirmedAt?: any;
+  completedAt?: any;
+  ratedByEmployer?: boolean;
+  ratedByEmployee?: boolean;
+  employerRating?: JobRating;
+  employeeRating?: JobRating;
 }
 
 export interface JobApplication {
@@ -378,5 +391,64 @@ export class JobService {
   async deleteJob(id: string): Promise<void> {
     const jobDocRef = doc(this.db, 'jobs', id);
     await deleteDoc(jobDocRef);
+  }
+
+  async submitRating(
+    jobId: string,
+    fromUserId: string,
+    toUserId: string,
+    role: 'employer' | 'employee',
+    points: number,
+    reason: string,
+  ): Promise<void> {
+    if (points < 1 || points > 10) {
+      throw new Error('Bewertung muss zwischen 1 und 10 liegen.');
+    }
+
+    if (reason.trim().length < 10) {
+      throw new Error('Begründung muss mindestens 10 Zeichen lang sein.');
+    }
+
+    const jobRef = doc(this.db, 'jobs', jobId);
+    const userRef = doc(this.db, 'users', toUserId);
+    const ratingField = role === 'employer' ? 'employerRating' : 'employeeRating';
+    const ratedFlag = role === 'employer' ? 'ratedByEmployer' : 'ratedByEmployee';
+
+    await runTransaction(this.db, async (tx) => {
+      const userSnap = await tx.get(userRef);
+      const userData = userSnap.data() || {};
+      const currentCount: number = userData['ratingCount'] || 0;
+      const currentAvg: number = userData['avgRating'] || 0;
+      const newCount = currentCount + 1;
+      const newAvg = parseFloat(((currentAvg * currentCount + points) / newCount).toFixed(2));
+
+      tx.update(jobRef, {
+        [ratingField]: { points, reason: reason.trim(), fromUserId, createdAt: serverTimestamp() },
+        [ratedFlag]: true,
+      });
+
+      tx.update(userRef, {
+        ratingCount: newCount,
+        avgRating: newAvg,
+      });
+    });
+  }
+
+  async getUserPublicProfile(userId: string): Promise<{ avgRating?: number; ratingCount?: number; completedJobsCount?: number; firstName?: string; lastName?: string } | null> {
+    try {
+      const userRef = doc(this.db, 'users', userId);
+      const snap = await this.withTimeout(getDoc(userRef));
+      if (!snap.exists()) return null;
+      const d = snap.data();
+      return {
+        avgRating: d['avgRating'],
+        ratingCount: d['ratingCount'],
+        completedJobsCount: d['completedJobsCount'],
+        firstName: d['firstName'],
+        lastName: d['lastName'],
+      };
+    } catch {
+      return null;
+    }
   }
 }
