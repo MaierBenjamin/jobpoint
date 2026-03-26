@@ -7,6 +7,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'settings', renderMode: RenderMode.Client },
   { path: 'jobs/:id', renderMode: RenderMode.Client },
   { path: 'jobs', renderMode: RenderMode.Client },
+  { path: 'admin', renderMode: RenderMode.Client },
   { path: 'login', renderMode: RenderMode.Server },
   { path: 'register', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server }
