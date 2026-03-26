@@ -16,13 +16,37 @@ export class AuthStateService {
 
     await initFirebaseAuth();
 
-    onAuthStateChanged(auth, (user) => {
-      this._user.set(user);
+    onAuthStateChanged(auth, async (user) => {
+      const refreshedUser = await this.refreshUser(user);
+
+      this._user.set(refreshedUser);
       this._ready.set(true);
     });
   }
 
-  
+  private async refreshUser(user: User | null): Promise<User | null> {
+    if (!user) {
+      return null;
+    }
+
+    try {
+      await user.reload();
+      return getFirebaseAuth().currentUser;
+    } catch {
+      return user;
+    }
+  }
+
+  private isVerifiedUser(user: User | null): boolean {
+    if (!user) {
+      return false;
+    }
+
+    const usesPasswordProvider = user.providerData.some((provider) => provider?.providerId === 'password');
+
+    return usesPasswordProvider ? user.emailVerified : true;
+  }
+
   get user() {
     return this._user();
   }
@@ -32,7 +56,7 @@ export class AuthStateService {
   }
 
   get loggedIn() {
-    return !!this._user();
+    return this.isVerifiedUser(this._user());
   }
 
   async waitForAuthInit(): Promise<void> {

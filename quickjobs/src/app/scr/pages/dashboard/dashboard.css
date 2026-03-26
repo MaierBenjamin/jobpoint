@@ -509,6 +509,32 @@ color: #9a3412;
 font-size: 0.85rem;
 }
 
+.application-profile {
+display: flex;
+flex-direction: column;
+gap: 6px;
+background: #f8fafc;
+border: 1px solid #e2e8f0;
+border-radius: 7px;
+padding: 9px 11px;
+}
+
+.application-profile-row {
+display: grid;
+grid-template-columns: 140px 1fr;
+gap: 8px;
+font-size: 0.84rem;
+color: #334155;
+}
+
+.profile-label {
+font-size: 0.76rem;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.4px;
+color: #64748b;
+}
+
 .application-motivation {
 white-space: pre-line;
 line-height: 1.5;

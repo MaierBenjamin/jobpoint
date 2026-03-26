@@ -34,9 +34,9 @@
 
         <div class="field">
           <label for="phone">Telefonnummer</label>
-          <input id="phone" type="tel" formControlName="phone" placeholder="+41 ..." autocomplete="tel" />
+          <input id="phone" type="tel" formControlName="phone" placeholder="+41 79 123 45 67" autocomplete="tel" inputmode="tel" />
           <div class="err" *ngIf="form.controls.phone.touched && form.controls.phone.invalid">
-            Bitte gültige Telefonnummer eingeben
+            Bitte eine echte Telefonnummer mit 10 bis 15 Ziffern eingeben, z.B. +41 79 123 45 67
           </div>
         </div>
 
@@ -45,6 +45,32 @@
           <input id="age" type="number" formControlName="age" placeholder="z.B. 19" inputmode="numeric" />
           <div class="err" *ngIf="form.controls.age.touched && form.controls.age.invalid">
             Bitte gültiges Alter eingeben
+          </div>
+        </div>
+
+        <div class="field span-2">
+          <label for="qualifications">Qualifikationen</label>
+          <textarea
+            id="qualifications"
+            formControlName="qualifications"
+            rows="3"
+            placeholder="z.B. EFZ, Zertifikate, spezifische Kenntnisse"
+          ></textarea>
+          <div class="err" *ngIf="form.controls.qualifications.touched && form.controls.qualifications.invalid">
+            Bitte Qualifikationen angeben (mindestens 10 Zeichen)
+          </div>
+        </div>
+
+        <div class="field span-2">
+          <label for="aboutMe">Über mich / Berufserfahrung</label>
+          <textarea
+            id="aboutMe"
+            formControlName="aboutMe"
+            rows="4"
+            placeholder="Beschreibe kurz deine Erfahrung und was du anbieten kannst"
+          ></textarea>
+          <div class="err" *ngIf="form.controls.aboutMe.touched && form.controls.aboutMe.invalid">
+            Bitte Beschreibung angeben (mindestens 20 Zeichen)
           </div>
         </div>
 

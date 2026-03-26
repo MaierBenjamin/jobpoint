@@ -1,12 +1,14 @@
 
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, NgForm } from '@angular/forms';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { getFirebaseDb, getFirebaseAuth } from '../../../firebase';
+import { FormsModule } from '@angular/forms';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { getFirebaseDb } from '../../../firebase';
 import { AuthStateService } from '../../../auth-state.service';
-import { updateEmail, updatePassword, updateProfile } from 'firebase/auth';
+import { sendEmailVerification, updateEmail, updatePassword, updateProfile } from 'firebase/auth';
 import { ThemeService } from '../../../theme.service';
+import { Router } from '@angular/router';
+import { isValidPhoneNumber, normalizePhoneNumber } from '../../../validators/phone.validator';
 
 @Component({
   selector: 'app-settings',
@@ -20,11 +22,11 @@ export class Settings implements OnInit {
     lastName: '',
     email: '',
     phone: '',
+    age: null as number | null,
+    isCompany: false,
+    qualifications: '',
+    aboutMe: '',
   };
-  profileImageUrl = '';
-  profileImageError = '';
-  profileImageSuccess = '';
-  profileImageSaving = false;
   newPassword = '';
   repeatPassword = '';
   passwordError = '';
@@ -34,46 +36,33 @@ export class Settings implements OnInit {
   errorMessage = '';
   private authState = inject(AuthStateService);
   private themeService = inject(ThemeService);
+  private router = inject(Router);
 
-  private fallbackAvatar(seed: string): string {
-    const safeSeed = encodeURIComponent(seed || 'QuickJobs');
-    return `https://api.dicebear.com/9.x/initials/svg?seed=${safeSeed}`;
-  }
+  private async ensureUserProfileDocument(uid: string): Promise<void> {
+    const db = getFirebaseDb();
+    const userRef = doc(db, 'users', uid);
+    const snapshot = await getDoc(userRef);
 
-  private fileToDataUrl(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden.'));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  private async compressImage(file: File): Promise<string> {
-    const rawDataUrl = await this.fileToDataUrl(file);
-    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Bild konnte nicht verarbeitet werden.'));
-      img.src = rawDataUrl;
-    });
-
-    const maxSide = 320;
-    const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
-    const width = Math.max(1, Math.round(image.width * scale));
-    const height = Math.max(1, Math.round(image.height * scale));
-
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('Bild konnte nicht verarbeitet werden.');
+    if (snapshot.exists()) {
+      return;
     }
 
-    ctx.drawImage(image, 0, 0, width, height);
-    return canvas.toDataURL('image/jpeg', 0.84);
+    const fullName = (this.authState.user?.displayName || '').trim();
+    const [firstName = '', ...rest] = fullName.split(' ');
+    const lastName = rest.join(' ').trim();
+
+    await setDoc(userRef, {
+      firstName,
+      lastName,
+      email: this.authState.user?.email || '',
+      phone: '',
+      age: 18,
+      qualifications: '',
+      aboutMe: '',
+      isCompany: false,
+      isAdmin: false,
+      createdAt: serverTimestamp(),
+    }, { merge: true });
   }
 
   async ngOnInit() {
@@ -82,8 +71,10 @@ export class Settings implements OnInit {
     try {
       const authUser = this.authState.user;
       if (!authUser) throw new Error('Nicht eingeloggt');
+
+      await this.ensureUserProfileDocument(authUser.uid);
+
       this.user.email = authUser.email ?? '';
-      this.profileImageUrl = authUser.photoURL || this.fallbackAvatar(authUser.displayName || this.user.email);
       const db = getFirebaseDb();
       const userDoc = await getDoc(doc(db, 'users', authUser.uid));
       if (userDoc.exists()) {
@@ -91,60 +82,15 @@ export class Settings implements OnInit {
         this.user['firstName'] = data['firstName'] || '';
         this.user['lastName'] = data['lastName'] || '';
         this.user['phone'] = data['phone'] || '';
-        this.profileImageUrl = data['profileImageUrl'] || this.profileImageUrl;
+        this.user['age'] = data['age'] || null;
+        this.user['isCompany'] = !!data['isCompany'];
+        this.user['qualifications'] = data['qualifications'] || '';
+        this.user['aboutMe'] = data['aboutMe'] || '';
       }
     } catch (e: any) {
       this.errorMessage = e?.message || 'Fehler beim Laden der Daten';
     } finally {
       this.loading = false;
-    }
-  }
-
-  async onProfileImageSelected(event: Event) {
-    this.profileImageError = '';
-    this.profileImageSuccess = '';
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      this.profileImageError = 'Bitte eine Bilddatei auswählen.';
-      input.value = '';
-      return;
-    }
-
-    if (file.size > 8 * 1024 * 1024) {
-      this.profileImageError = 'Das Bild ist zu groß (max. 8 MB).';
-      input.value = '';
-      return;
-    }
-
-    try {
-      this.profileImageUrl = await this.compressImage(file);
-      await this.saveProfileImageOnly();
-      this.profileImageSuccess = 'Profilbild wurde erfolgreich gespeichert.';
-    } catch (e: any) {
-      this.profileImageError = e?.message || 'Bild konnte nicht verarbeitet werden.';
-    } finally {
-      input.value = '';
-    }
-  }
-
-  private async saveProfileImageOnly() {
-    const authUser = this.authState.user;
-    if (!authUser) {
-      throw new Error('Nicht eingeloggt.');
-    }
-
-    this.profileImageSaving = true;
-    try {
-      const db = getFirebaseDb();
-      await setDoc(doc(db, 'users', authUser.uid), {
-        profileImageUrl: this.profileImageUrl,
-      }, { merge: true });
-    } finally {
-      this.profileImageSaving = false;
     }
   }
 
@@ -156,51 +102,98 @@ export class Settings implements OnInit {
     this.successMessage = '';
     this.errorMessage = '';
     this.passwordError = '';
-    this.profileImageError = '';
     const authUser = this.authState.user;
     if (!authUser) {
       this.errorMessage = 'Nicht eingeloggt.';
       return;
     }
-    if (this.newPassword || this.repeatPassword) {
-      if (this.newPassword.length < 6) {
+    const nextPassword = String(this.newPassword || '').trim();
+    const repeatNextPassword = String(this.repeatPassword || '').trim();
+    const wantsPasswordChange = nextPassword.length > 0 || repeatNextPassword.length > 0;
+
+    if (wantsPasswordChange) {
+      if (!nextPassword || !repeatNextPassword) {
+        this.passwordError = 'Bitte beide Passwortfelder ausfüllen.';
+        return;
+      }
+
+      if (nextPassword.length < 6) {
         this.passwordError = 'Das Passwort muss mindestens 6 Zeichen lang sein.';
         return;
       }
-      if (this.newPassword !== this.repeatPassword) {
+
+      if (nextPassword !== repeatNextPassword) {
         this.passwordError = 'Die Passwörter stimmen nicht überein.';
         return;
       }
     }
+
+    const normalizedEmail = String(this.user.email || '').trim().toLowerCase();
+    const normalizedPhone = normalizePhoneNumber(this.user.phone);
+
+    if (!normalizedEmail) {
+      this.errorMessage = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+      return;
+    }
+
+    if (normalizedPhone && !isValidPhoneNumber(normalizedPhone)) {
+      this.errorMessage = 'Bitte eine gültige Telefonnummer mit 10 bis 15 Ziffern eingeben.';
+      return;
+    }
+
     this.loading = true;
     try {
       const fullName = `${this.user.firstName} ${this.user.lastName}`.trim();
+      const emailChanged = normalizedEmail !== String(authUser.email || '').trim().toLowerCase();
 
       const db = getFirebaseDb();
       await setDoc(doc(db, 'users', authUser.uid), {
         firstName: this.user.firstName,
         lastName: this.user.lastName,
-        phone: this.user.phone,
-        email: this.user.email,
-        profileImageUrl: this.profileImageUrl,
+        phone: normalizedPhone,
+        email: normalizedEmail,
+        age: this.user.age,
+        isCompany: this.user.isCompany,
+        qualifications: this.user.qualifications,
+        aboutMe: this.user.aboutMe,
       }, { merge: true });
 
       await updateProfile(authUser, {
         displayName: fullName || null,
       });
 
-      if (this.user.email && this.user.email !== authUser.email) {
-        await updateEmail(authUser, this.user.email);
+      if (emailChanged) {
+        await updateEmail(authUser, normalizedEmail);
+        await sendEmailVerification(authUser);
       }
-      if (this.newPassword) {
-        await updatePassword(authUser, this.newPassword);
+      if (wantsPasswordChange) {
+        await updatePassword(authUser, nextPassword);
+      }
+
+      this.user.email = normalizedEmail;
+      this.user.phone = normalizedPhone;
+
+      if (emailChanged) {
+        await this.authState.logout();
+        await this.router.navigate(['/login'], { queryParams: { verification: 'sent' } });
+        return;
       }
 
       this.successMessage = 'Einstellungen gespeichert!';
       this.newPassword = '';
       this.repeatPassword = '';
     } catch (e: any) {
-      this.errorMessage = e?.message || 'Fehler beim Speichern.';
+      const code = String(e?.code || '');
+
+      if (code === 'auth/requires-recent-login') {
+        this.errorMessage = 'Bitte melde dich erneut an, bevor du E-Mail oder Passwort änderst.';
+      } else if (code === 'auth/email-already-in-use') {
+        this.errorMessage = 'Diese E-Mail-Adresse wird bereits verwendet.';
+      } else if (code === 'auth/invalid-email') {
+        this.errorMessage = 'Die E-Mail-Adresse ist ungültig.';
+      } else {
+        this.errorMessage = e?.message || 'Fehler beim Speichern.';
+      }
     } finally {
       this.loading = false;
     }

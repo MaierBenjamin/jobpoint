@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
-import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { reload, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { getFirebaseAuth, hasFirebaseConfig, initFirebaseAuth } from '../../../firebase';
 
 @Component({
@@ -21,7 +21,7 @@ export class LoginComponent {
   form;
   resetForm;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(private fb: FormBuilder, private router: Router, private route: ActivatedRoute) {
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]],
@@ -29,6 +29,18 @@ export class LoginComponent {
     this.resetForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
     });
+
+    this.applyRouteMessage();
+  }
+
+  private applyRouteMessage() {
+    const verificationState = this.route.snapshot.queryParamMap.get('verification');
+
+    if (verificationState === 'sent') {
+      this.ok = 'Bitte bestätige deine E-Mail-Adresse über den Link in der E-Mail. Prüfe auch deinen Spam-Ordner.';
+    } else if (verificationState === 'required') {
+      this.error = 'Bitte bestätige zuerst deine E-Mail-Adresse, bevor du geschützte Bereiche nutzt.';
+    }
   }
 
   toggleForgot() {
@@ -55,11 +67,27 @@ export class LoginComponent {
 
     try {
       const { email, password } = this.form.getRawValue();
+      const normalizedEmail = String(email || '').trim().toLowerCase();
 
       await initFirebaseAuth();
       const auth = getFirebaseAuth();
+      const credential = await signInWithEmailAndPassword(auth, normalizedEmail, password as string);
 
-      await signInWithEmailAndPassword(auth, email as string, password as string);
+      await reload(credential.user);
+
+      if (!credential.user.emailVerified) {
+        this.error = 'Bitte bestätige zuerst deine E-Mail-Adresse. Ohne Bestätigung ist kein Login möglich.';
+
+        try {
+          await sendEmailVerification(credential.user);
+          this.ok = 'Wir haben dir eine neue Bestätigungs-E-Mail gesendet. Bitte prüfe auch den Spam-Ordner.';
+        } catch {
+          this.ok = 'Deine E-Mail ist noch nicht bestätigt. Bitte prüfe dein Postfach und den Spam-Ordner.';
+        }
+
+        await signOut(auth);
+        return;
+      }
 
       await this.router.navigate(['/']);
     } catch (e: any) {
@@ -73,6 +101,8 @@ export class LoginComponent {
         this.error = 'Ungültige E-Mail-Adresse';
       } else if (code === 'auth/too-many-requests') {
         this.error = 'Zu viele Versuche. Bitte später erneut probieren';
+      } else if (code === 'auth/user-disabled') {
+        this.error = 'Dieses Konto wurde deaktiviert';
       } else {
         this.error = 'Login fehlgeschlagen';
       }

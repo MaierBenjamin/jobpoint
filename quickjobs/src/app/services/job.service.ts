@@ -58,6 +58,9 @@ export interface JobApplication {
   applicantName: string;
   applicantEmail: string;
   applicantPhone?: string;
+  applicantAge?: number;
+  applicantQualifications?: string;
+  applicantAboutMe?: string;
   motivation: string;
   status: 'pending' | 'selected' | 'rejected';
   createdAt?: any;
@@ -69,6 +72,9 @@ type UserProfileData = {
   lastName?: string;
   email?: string;
   phone?: string;
+  age?: number;
+  qualifications?: string;
+  aboutMe?: string;
 };
 
 @Injectable({ providedIn: 'root' })
@@ -224,6 +230,9 @@ export class JobService {
     const applicantName = fullName || fallbackProfile.displayName?.trim() || 'Unbekannt';
     const applicantEmail = (profile.email || fallbackProfile.email || '').trim();
     const applicantPhone = (profile.phone || fallbackProfile.phone || '').trim();
+    const applicantAge = profile.age;
+    const applicantQualifications = (profile.qualifications || '').trim();
+    const applicantAboutMe = (profile.aboutMe || '').trim();
 
     try {
       await addDoc(collection(this.db, 'jobs', job.id, 'applications'), {
@@ -232,6 +241,9 @@ export class JobService {
         applicantName,
         applicantEmail,
         applicantPhone,
+        applicantAge,
+        applicantQualifications,
+        applicantAboutMe,
         motivation: motivation.trim(),
         status: 'pending',
         createdAt: serverTimestamp(),
