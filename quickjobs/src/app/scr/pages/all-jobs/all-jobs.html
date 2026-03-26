@@ -16,6 +16,13 @@
     <div class="jobs-grid" *ngIf="!loading && filteredJobs.length > 0">
       <div class="job-card" *ngFor="let job of filteredJobs" (click)="openDetail(job)">
         <div class="job-title">{{ job.title }}</div>
+        <div class="job-employer" *ngIf="job.createdByName || job.createdByIsCompany !== undefined">
+          <span class="label">Auftraggeber:</span>
+          <span>{{ job.createdByName || 'Unbekannt' }}</span>
+          <span class="type" [ngClass]="job.createdByIsCompany ? 'company' : 'private'">
+            {{ job.createdByIsCompany ? 'Firma' : 'Privat' }}
+          </span>
+        </div>
         <div class="job-meta">
           <span class="job-category">{{ job.category }}</span>
           <span class="job-location">{{ job.location }}</span>

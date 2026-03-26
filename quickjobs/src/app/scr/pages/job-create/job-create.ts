@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { getFirebaseDb } from '../../../services/../firebase';
 import { AuthStateService } from '../../../auth-state.service';
 
@@ -67,6 +67,13 @@ export class JobCreate {
       }
       if (user?.uid) {
         data.createdBy = user.uid;
+
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        const profile = userDoc.exists() ? userDoc.data() as { firstName?: string; lastName?: string; isCompany?: boolean } : {};
+        const fullName = `${String(profile.firstName || '').trim()} ${String(profile.lastName || '').trim()}`.trim();
+
+        data.createdByName = fullName || String(user.displayName || '').trim() || 'Unbekannt';
+        data.createdByIsCompany = !!profile.isCompany;
       }
       await addDoc(collection(db, 'jobs'), data);
       this.router.navigate(['/jobs']);

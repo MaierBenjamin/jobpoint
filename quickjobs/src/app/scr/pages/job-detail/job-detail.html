@@ -16,6 +16,12 @@
 			<div class="desc-content">{{ job.qualifications }}</div>
 		</div>
 		<div class="job-meta-bottom">
+			<span *ngIf="job.createdByName || job.createdByIsCompany !== undefined" class="employer-info">
+				Auftraggeber: {{ job.createdByName || 'Unbekannt' }}
+				<span class="employer-type" [ngClass]="job.createdByIsCompany ? 'company' : 'private'">
+					{{ job.createdByIsCompany ? 'Firma' : 'Privat' }}
+				</span>
+			</span>
 			<span>Erstellt am: {{ job.createdAt?.toDate ? (job.createdAt.toDate() | date:'dd.MM.yyyy HH:mm') : (job.createdAt | date:'dd.MM.yyyy HH:mm') }}</span>
 		</div>
 		<div *ngIf="statusHint" class="status-hint">{{ statusHint }}</div>

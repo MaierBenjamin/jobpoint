@@ -81,6 +81,31 @@
 	margin-top: 18px;
 	color: #64748b;
 	font-size: 0.97rem;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.employer-info {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: #334155;
+}
+.employer-type {
+	border-radius: 999px;
+	padding: 2px 8px;
+	font-size: 0.76rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.3px;
+}
+.employer-type.company {
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+.employer-type.private {
+	background: #ecfeff;
+	color: #0f766e;
 }
 .status-hint {
 	margin-top: 8px;

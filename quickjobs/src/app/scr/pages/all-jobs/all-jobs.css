@@ -87,6 +87,34 @@
 	color: #18181b;
 	margin-bottom: 2px;
 }
+.job-employer {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	font-size: 0.92rem;
+	color: #334155;
+}
+.job-employer .label {
+	font-weight: 700;
+	color: #475569;
+}
+.job-employer .type {
+	border-radius: 999px;
+	padding: 2px 8px;
+	font-size: 0.76rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.3px;
+}
+.job-employer .type.company {
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+.job-employer .type.private {
+	background: #ecfeff;
+	color: #0f766e;
+}
 .job-meta {
 	display: flex;
 	gap: 10px;

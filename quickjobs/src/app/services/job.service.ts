@@ -37,6 +37,8 @@ export interface Job {
   status: string;
   createdAt?: any;
   createdBy?: string;
+  createdByName?: string;
+  createdByIsCompany?: boolean;
   assignedTo?: string;
   assignedApplicantName?: string;
   assignedAt?: any;
