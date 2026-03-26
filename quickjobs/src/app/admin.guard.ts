@@ -8,11 +8,17 @@ export const adminGuard: CanActivateFn = async (route, state) => {
   const adminService = inject(AdminService);
   const router = inject(Router);
 
-  await authState.waitForAuthInit();
+  // Warte zuverlässig auf Auth-Initialisierung
+  let attempts = 0;
+  while (!authState.ready && attempts < 120) { // 6 Sekunden max warten
+    await new Promise(resolve => setTimeout(resolve, 50));
+    attempts++;
+  }
 
   const user = authState.user;
 
   if (!user) {
+    console.log('[AdminGuard] Kein User eingeloggt, leite zu /login weiter');
     router.navigate(['/login']);
     return false;
   }
@@ -21,13 +27,15 @@ export const adminGuard: CanActivateFn = async (route, state) => {
     const isAdmin = await adminService.isUserAdmin(user.uid);
 
     if (!isAdmin) {
+      console.log('[AdminGuard] User ist kein Admin, leite zu /dashboard weiter');
       router.navigate(['/dashboard']);
       return false;
     }
 
+    console.log('[AdminGuard] Admin-Zugang erlaubt');
     return true;
   } catch (error) {
-    console.error('Fehler beim Admin-Check:', error);
+    console.error('[AdminGuard] Fehler beim Admin-Check:', error);
     router.navigate(['/dashboard']);
     return false;
   }
