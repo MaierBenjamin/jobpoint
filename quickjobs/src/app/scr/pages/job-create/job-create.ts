@@ -37,6 +37,7 @@ export class JobCreate {
     this.form = this.fb.group({
       title: ['', [Validators.required, Validators.maxLength(60)]],
       description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1200)]],
+      qualifications: ['', [Validators.maxLength(400)]],
       category: ['', Validators.required],
       location: ['', Validators.required],
       budget: [null, [Validators.required, Validators.min(1)]],
@@ -58,6 +59,12 @@ export class JobCreate {
         status: 'open',
         createdAt: serverTimestamp(),
       };
+      const qualifications = (this.form.value.qualifications || '').trim();
+      if (qualifications) {
+        data.qualifications = qualifications;
+      } else {
+        delete data.qualifications;
+      }
       if (user?.uid) {
         data.createdBy = user.uid;
       }
