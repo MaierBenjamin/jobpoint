@@ -1,4 +1,4 @@
-.ds-page {
+﻿.ds-page {
   min-height: calc(100vh - 120px);
   background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 60%, #f8fafc 100%);
   font-family: Arial, Helvetica, sans-serif;
@@ -172,4 +172,84 @@
   .ds-container {
     padding: 24px 12px 48px;
   }
+}
+
+:host-context(body.dark-theme) .ds-page {
+  background:
+    radial-gradient(1000px 520px at 8% 0%, rgba(59, 130, 246, 0.14), transparent 60%),
+    radial-gradient(860px 520px at 92% 8%, rgba(99, 102, 241, 0.16), transparent 62%),
+    linear-gradient(180deg, #0b1220 0%, #111827 58%, #0b1220 100%) !important;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-theme) .ds-hero {
+  background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 50%, #5b21b6 100%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+:host-context(body.dark-theme) .ds-hero .badge {
+  background: rgba(15, 23, 42, 0.45) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #e2e8f0 !important;
+}
+
+:host-context(body.dark-theme) .ds-container {
+  filter: drop-shadow(0 10px 28px rgba(2, 6, 23, 0.42));
+}
+
+:host-context(body.dark-theme) .ds-section {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.45) !important;
+}
+
+:host-context(body.dark-theme) .ds-section h2 {
+  color: #c7d2fe !important;
+  border-bottom-color: #334155 !important;
+}
+
+:host-context(body.dark-theme) .ds-section h3 {
+  color: #e2e8f0 !important;
+}
+
+:host-context(body.dark-theme) .ds-section p,
+:host-context(body.dark-theme) .ds-section li,
+:host-context(body.dark-theme) .ds-section td {
+  color: #cbd5e1 !important;
+}
+
+:host-context(body.dark-theme) .ds-section strong,
+:host-context(body.dark-theme) .ds-section th {
+  color: #f8fafc !important;
+}
+
+:host-context(body.dark-theme) .ds-section a {
+  color: #93c5fd !important;
+}
+
+:host-context(body.dark-theme) .ds-section code {
+  background: rgba(59, 130, 246, 0.2);
+  color: #bfdbfe;
+}
+
+:host-context(body.dark-theme) .ds-table thead tr {
+  background: #111827;
+}
+
+:host-context(body.dark-theme) .ds-table th {
+  border-bottom-color: #334155;
+}
+
+:host-context(body.dark-theme) .ds-table td {
+  border-bottom-color: #334155;
+}
+
+:host-context(body.dark-theme) .ds-contact {
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.22), rgba(91, 33, 182, 0.2)) !important;
+  border-color: rgba(129, 140, 248, 0.35) !important;
+}
+
+:host-context(body.dark-theme) .contact-link {
+  background: linear-gradient(135deg, #2563eb, #6d28d9);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
 }
