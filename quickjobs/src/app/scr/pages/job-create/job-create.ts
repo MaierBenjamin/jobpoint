@@ -37,10 +37,12 @@ export class JobCreate {
     this.form = this.fb.group({
       title: ['', [Validators.required, Validators.maxLength(60)]],
       description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1200)]],
+      serviceNeededAt: ['', [Validators.maxLength(120)]],
       qualifications: ['', [Validators.maxLength(400)]],
       category: ['', Validators.required],
       location: ['', Validators.required],
       budget: [null, [Validators.required, Validators.min(1)]],
+      isUrgent: [false],
     });
   }
 
@@ -59,12 +61,25 @@ export class JobCreate {
         status: 'open',
         createdAt: serverTimestamp(),
       };
+
+      data.isUrgent = !!this.form.value.isUrgent;
+      if (data.isUrgent) {
+        data.urgentFeeChf = 1.9;
+      }
       const qualifications = (this.form.value.qualifications || '').trim();
       if (qualifications) {
         data.qualifications = qualifications;
       } else {
         delete data.qualifications;
       }
+
+      const serviceNeededAt = (this.form.value.serviceNeededAt || '').trim();
+      if (serviceNeededAt) {
+        data.serviceNeededAt = serviceNeededAt;
+      } else {
+        delete data.serviceNeededAt;
+      }
+
       if (user?.uid) {
         data.createdBy = user.uid;
 

@@ -42,17 +42,44 @@ export class AllJobs implements OnInit {
     this.loading = false;
   }
 
+  private createdAtMs(job: Job): number {
+    const value: any = job.createdAt;
+    if (!value) {
+      return 0;
+    }
+    if (typeof value?.toMillis === 'function') {
+      return value.toMillis();
+    }
+    if (typeof value?.seconds === 'number') {
+      return value.seconds * 1000;
+    }
+    if (value instanceof Date) {
+      return value.getTime();
+    }
+    return 0;
+  }
+
+  private sortUrgentFirst(list: Job[]): Job[] {
+    return [...list].sort((a, b) => {
+      const urgentDiff = Number(!!b.isUrgent) - Number(!!a.isUrgent);
+      if (urgentDiff !== 0) {
+        return urgentDiff;
+      }
+      return this.createdAtMs(b) - this.createdAtMs(a);
+    });
+  }
+
   filter() {
     if (
       (this.filterCategory === 'Alle' || !this.filterCategory) &&
       !this.filterLocation &&
       !this.filterBudget
     ) {
-      this.filteredJobs = [...this.jobs];
+      this.filteredJobs = this.sortUrgentFirst(this.jobs);
       return;
     }
 
-    this.filteredJobs = this.jobs.filter(job => {
+    const result = this.jobs.filter(job => {
       const cat =
         this.filterCategory && this.filterCategory !== 'Alle'
           ? job.category === this.filterCategory
@@ -68,6 +95,8 @@ export class AllJobs implements OnInit {
 
       return cat && loc && bud;
     });
+
+    this.filteredJobs = this.sortUrgentFirst(result);
   }
 
   clearFilter() {

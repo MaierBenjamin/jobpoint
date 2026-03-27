@@ -87,6 +87,37 @@
 	color: #18181b;
 	margin-bottom: 2px;
 }
+
+.job-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.urgent-badge {
+	background: #fee2e2;
+	color: #b91c1c;
+	border: 1px solid #fecaca;
+	border-radius: 999px;
+	padding: 3px 10px;
+	font-size: 0.75rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.3px;
+	white-space: nowrap;
+}
+
+.job-card.urgent-job {
+	border-color: #fca5a5;
+	background: linear-gradient(180deg, #fff7f7 0%, #fff 100%);
+	box-shadow: 0 8px 22px rgba(239, 68, 68, 0.12);
+}
+
+.job-card.urgent-job:hover {
+	border-color: #ef4444;
+	box-shadow: 0 10px 26px rgba(239, 68, 68, 0.18);
+}
 .job-employer {
 	display: flex;
 	align-items: center;

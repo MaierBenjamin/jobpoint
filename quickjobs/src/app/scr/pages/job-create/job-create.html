@@ -18,6 +18,19 @@
 				</div>
 			</div>
 			<div class="form-row">
+				<label for="serviceNeededAt">Wann brauchst du die Dienstleistung? (optional)</label>
+				<input
+					id="serviceNeededAt"
+					type="text"
+					formControlName="serviceNeededAt"
+					placeholder="z.B. ab nächster Woche oder am 12.04.2026"
+					[class.invalid]="form.controls['serviceNeededAt'].touched && form.controls['serviceNeededAt'].invalid"
+				/>
+				<div class="err" *ngIf="form.controls['serviceNeededAt'].touched && form.controls['serviceNeededAt'].invalid">
+					Maximal 120 Zeichen erlaubt
+				</div>
+			</div>
+			<div class="form-row">
 				<label for="qualifications">Benötigte Qualifikationen (optional)</label>
 				<textarea
 					id="qualifications"
@@ -53,6 +66,15 @@
 				<div class="err" *ngIf="form.controls['budget'].touched && form.controls['budget'].invalid">
 					Budget ist erforderlich und muss positiv sein
 				</div>
+			</div>
+			<div class="urgent-row">
+				<label class="urgent-toggle">
+					<input type="checkbox" formControlName="isUrgent" />
+					<span>Diesen Job als <strong>Dringend</strong> hervorheben <em>(optional)</em></span>
+				</label>
+				<p class="urgent-hint">
+					Optionaler Boost: <strong>1.90 CHF</strong>. Du kannst den Job auch ohne Boost normal veröffentlichen.
+				</p>
 			</div>
 			<div class="form-actions">
 				<button class="submit-btn" type="submit" [disabled]="loading">

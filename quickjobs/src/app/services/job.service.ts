@@ -30,6 +30,7 @@ export interface Job {
   id?: string;
   title: string;
   description: string;
+  serviceNeededAt?: string;
   qualifications?: string;
   category: string;
   location: string;
@@ -51,6 +52,8 @@ export interface Job {
   ratedByEmployee?: boolean;
   employerRating?: JobRating;
   employeeRating?: JobRating;
+  isUrgent?: boolean;
+  urgentFeeChf?: number;
 }
 
 export interface JobApplication {
