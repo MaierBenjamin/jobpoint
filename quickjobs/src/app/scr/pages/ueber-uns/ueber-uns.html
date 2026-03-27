@@ -1,6 +1,7 @@
 <section class="about-page">
   <div class="hero-banner">
-    <h1>Kleines Team, grosse Wirkung</h1>
+    <h1>Schnell. Einfach. QuickJobs.</h1>
+    <p>Die Plattform, die Auftraggeber und Arbeitskräfte verbindet.</p>
   </div>
 
   <section class="team-section container">
@@ -8,15 +9,15 @@
       <span class="badge">Unser Team</span>
       <h2>Lerne uns kennen</h2>
       <p>
-        Vier Menschen, ein gemeinsames Ziel: starke digitale Lösungen mit Herz,
-        Verstand und echter Zusammenarbeit.
+        Vier engagierte Menschen mit einem gemeinsamen Ziel: QuickJobs so
+        einfach und effizient wie möglich zu machen.
       </p>
     </div>
 
     <div class="team-grid">
       <div class="team-card" *ngFor="let member of teamMembers">
-        <div class="image-wrapper">
-          <img [src]="member.image" [alt]="member.name" />
+        <div class="avatar-wrapper">
+          <span>{{ member.initials }}</span>
         </div>
         <h3>{{ member.name }}</h3>
         <p class="role">{{ member.role }}</p>
@@ -28,45 +29,46 @@
   <section class="company-section">
     <div class="container company-content">
       <div class="company-text">
-        <span class="badge">Über die Firma</span>
-        <h2>Persönlich, zuverlässig und wirkungsvoll</h2>
+        <span class="badge">Über QuickJobs</span>
+        <h2>Verbinden, was zusammengehört</h2>
         <p>
-          Wir sind ein kleines, engagiertes Team mit einer klaren Mission:
-          moderne und durchdachte Lösungen zu schaffen, die nicht nur gut
-          aussehen, sondern auch wirklich funktionieren.
+          QuickJobs ist eine moderne Plattform, die Auftraggeber und
+          Arbeitskräfte schnell und unkompliziert zusammenbringt.
         </p>
         <p>
-          Bei uns steht der Mensch im Mittelpunkt – sowohl im Team als auch bei
-          unseren Kundinnen und Kunden.
+          Egal ob Kurzjob, Gelegenheitsarbeit oder regelmäßige Aufgaben –
+          bei QuickJobs findest du, was du brauchst.
         </p>
         <p>
-          Durch unsere schlanke Struktur können wir flexibel arbeiten, schnell
-          reagieren und jedes Projekt individuell betreuen.
+          Unser Ziel ist es, den gesamten Prozess vom Inserat bis zur
+          Bewerbung so einfach wie möglich zu gestalten.
         </p>
 
+        <!--
         <div class="company-highlights">
           <div class="highlight">
-            <h4>{{ stats.years }}+</h4>
-            <span>Jahre Erfahrung</span>
+            <h4>{{ stats.jobs }}+</h4>
+            <span>Inserate</span>
           </div>
           <div class="highlight">
-            <h4>{{ stats.projects }}+</h4>
-            <span>Projekte</span>
+            <h4>{{ stats.users }}+</h4>
+            <span>Nutzer</span>
           </div>
           <div class="highlight">
             <h4>{{ stats.satisfaction }}%</h4>
             <span>Zufriedenheit</span>
           </div>
         </div>
+        -->
       </div>
 
       <div class="company-box">
-        <h3>Was uns ausmacht</h3>
+        <h3>Was QuickJobs ausmacht</h3>
         <ul>
-          <li>Klare Kommunikation und ehrliche Beratung</li>
-          <li>Moderne und benutzerfreundliche Lösungen</li>
-          <li>Persönliche Betreuung statt Standardprozesse</li>
-          <li>Fokus auf Qualität und langfristige Zusammenarbeit</li>
+          <li>Schnelle Jobsuche ohne Umwege</li>
+          <li>Transparente Kommunikation zwischen allen Parteien</li>
+          <li>Moderne und benutzerfreundliche Oberfläche</li>
+          <li>Kostenlos registrieren und sofort loslegen</li>
         </ul>
       </div>
     </div>
@@ -75,44 +77,16 @@
   <section class="reviews-section container">
     <div class="section-header reviews-header">
       <span class="badge">Google Rezensionen</span>
-      <h2>Das sagen unsere Kundinnen und Kunden</h2>
-      <p>Echtes Feedback aus erfolgreichen Zusammenarbeiten.</p>
+      <h2>Das sagen unsere Nutzer</h2>
     </div>
 
-    <div class="reviews-slider">
-      <button class="nav-btn" (click)="prevReview()" aria-label="Vorherige Rezension">
-        ‹
-      </button>
-
-      <div class="reviews-track">
-        <div class="review-card" *ngFor="let review of visibleReviews">
-          <div class="review-top">
-            <div class="review-user">
-              <div class="avatar">{{ review.initials }}</div>
-              <div>
-                <h4>{{ review.name }}</h4>
-                <span>{{ review.date }}</span>
-              </div>
-            </div>
-            <div class="google-label">G</div>
-          </div>
-
-          <div class="stars">
-            <span *ngFor="let star of [1,2,3,4,5]">★</span>
-          </div>
-
-          <p class="review-text">{{ review.text }}</p>
-        </div>
-      </div>
-
-      <button class="nav-btn" (click)="nextReview()" aria-label="Nächste Rezension">
-        ›
-      </button>
-    </div>
-
-    <div class="reviews-footer">
-      <strong>Google Gesamtbewertung {{ overallRating }}</strong>
-      <span> basierend auf {{ totalReviews }} Bewertungen.</span>
+    <div class="reviews-coming-soon">
+      <div class="coming-soon-stars">★★★★★</div>
+      <h3>Kommt bald</h3>
+      <p>
+        Unsere Google-Rezensionen werden hier in Kürze veröffentlicht.<br />
+        Wir freuen uns auf dein Feedback!
+      </p>
     </div>
   </section>
 </section>
