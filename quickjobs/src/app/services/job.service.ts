@@ -17,7 +17,9 @@ import {
   where,
 } from 'firebase/firestore';
 import { FirebaseError } from 'firebase/app';
+import emailjs from '@emailjs/browser';
 import { getFirebaseDb } from '../firebase';
+import { environment } from '../../environments/environment';
 
 export interface JobRating {
   points: number;
@@ -123,6 +125,67 @@ export class JobService {
       read: false,
       createdAt: serverTimestamp(),
     });
+  }
+
+  private async sendNewApplicationEmail(
+    job: Job,
+    applicant: {
+      applicantName: string;
+      applicantEmail: string;
+      applicantPhone?: string;
+      applicantAge?: number;
+      applicantQualifications?: string;
+      applicantAboutMe?: string;
+      motivation: string;
+      createdAtText: string;
+    },
+  ): Promise<void> {
+    if (!job.createdBy) {
+      return;
+    }
+
+    const ownerProfile = await this.getUserProfile(job.createdBy);
+    const toEmail = String(ownerProfile.email || '').trim();
+
+    if (!toEmail) {
+      return;
+    }
+
+    const cfg = environment.contact;
+    const safe = (value?: string | number) => String(value ?? '').trim() || '-';
+
+    const message = [
+      `Neue Bewerbung für: ${safe(job.title)}`,
+      '',
+      'Bewerber-Infos (wie im Dashboard sichtbar):',
+      `Name: ${safe(applicant.applicantName)}`,
+      `Alter: ${safe(applicant.applicantAge)}`,
+      `Qualifikationen: ${safe(applicant.applicantQualifications)}`,
+      `Über mich: ${safe(applicant.applicantAboutMe)}`,
+      `Motivationsschreiben: ${safe(applicant.motivation)}`,
+      `Eingegangen am: ${safe(applicant.createdAtText)}`,
+    ].join('\n');
+
+    await emailjs.send(
+      cfg.serviceId,
+      cfg.templateId,
+      {
+        to_email: toEmail,
+        from_name: 'QuickJobs Bewerbung',
+        from_email: cfg.recipientEmail || 'no-reply@quickjobs.local',
+        reply_to: cfg.recipientEmail || 'no-reply@quickjobs.local',
+        subject: `Neue Bewerbung: ${safe(job.title)}`,
+        name: applicant.applicantName,
+        message,
+        time: applicant.createdAtText,
+      },
+      {
+        publicKey: cfg.publicKey,
+        limitRate: {
+          throttle: 1000,
+        },
+      },
+    );
   }
 
   async getAllJobs(): Promise<Job[]> {
@@ -273,6 +336,17 @@ export class JobService {
 
       throw e;
     }
+
+    this.sendNewApplicationEmail(job, {
+      applicantName,
+      applicantEmail,
+      applicantPhone,
+      applicantAge,
+      applicantQualifications,
+      applicantAboutMe,
+      motivation: motivation.trim(),
+      createdAtText: new Date().toLocaleString('de-CH'),
+    }).catch(() => undefined);
 
     if (job.createdBy) {
       this.createUserNotification(
