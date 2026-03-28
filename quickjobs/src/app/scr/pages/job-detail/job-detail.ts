@@ -103,6 +103,7 @@ export class JobDetail implements OnInit {
         {
           displayName: user.displayName,
           email: user.email,
+          photoURL: user.photoURL,
         },
       );
 

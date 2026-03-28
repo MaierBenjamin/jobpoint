@@ -65,6 +65,7 @@ export interface JobApplication {
   applicantName: string;
   applicantEmail: string;
   applicantPhone?: string;
+  applicantProfileImageUrl?: string;
   applicantAge?: number;
   applicantQualifications?: string;
   applicantAboutMe?: string;
@@ -79,6 +80,7 @@ type UserProfileData = {
   lastName?: string;
   email?: string;
   phone?: string;
+  profileImageUrl?: string;
   age?: number;
   qualifications?: string;
   aboutMe?: string;
@@ -133,6 +135,7 @@ export class JobService {
       applicantName: string;
       applicantEmail: string;
       applicantPhone?: string;
+      applicantProfileImageUrl?: string;
       applicantAge?: number;
       applicantQualifications?: string;
       applicantAboutMe?: string;
@@ -159,6 +162,7 @@ export class JobService {
       '',
       'Bewerber-Infos (wie im Dashboard sichtbar):',
       `Name: ${safe(applicant.applicantName)}`,
+      `Profilbild: ${safe(applicant.applicantProfileImageUrl)}`,
       `Alter: ${safe(applicant.applicantAge)}`,
       `Qualifikationen: ${safe(applicant.applicantQualifications)}`,
       `Über mich: ${safe(applicant.applicantAboutMe)}`,
@@ -283,6 +287,7 @@ export class JobService {
       displayName?: string | null;
       email?: string | null;
       phone?: string | null;
+      photoURL?: string | null;
     },
   ): Promise<void> {
     if (!job.id) {
@@ -298,6 +303,7 @@ export class JobService {
     const applicantName = fullName || fallbackProfile.displayName?.trim() || 'Unbekannt';
     const applicantEmail = (profile.email || fallbackProfile.email || '').trim();
     const applicantPhone = (profile.phone || fallbackProfile.phone || '').trim();
+    const applicantProfileImageUrl = (profile.profileImageUrl || fallbackProfile.photoURL || '').trim();
     const applicantAge = profile.age;
     const applicantQualifications = (profile.qualifications || '').trim();
     const applicantAboutMe = (profile.aboutMe || '').trim();
@@ -309,6 +315,7 @@ export class JobService {
         applicantName,
         applicantEmail,
         applicantPhone,
+        applicantProfileImageUrl,
         applicantAge,
         applicantQualifications,
         applicantAboutMe,
@@ -341,6 +348,7 @@ export class JobService {
       applicantName,
       applicantEmail,
       applicantPhone,
+      applicantProfileImageUrl,
       applicantAge,
       applicantQualifications,
       applicantAboutMe,
