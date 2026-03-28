@@ -341,6 +341,9 @@ export class Settings implements OnInit, OnDestroy {
       });
     } catch (e: any) {
       const code = String(e?.code || '');
+      const message = String(e?.message || '');
+      const corsLikeError =
+        /cors|preflight|failed to fetch|networkerror|network request failed/i.test(message);
 
       if (code === 'auth/requires-recent-login') {
         this.zone.run(() => {
@@ -353,6 +356,10 @@ export class Settings implements OnInit, OnDestroy {
       } else if (code === 'auth/invalid-email') {
         this.zone.run(() => {
           this.errorMessage = 'Die E-Mail-Adresse ist ungültig.';
+        });
+      } else if (corsLikeError) {
+        this.zone.run(() => {
+          this.errorMessage = 'Profilbild-Upload blockiert (CORS). Bitte Firebase Storage CORS für localhost und quickjobs.me konfigurieren.';
         });
       } else {
         this.zone.run(() => {
