@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, NgZone, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
@@ -37,6 +37,8 @@ export class Settings implements OnInit {
   private authState = inject(AuthStateService);
   private themeService = inject(ThemeService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private zone = inject(NgZone);
 
   private async ensureUserProfileDocument(uid: string): Promise<void> {
     const db = getFirebaseDb();
@@ -69,6 +71,7 @@ export class Settings implements OnInit {
     this.loading = true;
     this.darkModeEnabled = this.themeService.isDarkMode();
     try {
+      await this.authState.waitForAuthInit();
       const authUser = this.authState.user;
       if (!authUser) throw new Error('Nicht eingeloggt');
 
@@ -79,18 +82,25 @@ export class Settings implements OnInit {
       const userDoc = await getDoc(doc(db, 'users', authUser.uid));
       if (userDoc.exists()) {
         const data = userDoc.data();
-        this.user['firstName'] = data['firstName'] || '';
-        this.user['lastName'] = data['lastName'] || '';
-        this.user['phone'] = data['phone'] || '';
-        this.user['age'] = data['age'] || null;
-        this.user['isCompany'] = !!data['isCompany'];
-        this.user['qualifications'] = data['qualifications'] || '';
-        this.user['aboutMe'] = data['aboutMe'] || '';
+        this.zone.run(() => {
+          this.user['firstName'] = data['firstName'] || '';
+          this.user['lastName'] = data['lastName'] || '';
+          this.user['phone'] = data['phone'] || '';
+          this.user['age'] = data['age'] || null;
+          this.user['isCompany'] = !!data['isCompany'];
+          this.user['qualifications'] = data['qualifications'] || '';
+          this.user['aboutMe'] = data['aboutMe'] || '';
+        });
       }
     } catch (e: any) {
-      this.errorMessage = e?.message || 'Fehler beim Laden der Daten';
+      this.zone.run(() => {
+        this.errorMessage = e?.message || 'Fehler beim Laden der Daten';
+      });
     } finally {
-      this.loading = false;
+      this.zone.run(() => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      });
     }
   }
 
