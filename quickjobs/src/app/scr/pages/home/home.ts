@@ -1,5 +1,5 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, PLATFORM_ID, AfterViewInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthStateService } from '../../../auth-state.service';
 
@@ -20,36 +20,12 @@ type JobCard = {
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
 })
-export class HomeComponent implements AfterViewInit, OnDestroy {
-  auth = new AuthStateService();
-
-  introReady = false;
-  private introTimerId: number | null = null;
-  private readonly isBrowser: boolean;
+export class HomeComponent {
+  auth = inject(AuthStateService);
 
   constructor(
     private router: Router,
-    @Inject(PLATFORM_ID) private platformId: object,
-  ) {
-    this.isBrowser = isPlatformBrowser(this.platformId);
-    this.introReady = !this.isBrowser;
-  }
-
-  ngAfterViewInit(): void {
-    if (!this.isBrowser) {
-      return;
-    }
-
-    this.introTimerId = window.setTimeout(() => {
-      this.introReady = true;
-    }, 50);
-  }
-
-  ngOnDestroy(): void {
-    if (this.introTimerId !== null) {
-      window.clearTimeout(this.introTimerId);
-    }
-  }
+  ) {}
 
   goLogin(): void {
     this.router.navigate(['/login']);
