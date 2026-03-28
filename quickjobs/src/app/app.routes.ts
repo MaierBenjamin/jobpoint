@@ -88,6 +88,14 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/agb/agb').then(m => m.Agb),
   },
   {
+    path: 'tutorial',
+    loadComponent: () => import('./scr/pages/tutorial/tutorial').then(m => m.Tutorial),
+  },
+  {
+    path: 'unser-konzept',
+    loadComponent: () => import('./scr/pages/unser-konzept/unser-konzept').then(m => m.UnserKonzept),
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./scr/pages/home/home').then(m => m.HomeComponent),
