@@ -1,14 +1,14 @@
-<div class="home">
+<div class="home" [class.intro-ready]="introReady">
   <main class="shell">
     <section class="hero">
       <div class="hero__left">
-        <span class="badge">QuickJobs</span>
-        <h1 class="headline">Schnell Jobs finden. Einfach Jobs erstellen.</h1>
-        <p class="subline">
+        <span class="badge reveal" style="--enter-delay: 40ms">QuickJobs</span>
+        <h1 class="headline reveal" style="--enter-delay: 90ms">Schnell Jobs finden. Einfach Jobs erstellen.</h1>
+        <p class="subline reveal" style="--enter-delay: 140ms">
           In wenigen Minuten einen Job posten oder direkt passende Aufträge in deiner Nähe finden.
         </p>
 
-        <div class="beta-note" role="note" aria-label="Hinweis zur Testphase">
+        <div class="beta-note reveal" style="--enter-delay: 190ms" role="note" aria-label="Hinweis zur Testphase">
           <div class="beta-note__label">Testphase</div>
           <p>
             QuickJobs ist aktuell noch keine vollständig live geschaltete Website. Du bist eingeladen,
@@ -17,13 +17,13 @@
           </p>
         </div>
 
-        <div class="actions">
+        <div class="actions reveal" style="--enter-delay: 250ms">
           <button class="btn btn--primary" (click)="goJobs()">Job finden</button>
           <button class="btn btn--ghost" (click)="goJobsCreate()">Job erstellen</button>
           <button *ngIf="!auth.loggedIn" class="btn btn--ghost" (click)="goLogin()">Login</button>
         </div>
 
-        <div class="stats">
+        <div class="stats reveal" style="--enter-delay: 310ms">
           <div class="stat">
             <div class="stat__num">24/7</div>
             <div class="stat__label">Verfügbar</div>
@@ -40,7 +40,7 @@
       </div>
 
       <div class="hero__right">
-        <div class="hero-card">
+        <div class="hero-card reveal reveal--rise-right" style="--enter-delay: 170ms">
           <div class="hero-card__top">
             <div class="dot"></div>
             <div class="dot"></div>
@@ -83,7 +83,7 @@
     </section>
 
     <section class="section jobs-section">
-      <div class="section__head">
+      <div class="section__head reveal" style="--enter-delay: 380ms">
         <div>
           <h2 class="section__title">Beliebte Jobs in deiner Nähe</h2>
           <p class="section__subtext">
@@ -100,7 +100,7 @@
         </div>
       </div>
 
-      <div class="carousel jobs-carousel">
+      <div class="carousel jobs-carousel reveal" style="--enter-delay: 460ms">
         <button
           class="carousel-nav nav--left"
           type="button"
