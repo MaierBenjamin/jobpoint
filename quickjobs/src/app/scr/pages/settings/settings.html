@@ -2,6 +2,29 @@
 	<div class="settings-card">
 		<div class="headline">Einstellungen</div>
 		<form (ngSubmit)="saveSettings()" #settingsForm="ngForm">
+			<div class="profile-image-section">
+				<div class="profile-image-preview-wrap">
+					<img
+						class="profile-image-preview"
+						[src]="profileImagePreviewUrl || getProfileFallbackAvatarUrl()"
+						[alt]="(user.firstName + ' ' + user.lastName).trim() || 'Profilbild'"
+					/>
+				</div>
+				<div class="profile-image-meta">
+					<div class="profile-image-title">Profilbild</div>
+					<div class="profile-image-subtitle">Lade ein klares Profilbild hoch (max. 4 MB).</div>
+					<label class="upload-btn" for="profileImageInput">Bild auswählen</label>
+					<input
+						id="profileImageInput"
+						type="file"
+						accept="image/*"
+						(change)="onProfileImageSelected($event)"
+					/>
+					<div *ngIf="profileImageUploading" class="upload-status">Profilbild wird hochgeladen...</div>
+					<div *ngIf="profileImageError" class="error profile-image-error">{{ profileImageError }}</div>
+				</div>
+			</div>
+
 			<div class="theme-section">
 				<div class="theme-labels">
 					<div class="theme-title">Design</div>

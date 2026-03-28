@@ -1,14 +1,15 @@
 
-import { ChangeDetectorRef, Component, inject, NgZone, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { getFirebaseDb } from '../../../firebase';
+import { getFirebaseDb, getFirebaseStorage } from '../../../firebase';
 import { AuthStateService } from '../../../auth-state.service';
 import { sendEmailVerification, updateEmail, updatePassword, updateProfile } from 'firebase/auth';
 import { ThemeService } from '../../../theme.service';
 import { Router } from '@angular/router';
 import { isValidPhoneNumber, normalizePhoneNumber } from '../../../validators/phone.validator';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 
 @Component({
   selector: 'app-settings',
@@ -16,7 +17,7 @@ import { isValidPhoneNumber, normalizePhoneNumber } from '../../../validators/ph
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })
-export class Settings implements OnInit {
+export class Settings implements OnInit, OnDestroy {
   user = {
     firstName: '',
     lastName: '',
@@ -34,11 +35,19 @@ export class Settings implements OnInit {
   darkModeEnabled = false;
   successMessage = '';
   errorMessage = '';
+  profileImageUrl = '';
+  profileImagePreviewUrl = '';
+  profileImageUploading = false;
+  profileImageError = '';
+  private pendingProfileImageFile: File | null = null;
+  private objectPreviewUrl: string | null = null;
   private authState = inject(AuthStateService);
   private themeService = inject(ThemeService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private zone = inject(NgZone);
+
+  private static readonly MAX_PROFILE_IMAGE_SIZE_BYTES = 4 * 1024 * 1024;
 
   private async ensureUserProfileDocument(uid: string): Promise<void> {
     const db = getFirebaseDb();
@@ -90,6 +99,13 @@ export class Settings implements OnInit {
           this.user['isCompany'] = !!data['isCompany'];
           this.user['qualifications'] = data['qualifications'] || '';
           this.user['aboutMe'] = data['aboutMe'] || '';
+          this.profileImageUrl = String(data['profileImageUrl'] || authUser.photoURL || '').trim();
+          this.profileImagePreviewUrl = this.profileImageUrl;
+        });
+      } else {
+        this.zone.run(() => {
+          this.profileImageUrl = String(authUser.photoURL || '').trim();
+          this.profileImagePreviewUrl = this.profileImageUrl;
         });
       }
     } catch (e: any) {
@@ -104,6 +120,74 @@ export class Settings implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.cleanupPreviewObjectUrl();
+  }
+
+  private cleanupPreviewObjectUrl(): void {
+    if (this.objectPreviewUrl) {
+      URL.revokeObjectURL(this.objectPreviewUrl);
+      this.objectPreviewUrl = null;
+    }
+  }
+
+  private isSupportedProfileImage(file: File): boolean {
+    const type = String(file.type || '').toLowerCase();
+    return type.startsWith('image/');
+  }
+
+  private async uploadProfileImage(uid: string, file: File): Promise<string> {
+    const storage = getFirebaseStorage();
+    const extension = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const safeExtension = extension.replace(/[^a-z0-9]/g, '') || 'jpg';
+    const imageRef = ref(storage, `users/${uid}/profile/profile-${Date.now()}.${safeExtension}`);
+
+    await uploadBytes(imageRef, file, {
+      contentType: file.type || 'image/jpeg',
+      cacheControl: 'public,max-age=86400',
+    });
+
+    return getDownloadURL(imageRef);
+  }
+
+  onProfileImageSelected(event: Event): void {
+    this.successMessage = '';
+    this.errorMessage = '';
+    this.profileImageError = '';
+
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0] ?? null;
+
+    if (!file) {
+      return;
+    }
+
+    if (!this.isSupportedProfileImage(file)) {
+      this.pendingProfileImageFile = null;
+      this.profileImageError = 'Bitte ein gültiges Bild auswählen (JPG, PNG, WEBP oder GIF).';
+      if (input) input.value = '';
+      return;
+    }
+
+    if (file.size > Settings.MAX_PROFILE_IMAGE_SIZE_BYTES) {
+      this.pendingProfileImageFile = null;
+      this.profileImageError = 'Das Profilbild darf maximal 4 MB groß sein.';
+      if (input) input.value = '';
+      return;
+    }
+
+    this.pendingProfileImageFile = file;
+    this.cleanupPreviewObjectUrl();
+    this.objectPreviewUrl = URL.createObjectURL(file);
+    this.profileImagePreviewUrl = this.objectPreviewUrl;
+    if (input) input.value = '';
+  }
+
+  getProfileFallbackAvatarUrl(): string {
+    const seed = `${this.user.firstName} ${this.user.lastName}`.trim() || this.user.email || 'QuickJobs';
+    return `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(seed)}`;
+  }
+
   onDarkModeChange(): void {
     this.themeService.setDarkMode(this.darkModeEnabled);
   }
@@ -113,6 +197,7 @@ export class Settings implements OnInit {
       this.successMessage = '';
       this.errorMessage = '';
       this.passwordError = '';
+      this.profileImageError = '';
     });
     const authUser = this.authState.user;
     if (!authUser) {
@@ -178,6 +263,16 @@ export class Settings implements OnInit {
     try {
       const fullName = `${this.user.firstName} ${this.user.lastName}`.trim();
       const emailChanged = normalizedEmail !== String(authUser.email || '').trim().toLowerCase();
+      let nextProfileImageUrl = this.profileImageUrl;
+
+      if (this.pendingProfileImageFile) {
+        this.zone.run(() => {
+          this.profileImageUploading = true;
+          this.cdr.detectChanges();
+        });
+
+        nextProfileImageUrl = await this.uploadProfileImage(authUser.uid, this.pendingProfileImageFile);
+      }
 
       const db = getFirebaseDb();
       await setDoc(doc(db, 'users', authUser.uid), {
@@ -189,10 +284,12 @@ export class Settings implements OnInit {
         isCompany: this.user.isCompany,
         qualifications: this.user.qualifications,
         aboutMe: this.user.aboutMe,
+        profileImageUrl: nextProfileImageUrl || '',
       }, { merge: true });
 
       await updateProfile(authUser, {
         displayName: fullName || null,
+        photoURL: nextProfileImageUrl || null,
       });
 
       if (emailChanged) {
@@ -206,6 +303,10 @@ export class Settings implements OnInit {
       this.zone.run(() => {
         this.user.email = normalizedEmail;
         this.user.phone = normalizedPhone;
+        this.profileImageUrl = nextProfileImageUrl;
+        this.profileImagePreviewUrl = nextProfileImageUrl;
+        this.pendingProfileImageFile = null;
+        this.cleanupPreviewObjectUrl();
       });
 
       if (emailChanged) {
@@ -242,6 +343,7 @@ export class Settings implements OnInit {
     } finally {
       this.zone.run(() => {
         this.loading = false;
+        this.profileImageUploading = false;
         this.cdr.detectChanges();
       });
     }

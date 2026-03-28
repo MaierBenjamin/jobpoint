@@ -25,15 +25,18 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
   introReady = false;
   private introTimerId: number | null = null;
+  private readonly isBrowser: boolean;
 
   constructor(
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: object,
-  ) {}
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+    this.introReady = !this.isBrowser;
+  }
 
   ngAfterViewInit(): void {
-    if (!isPlatformBrowser(this.platformId)) {
-      this.introReady = true;
+    if (!this.isBrowser) {
       return;
     }
 
