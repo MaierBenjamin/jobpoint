@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, NgZone, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,10 +21,13 @@ export class JobDetail implements OnInit {
   successMessage = '';
   motivation = '';
   applied = false;
+  submittingApplication = false;
 
   private route = inject(ActivatedRoute);
   private jobService = inject(JobService);
   private authState = inject(AuthStateService);
+  private cdr = inject(ChangeDetectorRef);
+  private zone = inject(NgZone);
 
   async ngOnInit() {
     this.job = this.route.snapshot.data['job'];
@@ -59,6 +62,7 @@ export class JobDetail implements OnInit {
 
   async applyForJob() {
     if (!this.job || !this.job.id) return;
+    if (this.submittingApplication) return;
 
     this.error = '';
     this.successMessage = '';
@@ -91,6 +95,7 @@ export class JobDetail implements OnInit {
     }
 
     try {
+      this.submittingApplication = true;
       await this.jobService.submitApplication(
         this.job,
         user.uid,
@@ -101,11 +106,19 @@ export class JobDetail implements OnInit {
         },
       );
 
-      this.applied = true;
-      this.successMessage = 'Bewerbung erfolgreich.';
-      this.motivation = '';
+      this.zone.run(() => {
+        this.applied = true;
+        this.successMessage = 'Bewerbung erfolgreich.';
+        this.motivation = '';
+        this.submittingApplication = false;
+        this.cdr.detectChanges();
+      });
     } catch (e: any) {
-      this.error = 'Fehler beim Bewerben: ' + (e?.message || e?.toString() || e);
+      this.zone.run(() => {
+        this.error = 'Fehler beim Bewerben: ' + (e?.message || e?.toString() || e);
+        this.submittingApplication = false;
+        this.cdr.detectChanges();
+      });
     }
   }
 

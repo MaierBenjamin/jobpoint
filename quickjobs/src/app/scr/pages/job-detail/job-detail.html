@@ -48,8 +48,8 @@
 				placeholder="Warum bist du geeignet für diesen Job?"
 			></textarea>
 			<div class="motivation-meta">{{ motivation.length }} / 1200</div>
-			<button class="apply-btn" (click)="applyForJob()">
-				Bewerbung absenden
+			<button class="apply-btn" (click)="applyForJob()" [disabled]="submittingApplication">
+				{{ submittingApplication ? 'Wird gesendet...' : 'Bewerbung absenden' }}
 			</button>
 		</div>
 
