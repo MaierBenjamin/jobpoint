@@ -13,7 +13,17 @@
 				<div class="profile-image-meta">
 					<div class="profile-image-title">Profilbild</div>
 					<div class="profile-image-subtitle">Lade ein klares Profilbild hoch (max. 4 MB).</div>
-					<label class="upload-btn" for="profileImageInput">Bild auswählen</label>
+					<div class="upload-actions">
+						<label class="upload-btn" for="profileImageInput">Bild auswählen</label>
+						<button
+							type="button"
+							class="upload-btn upload-btn--danger"
+							(click)="removeProfileImage()"
+							[disabled]="!canRemoveProfileImage() || loading"
+						>
+							Profilbild entfernen
+						</button>
+					</div>
 					<input
 						id="profileImageInput"
 						type="file"

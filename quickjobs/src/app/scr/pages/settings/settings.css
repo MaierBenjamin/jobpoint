@@ -99,6 +99,31 @@
 	transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
+.upload-actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.upload-btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+	transform: none;
+	box-shadow: none;
+}
+
+.upload-btn--danger {
+	border-color: #fecaca;
+	color: #b91c1c;
+	background: #fff5f5;
+}
+
+.upload-btn--danger:hover:not(:disabled) {
+	border-color: #fca5a5;
+	background: #fee2e2;
+	box-shadow: 0 8px 18px rgba(185, 28, 28, 0.16);
+}
+
 .upload-btn:hover {
 	transform: translateY(-1px);
 	border-color: #a5b4fc;
@@ -329,6 +354,19 @@
 	border-color: rgba(165, 180, 252, 0.88);
 	box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34);
 	background: linear-gradient(135deg, rgba(79, 70, 229, 0.4), rgba(37, 99, 235, 0.3));
+}
+
+:host-context(body.dark-theme) .upload-btn--danger {
+	background: linear-gradient(135deg, rgba(185, 28, 28, 0.35), rgba(153, 27, 27, 0.3));
+	border-color: rgba(248, 113, 113, 0.45);
+	color: #fecaca;
+	box-shadow: 0 8px 20px rgba(127, 29, 29, 0.35);
+}
+
+:host-context(body.dark-theme) .upload-btn--danger:hover:not(:disabled) {
+	border-color: rgba(252, 165, 165, 0.85);
+	background: linear-gradient(135deg, rgba(220, 38, 38, 0.42), rgba(185, 28, 28, 0.38));
+	box-shadow: 0 10px 24px rgba(127, 29, 29, 0.44);
 }
 
 :host-context(body.dark-theme) .upload-status {

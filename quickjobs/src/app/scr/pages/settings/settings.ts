@@ -39,6 +39,7 @@ export class Settings implements OnInit, OnDestroy {
   profileImagePreviewUrl = '';
   profileImageUploading = false;
   profileImageError = '';
+  profileImageMarkedForRemoval = false;
   private pendingProfileImageFile: File | null = null;
   private objectPreviewUrl: string | null = null;
   private authState = inject(AuthStateService);
@@ -154,6 +155,7 @@ export class Settings implements OnInit, OnDestroy {
     this.successMessage = '';
     this.errorMessage = '';
     this.profileImageError = '';
+    this.profileImageMarkedForRemoval = false;
 
     const input = event.target as HTMLInputElement | null;
     const file = input?.files?.[0] ?? null;
@@ -181,6 +183,20 @@ export class Settings implements OnInit, OnDestroy {
     this.objectPreviewUrl = URL.createObjectURL(file);
     this.profileImagePreviewUrl = this.objectPreviewUrl;
     if (input) input.value = '';
+  }
+
+  removeProfileImage(): void {
+    this.successMessage = '';
+    this.errorMessage = '';
+    this.profileImageError = '';
+    this.pendingProfileImageFile = null;
+    this.profileImageMarkedForRemoval = true;
+    this.cleanupPreviewObjectUrl();
+    this.profileImagePreviewUrl = '';
+  }
+
+  canRemoveProfileImage(): boolean {
+    return !!(this.profileImageUrl || this.profileImagePreviewUrl || this.pendingProfileImageFile);
   }
 
   getProfileFallbackAvatarUrl(): string {
@@ -265,7 +281,9 @@ export class Settings implements OnInit, OnDestroy {
       const emailChanged = normalizedEmail !== String(authUser.email || '').trim().toLowerCase();
       let nextProfileImageUrl = this.profileImageUrl;
 
-      if (this.pendingProfileImageFile) {
+      if (this.profileImageMarkedForRemoval) {
+        nextProfileImageUrl = '';
+      } else if (this.pendingProfileImageFile) {
         this.zone.run(() => {
           this.profileImageUploading = true;
           this.cdr.detectChanges();
@@ -306,6 +324,7 @@ export class Settings implements OnInit, OnDestroy {
         this.profileImageUrl = nextProfileImageUrl;
         this.profileImagePreviewUrl = nextProfileImageUrl;
         this.pendingProfileImageFile = null;
+        this.profileImageMarkedForRemoval = false;
         this.cleanupPreviewObjectUrl();
       });
 
