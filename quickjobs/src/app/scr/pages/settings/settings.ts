@@ -109,12 +109,17 @@ export class Settings implements OnInit {
   }
 
   async saveSettings() {
-    this.successMessage = '';
-    this.errorMessage = '';
-    this.passwordError = '';
+    this.zone.run(() => {
+      this.successMessage = '';
+      this.errorMessage = '';
+      this.passwordError = '';
+    });
     const authUser = this.authState.user;
     if (!authUser) {
-      this.errorMessage = 'Nicht eingeloggt.';
+      this.zone.run(() => {
+        this.errorMessage = 'Nicht eingeloggt.';
+        this.cdr.detectChanges();
+      });
       return;
     }
     const nextPassword = String(this.newPassword || '').trim();
@@ -123,17 +128,26 @@ export class Settings implements OnInit {
 
     if (wantsPasswordChange) {
       if (!nextPassword || !repeatNextPassword) {
-        this.passwordError = 'Bitte beide Passwortfelder ausfüllen.';
+        this.zone.run(() => {
+          this.passwordError = 'Bitte beide Passwortfelder ausfüllen.';
+          this.cdr.detectChanges();
+        });
         return;
       }
 
       if (nextPassword.length < 6) {
-        this.passwordError = 'Das Passwort muss mindestens 6 Zeichen lang sein.';
+        this.zone.run(() => {
+          this.passwordError = 'Das Passwort muss mindestens 6 Zeichen lang sein.';
+          this.cdr.detectChanges();
+        });
         return;
       }
 
       if (nextPassword !== repeatNextPassword) {
-        this.passwordError = 'Die Passwörter stimmen nicht überein.';
+        this.zone.run(() => {
+          this.passwordError = 'Die Passwörter stimmen nicht überein.';
+          this.cdr.detectChanges();
+        });
         return;
       }
     }
@@ -142,16 +156,25 @@ export class Settings implements OnInit {
     const normalizedPhone = normalizePhoneNumber(this.user.phone);
 
     if (!normalizedEmail) {
-      this.errorMessage = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+      this.zone.run(() => {
+        this.errorMessage = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+        this.cdr.detectChanges();
+      });
       return;
     }
 
     if (normalizedPhone && !isValidPhoneNumber(normalizedPhone)) {
-      this.errorMessage = 'Bitte eine gültige Telefonnummer mit 10 bis 15 Ziffern eingeben.';
+      this.zone.run(() => {
+        this.errorMessage = 'Bitte eine gültige Telefonnummer mit 10 bis 15 Ziffern eingeben.';
+        this.cdr.detectChanges();
+      });
       return;
     }
 
-    this.loading = true;
+    this.zone.run(() => {
+      this.loading = true;
+      this.cdr.detectChanges();
+    });
     try {
       const fullName = `${this.user.firstName} ${this.user.lastName}`.trim();
       const emailChanged = normalizedEmail !== String(authUser.email || '').trim().toLowerCase();
@@ -180,8 +203,10 @@ export class Settings implements OnInit {
         await updatePassword(authUser, nextPassword);
       }
 
-      this.user.email = normalizedEmail;
-      this.user.phone = normalizedPhone;
+      this.zone.run(() => {
+        this.user.email = normalizedEmail;
+        this.user.phone = normalizedPhone;
+      });
 
       if (emailChanged) {
         await this.authState.logout();
@@ -189,23 +214,36 @@ export class Settings implements OnInit {
         return;
       }
 
-      this.successMessage = 'Einstellungen gespeichert!';
-      this.newPassword = '';
-      this.repeatPassword = '';
+      this.zone.run(() => {
+        this.successMessage = 'Einstellungen gespeichert!';
+        this.newPassword = '';
+        this.repeatPassword = '';
+      });
     } catch (e: any) {
       const code = String(e?.code || '');
 
       if (code === 'auth/requires-recent-login') {
-        this.errorMessage = 'Bitte melde dich erneut an, bevor du E-Mail oder Passwort änderst.';
+        this.zone.run(() => {
+          this.errorMessage = 'Bitte melde dich erneut an, bevor du E-Mail oder Passwort änderst.';
+        });
       } else if (code === 'auth/email-already-in-use') {
-        this.errorMessage = 'Diese E-Mail-Adresse wird bereits verwendet.';
+        this.zone.run(() => {
+          this.errorMessage = 'Diese E-Mail-Adresse wird bereits verwendet.';
+        });
       } else if (code === 'auth/invalid-email') {
-        this.errorMessage = 'Die E-Mail-Adresse ist ungültig.';
+        this.zone.run(() => {
+          this.errorMessage = 'Die E-Mail-Adresse ist ungültig.';
+        });
       } else {
-        this.errorMessage = e?.message || 'Fehler beim Speichern.';
+        this.zone.run(() => {
+          this.errorMessage = e?.message || 'Fehler beim Speichern.';
+        });
       }
     } finally {
-      this.loading = false;
+      this.zone.run(() => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      });
     }
   }
 }
