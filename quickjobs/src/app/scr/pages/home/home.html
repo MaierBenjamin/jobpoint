@@ -112,22 +112,32 @@
     <section class="section jobs-section">
       <div class="section__head reveal" style="--enter-delay: 380ms">
         <div>
-          <h2 class="section__title">Beliebte Jobs in deiner Nähe</h2>
+          <h2 class="section__title">Finde einen Job für dich</h2>
           <p class="section__subtext">
-            Entdecke Aufträge, die gerade besonders oft gesucht werden.
+            Entdecke Aufträge, die zu dir passen könnten.
           </p>
         </div>
 
         <div class="section__chips">
-          <span class="filter-chip active">Alle</span>
-          <span class="filter-chip">Haushalt</span>
-          <span class="filter-chip">Garten</span>
-          <span class="filter-chip">Umzug</span>
-          <span class="filter-chip">Tierbetreuung</span>
+          <button
+            class="filter-chip"
+            type="button"
+            *ngFor="let filter of filters"
+            [class.active]="activeFilter === filter"
+            (click)="setFilter(filter)"
+          >
+            {{ filter }}
+          </button>
         </div>
       </div>
 
-      <div class="carousel jobs-carousel reveal" style="--enter-delay: 460ms">
+      <div *ngIf="loadingPopularJobs" class="popular-jobs-state">Beliebte Jobs werden geladen...</div>
+
+      <div *ngIf="!loadingPopularJobs && filteredCards.length === 0" class="popular-jobs-state">
+        Aktuell sind keine Jobs verfügbar.
+      </div>
+
+      <div class="carousel jobs-carousel reveal" style="--enter-delay: 460ms" *ngIf="!loadingPopularJobs && filteredCards.length > 0">
         <button
           class="carousel-nav nav--left"
           type="button"
@@ -142,21 +152,20 @@
             <article
               class="card job-card"
               *ngFor="let card of visible; let i = index"
-              [class.active]="i === 1"
-              (click)="goLogin()"
+              [class.active]="filteredCards.length <= 3 ? i === 0 : i === 1"
+              (click)="openJobDetail(card.id)"
             >
-              <div class="card__media">
-                <img [src]="card.img" [alt]="card.title" />
-                <span class="card__badge">{{ card.badge }}</span>
-              </div>
-
               <div class="card__meta">
-                <div class="card__category">{{ card.category }}</div>
+                <div class="card__meta-head">
+                  <div class="card__category">{{ card.category }}</div>
+                  <span class="card__badge card__badge--inline">{{ card.badge }}</span>
+                </div>
                 <div class="card__title">{{ card.title }}</div>
 
                 <div class="card__details">
                   <div class="detail-row">{{ card.time }}</div>
                   <div class="detail-row">{{ card.location }}</div>
+                  <div class="detail-row">Bewerbungen: {{ card.applicationCount }}</div>
                   <div class="detail-row price">{{ card.price }}</div>
                 </div>
 
