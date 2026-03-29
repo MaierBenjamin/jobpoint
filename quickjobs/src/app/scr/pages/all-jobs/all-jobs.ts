@@ -37,7 +37,8 @@ export class AllJobs implements OnInit {
   private route = inject(ActivatedRoute);
 
   ngOnInit() {
-    this.jobs = this.route.snapshot.data['jobs'];
+    const jobsFromResolver = (this.route.snapshot.data['jobs'] || []) as Job[];
+    this.jobs = jobsFromResolver.filter((job) => job.status !== 'completed');
     this.filter();
     this.loading = false;
   }

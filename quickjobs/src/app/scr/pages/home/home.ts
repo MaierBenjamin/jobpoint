@@ -147,7 +147,9 @@ export class HomeComponent implements OnInit {
 
     try {
       const jobs = await this.jobService.getAllJobs();
-      const jobsWithId = jobs.filter((job): job is Job & { id: string } => !!job.id);
+      const jobsWithId = jobs.filter(
+        (job): job is Job & { id: string } => !!job.id && job.status !== 'completed'
+      );
 
       const jobsWithApplicationCount = await Promise.all(
         jobsWithId.map(async (job) => {
