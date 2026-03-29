@@ -4,8 +4,18 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { createUserWithEmailAndPassword, sendEmailVerification, signOut, updateProfile } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { getFirebaseAuth, getFirebaseDb, hasFirebaseConfig, initFirebaseAuth } from '../../../firebase';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage, hasFirebaseConfig, initFirebaseAuth } from '../../../firebase';
 import { normalizePhoneNumber, phoneNumberValidator } from '../../../validators/phone.validator';
+
+type UserDocument = {
+  name: string;
+  url: string;
+  storagePath: string;
+  size: number;
+  contentType: string;
+  uploadedAt: string;
+};
 
 @Component({
   selector: 'app-register',
@@ -18,8 +28,21 @@ export class RegisterComponent {
   loading = false;
   error = '';
   ok = '';
+  documentError = '';
+  selectedDocuments: File[] = [];
 
   form;
+
+  private static readonly MAX_DOCUMENT_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+  private static readonly MAX_DOCUMENT_TOTAL_SIZE_BYTES = 12 * 1024 * 1024;
+  private static readonly MAX_DOCUMENT_COUNT = 3;
+  private static readonly ALLOWED_DOCUMENT_EXTENSIONS = new Set(['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']);
+  private static readonly ALLOWED_DOCUMENT_MIME_PREFIXES = [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'image/',
+  ];
 
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
@@ -35,9 +58,113 @@ export class RegisterComponent {
     });
   }
 
+  onDocumentsSelected(event: Event): void {
+    this.documentError = '';
+    const input = event.target as HTMLInputElement | null;
+    const files = Array.from(input?.files ?? []);
+
+    if (!files.length) {
+      return;
+    }
+
+    for (const file of files) {
+      if (this.selectedDocuments.length >= RegisterComponent.MAX_DOCUMENT_COUNT) {
+        this.documentError = `Du kannst maximal ${RegisterComponent.MAX_DOCUMENT_COUNT} Dokumente hochladen.`;
+        break;
+      }
+
+      if (!this.isAllowedDocument(file)) {
+        this.documentError = 'Nur PDF, DOC, DOCX, JPG und PNG sind erlaubt.';
+        continue;
+      }
+
+      if (file.size > RegisterComponent.MAX_DOCUMENT_FILE_SIZE_BYTES) {
+        this.documentError = `Jede Datei darf maximal ${this.formatMb(RegisterComponent.MAX_DOCUMENT_FILE_SIZE_BYTES)} MB groß sein.`;
+        continue;
+      }
+
+      const nextTotal = this.getSelectedDocumentsTotalSize() + file.size;
+      if (nextTotal > RegisterComponent.MAX_DOCUMENT_TOTAL_SIZE_BYTES) {
+        this.documentError = `Die Gesamtgröße aller Dokumente darf ${this.formatMb(RegisterComponent.MAX_DOCUMENT_TOTAL_SIZE_BYTES)} MB nicht überschreiten.`;
+        continue;
+      }
+
+      this.selectedDocuments.push(file);
+    }
+
+    if (input) {
+      input.value = '';
+    }
+  }
+
+  removeSelectedDocument(index: number): void {
+    if (index < 0 || index >= this.selectedDocuments.length) {
+      return;
+    }
+    this.selectedDocuments.splice(index, 1);
+    this.documentError = '';
+  }
+
+  getSelectedDocumentsTotalSize(): number {
+    return this.selectedDocuments.reduce((sum, file) => sum + file.size, 0);
+  }
+
+  private isAllowedDocument(file: File): boolean {
+    const extension = (file.name.split('.').pop() || '').toLowerCase();
+    const mimeType = String(file.type || '').toLowerCase();
+    const extensionAllowed = RegisterComponent.ALLOWED_DOCUMENT_EXTENSIONS.has(extension);
+    const mimeAllowed = RegisterComponent.ALLOWED_DOCUMENT_MIME_PREFIXES.some((prefix) => mimeType.startsWith(prefix));
+
+    return extensionAllowed || mimeAllowed;
+  }
+
+  private sanitizeFileName(name: string): string {
+    const cleaned = name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    return cleaned || `datei-${Date.now()}.dat`;
+  }
+
+  private formatMb(bytes: number): string {
+    return (bytes / (1024 * 1024)).toFixed(0);
+  }
+
+  private async uploadRegistrationDocuments(userId: string): Promise<UserDocument[]> {
+    if (!this.selectedDocuments.length) {
+      return [];
+    }
+
+    const storage = getFirebaseStorage();
+    const uploadedAt = new Date().toISOString();
+
+    const documents = await Promise.all(
+      this.selectedDocuments.map(async (file, index) => {
+        const storagePath = `users/${userId}/documents/${Date.now()}-${index}-${this.sanitizeFileName(file.name)}`;
+        const fileRef = ref(storage, storagePath);
+
+        await uploadBytes(fileRef, file, {
+          contentType: file.type || 'application/octet-stream',
+          cacheControl: 'private,max-age=3600',
+        });
+
+        const url = await getDownloadURL(fileRef);
+
+        return {
+          name: file.name,
+          url,
+          storagePath,
+          size: file.size,
+          contentType: file.type || 'application/octet-stream',
+          uploadedAt,
+        } satisfies UserDocument;
+      })
+    );
+
+    return documents;
+  }
+
 async register() {
   this.error = '';
   this.ok = '';
+  this.documentError = '';
 
   if (!hasFirebaseConfig()) {
     this.error = 'Firebase ist noch nicht konfiguriert';
@@ -67,6 +194,8 @@ async register() {
       displayName: `${String(firstName || '').trim()} ${String(lastName || '').trim()}`.trim() || null,
     });
 
+    const documents = await this.uploadRegistrationDocuments(cred.user.uid);
+
     await setDoc(doc(db, 'users', cred.user.uid), {
       firstName,
       lastName,
@@ -75,6 +204,7 @@ async register() {
       age,
       qualifications,
       aboutMe,
+      documents,
       isCompany,
       isAdmin: false,
       createdAt: serverTimestamp(),
@@ -87,6 +217,9 @@ async register() {
     await this.router.navigate(['/login'], { queryParams: { verification: 'sent' } });
   } catch (e: any) {
     const code = String(e?.code || '');
+    const message = String(e?.message || '');
+    const corsLikeError =
+      /cors|preflight|failed to fetch|networkerror|network request failed/i.test(message);
 
     if (code === 'auth/email-already-in-use') {
       this.error = 'Diese E-Mail ist bereits registriert. Bitte melde dich an oder nutze Passwort vergessen.';
@@ -102,6 +235,8 @@ async register() {
       this.error = 'Netzwerkfehler. Bitte prüfe Verbindung, Adblocker und versuche es erneut.';
     } else if (code === 'auth/too-many-requests') {
       this.error = 'Zu viele Anfragen. Bitte warte kurz und versuche es erneut.';
+    } else if (code.startsWith('storage/') || corsLikeError) {
+      this.error = 'Dokument-Upload blockiert. Bitte prüfe Firebase Storage-Bucket, Storage Rules und CORS für localhost:4200.';
     } else {
       this.error = `${code} ${e?.message ?? 'Registrierung fehlgeschlagen'}`.trim();
     }
