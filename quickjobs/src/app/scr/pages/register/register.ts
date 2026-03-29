@@ -54,8 +54,30 @@ export class RegisterComponent {
       qualifications: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
       aboutMe: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(1000)]],
       isCompany: [false],
+      companyName: ['', [Validators.maxLength(120)]],
       password: ['', [Validators.required, Validators.minLength(6)]],
     });
+
+    this.form.controls.isCompany.valueChanges.subscribe(() => {
+      this.applyCompanyNameValidation();
+    });
+
+    this.applyCompanyNameValidation();
+  }
+
+  private applyCompanyNameValidation(): void {
+    const isCompany = !!this.form.controls.isCompany.value;
+    const companyNameControl = this.form.controls.companyName;
+
+    if (isCompany) {
+      companyNameControl.setValidators([Validators.required, Validators.minLength(2), Validators.maxLength(120)]);
+    } else {
+      companyNameControl.setValue('', { emitEvent: false });
+      companyNameControl.setValidators([Validators.maxLength(120)]);
+      companyNameControl.setErrors(null);
+    }
+
+    companyNameControl.updateValueAndValidity({ emitEvent: false });
   }
 
   onDocumentsSelected(event: Event): void {
@@ -179,10 +201,17 @@ async register() {
   this.loading = true;
 
   try {
-    const { email, password, firstName, lastName, phone, age, qualifications, aboutMe, isCompany } =
+    const { email, password, firstName, lastName, phone, age, qualifications, aboutMe, isCompany, companyName } =
       this.form.getRawValue();
     const normalizedEmail = String(email || '').trim().toLowerCase();
     const normalizedPhone = normalizePhoneNumber(phone as string);
+    const normalizedCompanyName = String(companyName || '').trim();
+
+    if (isCompany && normalizedCompanyName.length < 2) {
+      this.error = 'Bitte gib einen gültigen Unternehmensnamen ein.';
+      this.loading = false;
+      return;
+    }
 
     await initFirebaseAuth();
     const auth = getFirebaseAuth();
@@ -206,6 +235,7 @@ async register() {
       aboutMe,
       documents,
       isCompany,
+      companyName: isCompany ? normalizedCompanyName : '',
       isAdmin: false,
       createdAt: serverTimestamp(),
     });

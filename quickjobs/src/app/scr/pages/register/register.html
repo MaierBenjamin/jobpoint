@@ -110,6 +110,20 @@
         <span>Ich bin ein Unternehmen</span>
       </label>
 
+      <div class="field" *ngIf="form.controls.isCompany.value">
+        <label for="companyName">Unternehmensname</label>
+        <input
+          id="companyName"
+          type="text"
+          formControlName="companyName"
+          placeholder="z.B. Musterbau GmbH"
+          autocomplete="organization"
+        />
+        <div class="err" *ngIf="form.controls.companyName.touched && form.controls.companyName.invalid">
+          Bitte gib einen gültigen Unternehmensnamen ein (mind. 2 Zeichen)
+        </div>
+      </div>
+
       <div class="bar" *ngIf="error">{{ error }}</div>
       <div class="bar ok" *ngIf="ok">{{ ok }}</div>
 

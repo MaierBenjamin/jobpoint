@@ -84,11 +84,16 @@ export class JobCreate {
         data.createdBy = user.uid;
 
         const userDoc = await getDoc(doc(db, 'users', user.uid));
-        const profile = userDoc.exists() ? userDoc.data() as { firstName?: string; lastName?: string; isCompany?: boolean } : {};
+        const profile = userDoc.exists() ? userDoc.data() as { firstName?: string; lastName?: string; isCompany?: boolean; companyName?: string } : {};
         const fullName = `${String(profile.firstName || '').trim()} ${String(profile.lastName || '').trim()}`.trim();
+        const companyName = String(profile.companyName || '').trim();
+        const isCompany = !!profile.isCompany;
+        const creatorName = isCompany
+          ? (companyName || fullName || String(user.displayName || '').trim() || 'Unbekannt')
+          : (fullName || String(user.displayName || '').trim() || 'Unbekannt');
 
-        data.createdByName = fullName || String(user.displayName || '').trim() || 'Unbekannt';
-        data.createdByIsCompany = !!profile.isCompany;
+        data.createdByName = creatorName;
+        data.createdByIsCompany = isCompany;
       }
       await addDoc(collection(db, 'jobs'), data);
       this.router.navigate(['/jobs']);

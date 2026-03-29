@@ -119,6 +119,20 @@
 					</label>
 				</div>
 			</div>
+			<div class="form-row single-row" *ngIf="user.isCompany">
+				<div class="form-group full-width">
+					<label for="companyName">Unternehmensname</label>
+					<input
+						id="companyName"
+						name="companyName"
+						type="text"
+						[(ngModel)]="user.companyName"
+						maxlength="120"
+						autocomplete="organization"
+						placeholder="z.B. Musterbau GmbH"
+					/>
+				</div>
+			</div>
 			<div class="form-row single-row">
 				<div class="form-group full-width">
 					<label for="qualifications">Qualifikationen</label>

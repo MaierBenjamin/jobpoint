@@ -2,7 +2,7 @@
 import { ChangeDetectorRef, Component, inject, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
 import { getFirebaseDb, getFirebaseStorage } from '../../../firebase';
 import { AuthStateService } from '../../../auth-state.service';
 import { sendEmailVerification, updateEmail, updatePassword, updateProfile } from 'firebase/auth';
@@ -34,6 +34,7 @@ export class Settings implements OnInit, OnDestroy {
     phone: '',
     age: null as number | null,
     isCompany: false,
+    companyName: '',
     qualifications: '',
     aboutMe: '',
   };
@@ -93,6 +94,7 @@ export class Settings implements OnInit, OnDestroy {
       email: this.authState.user?.email || '',
       phone: '',
       age: 18,
+      companyName: '',
       qualifications: '',
       aboutMe: '',
       documents: [],
@@ -123,6 +125,7 @@ export class Settings implements OnInit, OnDestroy {
           this.user['phone'] = data['phone'] || '';
           this.user['age'] = data['age'] || null;
           this.user['isCompany'] = !!data['isCompany'];
+          this.user['companyName'] = data['companyName'] || '';
           this.user['qualifications'] = data['qualifications'] || '';
           this.user['aboutMe'] = data['aboutMe'] || '';
           this.profileImageUrl = String(data['profileImageUrl'] || authUser.photoURL || '').trim();
@@ -389,6 +392,32 @@ export class Settings implements OnInit, OnDestroy {
     this.themeService.setDarkMode(this.darkModeEnabled);
   }
 
+  private async syncCreatorDisplayNameOnJobs(uid: string, fallbackDisplayName: string): Promise<void> {
+    const db = getFirebaseDb();
+    const jobsQuery = query(collection(db, 'jobs'), where('createdBy', '==', uid));
+    const snapshot = await getDocs(jobsQuery);
+
+    if (snapshot.empty) {
+      return;
+    }
+
+    const fullName = `${this.user.firstName} ${this.user.lastName}`.trim();
+    const companyName = String(this.user.companyName || '').trim();
+    const displayName = this.user.isCompany
+      ? (companyName || fullName || fallbackDisplayName || 'Unbekannt')
+      : (fullName || fallbackDisplayName || 'Unbekannt');
+
+    const batch = writeBatch(db);
+    snapshot.docs.forEach((jobDoc) => {
+      batch.update(jobDoc.ref, {
+        createdByName: displayName,
+        createdByIsCompany: !!this.user.isCompany,
+      });
+    });
+
+    await batch.commit();
+  }
+
   async saveSettings() {
     this.zone.run(() => {
       this.successMessage = '';
@@ -437,6 +466,15 @@ export class Settings implements OnInit, OnDestroy {
 
     const normalizedEmail = String(this.user.email || '').trim().toLowerCase();
     const normalizedPhone = normalizePhoneNumber(this.user.phone);
+    const normalizedCompanyName = String(this.user.companyName || '').trim();
+
+    if (this.user.isCompany && normalizedCompanyName.length < 2) {
+      this.zone.run(() => {
+        this.errorMessage = 'Bitte gib einen gültigen Unternehmensnamen ein (mind. 2 Zeichen).';
+        this.cdr.detectChanges();
+      });
+      return;
+    }
 
     if (!normalizedEmail) {
       this.zone.run(() => {
@@ -503,11 +541,14 @@ export class Settings implements OnInit, OnDestroy {
         email: normalizedEmail,
         age: this.user.age,
         isCompany: this.user.isCompany,
+        companyName: this.user.isCompany ? normalizedCompanyName : '',
         qualifications: this.user.qualifications,
         aboutMe: this.user.aboutMe,
         profileImageUrl: nextProfileImageUrl || '',
         documents: nextDocuments,
       }, { merge: true });
+
+      await this.syncCreatorDisplayNameOnJobs(authUser.uid, String(authUser.displayName || '').trim());
 
       await updateProfile(authUser, {
         displayName: fullName || null,
@@ -525,6 +566,7 @@ export class Settings implements OnInit, OnDestroy {
       this.zone.run(() => {
         this.user.email = normalizedEmail;
         this.user.phone = normalizedPhone;
+        this.user.companyName = this.user.isCompany ? normalizedCompanyName : '';
         this.profileImageUrl = nextProfileImageUrl;
         this.profileImagePreviewUrl = nextProfileImageUrl;
         this.pendingProfileImageFile = null;
