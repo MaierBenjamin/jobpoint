@@ -14,8 +14,19 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { deleteUser, getAuth, updatePassword } from 'firebase/auth';
+import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { getFirebaseDb } from '../firebase';
+import { getFirebaseStorage } from '../firebase';
 import { Job, JobApplication } from './job.service';
+
+export interface UserDocument {
+  name: string;
+  url: string;
+  storagePath?: string;
+  size?: number;
+  contentType?: string;
+  uploadedAt?: string;
+}
 
 export interface UserProfile {
   id?: string;
@@ -24,6 +35,16 @@ export interface UserProfile {
   lastName?: string;
   email?: string;
   phone?: string;
+  phoneE164?: string;
+  phoneVerified?: boolean;
+  phoneVerifiedAt?: any;
+  age?: number;
+  qualifications?: string;
+  aboutMe?: string;
+  isCompany?: boolean;
+  companyName?: string;
+  profileImageUrl?: string;
+  documents?: UserDocument[];
   isAdmin?: boolean;
   createdAt?: any;
   lastLogin?: any;
@@ -175,6 +196,71 @@ export class AdminService {
       console.error('Fehler beim Löschen von User-Daten:', error);
       throw error;
     }
+  }
+
+  async updateUserProfileData(userId: string, updates: Partial<UserProfile>): Promise<void> {
+    const userRef = doc(this.db, 'users', userId);
+    await updateDoc(userRef, updates as Record<string, unknown>);
+  }
+
+  private sanitizeFileName(name: string): string {
+    const cleaned = String(name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    return cleaned || `dokument-${Date.now()}.dat`;
+  }
+
+  async uploadUserDocumentsAsAdmin(userId: string, files: File[]): Promise<UserDocument[]> {
+    if (!files.length) {
+      return [];
+    }
+
+    const storage = getFirebaseStorage();
+    const uploadedAt = new Date().toISOString();
+
+    const uploadedDocuments = await Promise.all(
+      files.map(async (file, index) => {
+        const storagePath = `users/${userId}/documents/${Date.now()}-${index}-${this.sanitizeFileName(file.name)}`;
+        const documentRef = ref(storage, storagePath);
+
+        await uploadBytes(documentRef, file, {
+          contentType: file.type || 'application/octet-stream',
+          cacheControl: 'private,max-age=3600',
+        });
+
+        const url = await getDownloadURL(documentRef);
+
+        return {
+          name: file.name,
+          url,
+          storagePath,
+          size: file.size,
+          contentType: file.type || 'application/octet-stream',
+          uploadedAt,
+        } satisfies UserDocument;
+      })
+    );
+
+    return uploadedDocuments;
+  }
+
+  async deleteUserDocumentFromStorage(storagePath: string): Promise<void> {
+    const normalizedPath = String(storagePath || '').trim();
+    if (!normalizedPath) {
+      return;
+    }
+
+    const storage = getFirebaseStorage();
+    const fileRef = ref(storage, normalizedPath);
+    await deleteObject(fileRef);
+  }
+
+  async saveUserDocuments(userId: string, documents: UserDocument[]): Promise<void> {
+    const userRef = doc(this.db, 'users', userId);
+    await updateDoc(userRef, { documents });
   }
 
   async getAssignedJobs(): Promise<AssignedJobInfo[]> {

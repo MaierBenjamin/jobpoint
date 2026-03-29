@@ -298,15 +298,18 @@
           <h3>Persönliche Informationen</h3>
           <p>
             <strong>Vorname:</strong>
-            <span>{{ selectedUser.firstName || '-' }}</span>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.firstName || '-' }}</span>
+            <input *ngIf="userDetailsEditMode" type="text" [(ngModel)]="userEditDraft!.firstName" />
           </p>
           <p>
             <strong>Nachname:</strong>
-            <span>{{ selectedUser.lastName || '-' }}</span>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.lastName || '-' }}</span>
+            <input *ngIf="userDetailsEditMode" type="text" [(ngModel)]="userEditDraft!.lastName" />
           </p>
           <p>
             <strong>E-Mail:</strong>
-            <span>{{ selectedUser.email || '-' }}</span>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.email || '-' }}</span>
+            <input *ngIf="userDetailsEditMode" type="email" [(ngModel)]="userEditDraft!.email" />
             <button
               *ngIf="selectedUser.email"
               (click)="deleteUserData(selectedUser.id || '', 'E-Mail')"
@@ -317,7 +320,8 @@
           </p>
           <p>
             <strong>Telefon:</strong>
-            <span>{{ selectedUser.phone || '-' }}</span>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.phone || '-' }}</span>
+            <input *ngIf="userDetailsEditMode" type="text" [(ngModel)]="userEditDraft!.phone" />
             <button
               *ngIf="selectedUser.phone"
               (click)="deleteUserData(selectedUser.id || '', 'Telefon')"
@@ -326,6 +330,68 @@
               Löschen
             </button>
           </p>
+          <p>
+            <strong>Alter:</strong>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.age || '-' }}</span>
+            <input *ngIf="userDetailsEditMode" type="number" min="13" max="120" [(ngModel)]="userEditDraft!.age" />
+          </p>
+          <p>
+            <strong>Unternehmen:</strong>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.isCompany ? 'Ja' : 'Nein' }}</span>
+            <input *ngIf="userDetailsEditMode" type="checkbox" [(ngModel)]="userEditDraft!.isCompany" />
+          </p>
+          <p *ngIf="selectedUser.isCompany || (userDetailsEditMode && userEditDraft?.isCompany)">
+            <strong>Unternehmensname:</strong>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.companyName || '-' }}</span>
+            <input *ngIf="userDetailsEditMode" type="text" [(ngModel)]="userEditDraft!.companyName" />
+          </p>
+        </div>
+
+        <div class="detail-group">
+          <h3>Qualifikationen und Profiltext</h3>
+          <p class="stacked">
+            <strong>Qualifikationen:</strong>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.qualifications || '-' }}</span>
+            <textarea *ngIf="userDetailsEditMode" rows="3" [(ngModel)]="userEditDraft!.qualifications"></textarea>
+          </p>
+          <p class="stacked">
+            <strong>Über mich:</strong>
+            <span *ngIf="!userDetailsEditMode">{{ selectedUser.aboutMe || '-' }}</span>
+            <textarea *ngIf="userDetailsEditMode" rows="4" [(ngModel)]="userEditDraft!.aboutMe"></textarea>
+          </p>
+        </div>
+
+        <div class="detail-group">
+          <h3>Dokumente</h3>
+
+          <div *ngIf="(userEditDraft?.documents?.length || 0) === 0" class="empty-state compact">
+            <p>Keine Dokumente vorhanden.</p>
+          </div>
+
+          <div class="admin-doc-list" *ngIf="(userEditDraft?.documents?.length || 0) > 0">
+            <div class="admin-doc-item" *ngFor="let item of userEditDraft?.documents; let i = index">
+              <a [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.name }}</a>
+              <span>{{ ((item.size || 0) / 1024 / 1024) | number:'1.1-1' }} MB</span>
+              <button type="button" class="btn btn-small btn-danger" (click)="removeStoredAdminDocument(i)" [disabled]="userDocumentsLoading">
+                Löschen
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-doc-upload" *ngIf="userDetailsEditMode">
+            <label for="adminDocsInput" class="btn btn-secondary btn-small">Dokument hinzufügen</label>
+            <input id="adminDocsInput" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" (change)="onAdminDocumentsSelected($event)" />
+
+            <div class="admin-doc-pending" *ngIf="userDocumentsPending.length > 0">
+              <div class="admin-doc-item" *ngFor="let file of userDocumentsPending; let i = index">
+                <span>{{ file.name }}</span>
+                <span>{{ (file.size / 1024 / 1024) | number:'1.1-1' }} MB</span>
+                <button type="button" class="btn btn-small btn-danger" (click)="removePendingAdminDocument(i)">Entfernen</button>
+              </div>
+            </div>
+
+            <p class="warning-text" *ngIf="userDocumentsError">{{ userDocumentsError }}</p>
+          </div>
         </div>
 
         <div class="detail-group">
@@ -343,11 +409,18 @@
             <strong>Erstellt am:</strong>
             <span>{{ formatDate(selectedUser.createdAt) }}</span>
           </p>
+          <p>
+            <strong>Telefon verifiziert:</strong>
+            <span>{{ selectedUser.phoneVerified ? 'Ja' : 'Nein' }}</span>
+          </p>
         </div>
       </div>
     </div>
 
     <div class="modal-footer">
+      <button *ngIf="!userDetailsEditMode" (click)="startEditingUserDetails()" class="btn btn-primary">Bearbeiten</button>
+      <button *ngIf="userDetailsEditMode" (click)="saveUserDetailsAsAdmin()" class="btn btn-success" [disabled]="userDocumentsLoading">Speichern</button>
+      <button *ngIf="userDetailsEditMode" (click)="cancelEditingUserDetails()" class="btn btn-secondary" [disabled]="userDocumentsLoading">Abbrechen</button>
       <button (click)="closeModals()" class="btn btn-secondary">Schließen</button>
     </div>
   </div>
