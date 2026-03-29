@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { createUserWithEmailAndPassword, sendEmailVerification, signOut, updateProfile } from 'firebase/auth';
@@ -25,6 +25,8 @@ type UserDocument = {
   styleUrls: ['./register.css'],
 })
 export class RegisterComponent {
+  private static readonly REQUEST_TIMEOUT_MS = 15000;
+
   loading = false;
   error = '';
   ok = '';
@@ -44,7 +46,12 @@ export class RegisterComponent {
     'image/',
   ];
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
     this.form = this.fb.group({
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
@@ -63,6 +70,22 @@ export class RegisterComponent {
     });
 
     this.applyCompanyNameValidation();
+  }
+
+  private updateUi(update: () => void): void {
+    this.zone.run(() => {
+      update();
+      this.cdr.detectChanges();
+    });
+  }
+
+  private withTimeout<T>(operation: Promise<T>, timeoutMs = RegisterComponent.REQUEST_TIMEOUT_MS): Promise<T> {
+    return Promise.race([
+      operation,
+      new Promise<T>((_, reject) =>
+        setTimeout(() => reject({ code: 'app/timeout' }), timeoutMs)
+      ),
+    ]);
   }
 
   private applyCompanyNameValidation(): void {
@@ -184,12 +207,16 @@ export class RegisterComponent {
   }
 
 async register() {
-  this.error = '';
-  this.ok = '';
-  this.documentError = '';
+  this.updateUi(() => {
+    this.error = '';
+    this.ok = '';
+    this.documentError = '';
+  });
 
   if (!hasFirebaseConfig()) {
-    this.error = 'Firebase ist noch nicht konfiguriert';
+    this.updateUi(() => {
+      this.error = 'Firebase ist noch nicht konfiguriert';
+    });
     return;
   }
 
@@ -198,7 +225,9 @@ async register() {
     return;
   }
 
-  this.loading = true;
+  this.updateUi(() => {
+    this.loading = true;
+  });
 
   try {
     const { email, password, firstName, lastName, phone, age, qualifications, aboutMe, isCompany, companyName } =
@@ -208,24 +237,28 @@ async register() {
     const normalizedCompanyName = String(companyName || '').trim();
 
     if (isCompany && normalizedCompanyName.length < 2) {
-      this.error = 'Bitte gib einen gültigen Unternehmensnamen ein.';
-      this.loading = false;
+      this.updateUi(() => {
+        this.error = 'Bitte gib einen gültigen Unternehmensnamen ein.';
+        this.loading = false;
+      });
       return;
     }
 
-    await initFirebaseAuth();
+    await this.withTimeout(initFirebaseAuth());
     const auth = getFirebaseAuth();
     const db = getFirebaseDb();
 
-    const cred = await createUserWithEmailAndPassword(auth, normalizedEmail, password as string);
+    const cred = await this.withTimeout(
+      createUserWithEmailAndPassword(auth, normalizedEmail, password as string)
+    );
 
-    await updateProfile(cred.user, {
+    await this.withTimeout(updateProfile(cred.user, {
       displayName: `${String(firstName || '').trim()} ${String(lastName || '').trim()}`.trim() || null,
-    });
+    }));
 
-    const documents = await this.uploadRegistrationDocuments(cred.user.uid);
+    const documents = await this.withTimeout(this.uploadRegistrationDocuments(cred.user.uid));
 
-    await setDoc(doc(db, 'users', cred.user.uid), {
+    await this.withTimeout(setDoc(doc(db, 'users', cred.user.uid), {
       firstName,
       lastName,
       email: normalizedEmail,
@@ -238,12 +271,14 @@ async register() {
       companyName: isCompany ? normalizedCompanyName : '',
       isAdmin: false,
       createdAt: serverTimestamp(),
+    }));
+
+    await this.withTimeout(sendEmailVerification(cred.user));
+    await this.withTimeout(signOut(auth));
+
+    this.updateUi(() => {
+      this.ok = 'Registrierung erfolgreich. Bitte bestätige jetzt deine E-Mail-Adresse.';
     });
-
-    await sendEmailVerification(cred.user);
-    await signOut(auth);
-
-    this.ok = 'Registrierung erfolgreich. Bitte bestätige jetzt deine E-Mail-Adresse.';
     await this.router.navigate(['/login'], { queryParams: { verification: 'sent' } });
   } catch (e: any) {
     const code = String(e?.code || '');
@@ -252,28 +287,52 @@ async register() {
       /cors|preflight|failed to fetch|networkerror|network request failed/i.test(message);
 
     if (code === 'auth/email-already-in-use') {
-      this.error = 'Diese E-Mail ist bereits registriert. Bitte melde dich an oder nutze Passwort vergessen.';
+      this.updateUi(() => {
+        this.error = 'Diese E-Mail ist bereits registriert. Bitte melde dich an oder nutze Passwort vergessen.';
+      });
     } else if (code === 'auth/weak-password') {
-      this.error = 'Das Passwort ist zu schwach. Bitte mindestens 6 Zeichen verwenden.';
+      this.updateUi(() => {
+        this.error = 'Das Passwort ist zu schwach. Bitte mindestens 6 Zeichen verwenden.';
+      });
     } else if (code === 'auth/invalid-email') {
-      this.error = 'Die E-Mail-Adresse ist ungültig.';
+      this.updateUi(() => {
+        this.error = 'Die E-Mail-Adresse ist ungültig.';
+      });
     } else if (code === 'auth/operation-not-allowed') {
-      this.error = 'E-Mail/Passwort-Login ist in Firebase Auth nicht aktiviert.';
+      this.updateUi(() => {
+        this.error = 'E-Mail/Passwort-Login ist in Firebase Auth nicht aktiviert.';
+      });
     } else if (code === 'auth/unauthorized-domain') {
-      this.error = 'Diese Domain ist in Firebase Auth nicht freigegeben.';
+      this.updateUi(() => {
+        this.error = 'Diese Domain ist in Firebase Auth nicht freigegeben.';
+      });
     } else if (code === 'auth/network-request-failed') {
-      this.error = 'Netzwerkfehler. Bitte prüfe Verbindung, Adblocker und versuche es erneut.';
+      this.updateUi(() => {
+        this.error = 'Netzwerkfehler. Bitte prüfe Verbindung, Adblocker und versuche es erneut.';
+      });
     } else if (code === 'auth/too-many-requests') {
-      this.error = 'Zu viele Anfragen. Bitte warte kurz und versuche es erneut.';
+      this.updateUi(() => {
+        this.error = 'Zu viele Anfragen. Bitte warte kurz und versuche es erneut.';
+      });
+    } else if (code === 'app/timeout') {
+      this.updateUi(() => {
+        this.error = 'Die Registrierung hat zu lange gedauert. Bitte erneut versuchen.';
+      });
     } else if (code.startsWith('storage/') || corsLikeError) {
-      this.error = 'Dokument-Upload blockiert. Bitte prüfe Firebase Storage-Bucket, Storage Rules und CORS für localhost:4200.';
+      this.updateUi(() => {
+        this.error = 'Dokument-Upload blockiert. Bitte prüfe Firebase Storage-Bucket, Storage Rules und CORS für localhost:4200.';
+      });
     } else {
-      this.error = `${code} ${e?.message ?? 'Registrierung fehlgeschlagen'}`.trim();
+      this.updateUi(() => {
+        this.error = `${code} ${e?.message ?? 'Registrierung fehlgeschlagen'}`.trim();
+      });
     }
 
     console.error('Register error:', e);
   } finally {
-    this.loading = false;
+    this.updateUi(() => {
+      this.loading = false;
+    });
   }
 }
 }

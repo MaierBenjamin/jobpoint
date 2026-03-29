@@ -3,7 +3,6 @@ import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
-  fetchSignInMethodsForEmail,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -109,22 +108,6 @@ export class LoginComponent {
       await this.withTimeout(initFirebaseAuth());
       const auth = getFirebaseAuth();
 
-      const methods = await this.withTimeout(fetchSignInMethodsForEmail(auth, normalizedEmail));
-
-      if (!methods.length) {
-        this.updateUi(() => {
-          this.error = 'Diese E-Mail-Adresse ist nicht registriert.';
-        });
-        return;
-      }
-
-      if (!methods.includes('password')) {
-        this.updateUi(() => {
-          this.error = 'Diese E-Mail ist registriert, aber nicht mit Passwort-Login. Nutze die passende Anmeldemethode.';
-        });
-        return;
-      }
-
       const credential = await this.withTimeout(
         signInWithEmailAndPassword(auth, normalizedEmail, password as string)
       );
@@ -157,11 +140,11 @@ export class LoginComponent {
 
       if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
         this.updateUi(() => {
-          this.error = 'Das Passwort ist falsch.';
+          this.error = 'E-Mail oder Passwort ist falsch.';
         });
       } else if (code === 'auth/user-not-found') {
         this.updateUi(() => {
-          this.error = 'Diese E-Mail-Adresse ist nicht registriert.';
+          this.error = 'E-Mail oder Passwort ist falsch.';
         });
       } else if (code === 'auth/invalid-email') {
         this.updateUi(() => {
@@ -222,15 +205,6 @@ export class LoginComponent {
       const auth = getFirebaseAuth();
       const email = String(this.resetForm.getRawValue().email || '').trim().toLowerCase();
 
-      const methods = await this.withTimeout(fetchSignInMethodsForEmail(auth, email));
-
-      if (!methods.length) {
-        this.updateUi(() => {
-          this.error = 'Diese E-Mail-Adresse ist nicht registriert.';
-        });
-        return;
-      }
-
       await this.withTimeout(sendPasswordResetEmail(auth, email));
       this.updateUi(() => {
         this.ok = 'Reset-Link wurde gesendet. Bitte überprüfe deine E-Mails. (überprüfe auch den Spam Ordner)';
@@ -240,7 +214,7 @@ export class LoginComponent {
 
       if (code === 'auth/user-not-found') {
         this.updateUi(() => {
-          this.error = 'Diese E-Mail-Adresse ist nicht registriert.';
+          this.error = 'Für diese E-Mail konnte kein Reset-Link gesendet werden.';
         });
       } else if (code === 'auth/invalid-email') {
         this.updateUi(() => {
