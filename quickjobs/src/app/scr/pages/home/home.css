@@ -163,6 +163,15 @@
   border: 1px solid transparent;
 }
 
+.theme-word-link {
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.theme-word-link:hover {
+  transform: translateY(-1px);
+}
+
 .theme-word--dark {
   color: #e2e8f0;
   border-color: rgba(15, 23, 42, 0.5);
