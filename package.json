@@ -12,6 +12,7 @@
     "@emailjs/browser": "^4.4.1",
     "emailjs": "^5.0.0",
     "google-auth-library": "^10.6.2",
-    "open": "^11.0.0"
+    "open": "^11.0.0",
+    "stripe": "^21.0.1"
   }
 }
