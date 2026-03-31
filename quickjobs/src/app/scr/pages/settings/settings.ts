@@ -1,4 +1,4 @@
-
+﻿
 import { ChangeDetectorRef, Component, inject, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -384,7 +384,7 @@ export class Settings implements OnInit, OnDestroy {
   }
 
   getProfileFallbackAvatarUrl(): string {
-    const seed = `${this.user.firstName} ${this.user.lastName}`.trim() || this.user.email || 'QuickJobs';
+    const seed = `${this.user.firstName} ${this.user.lastName}`.trim() || this.user.email || 'Jobpoint';
     return `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(seed)}`;
   }
 
@@ -608,7 +608,7 @@ export class Settings implements OnInit, OnDestroy {
         });
       } else if (code.startsWith('storage/') || corsLikeError) {
         this.zone.run(() => {
-          this.errorMessage = 'Datei-Upload blockiert. Bitte Firebase Storage-Bucket sowie Storage Rules/CORS für localhost:4200 und quickjobs.me prüfen.';
+          this.errorMessage = 'Datei-Upload blockiert. Bitte Firebase Storage-Bucket sowie Storage Rules/CORS für localhost:4200 und Jobpoint.me prüfen.';
         });
       } else {
         this.zone.run(() => {

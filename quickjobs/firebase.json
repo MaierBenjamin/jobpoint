@@ -1,6 +1,6 @@
-{
+﻿{
   "hosting": {
-    "public": "dist/quickjobs/browser",
+    "public": "dist/Jobpoint/browser",
     "ignore": [
       "firebase.json",
       "**/.*",

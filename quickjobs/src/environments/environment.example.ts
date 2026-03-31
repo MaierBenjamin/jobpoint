@@ -1,4 +1,4 @@
-
+﻿
 /**
 Datei ist eine vorlage für die lokale environment.ts 
  */
@@ -18,6 +18,6 @@ export const environment = {
     serviceId: "REPLACE_EMAILJS_SERVICE_ID",
     templateId: "REPLACE_EMAILJS_TEMPLATE_ID",
     publicKey: "REPLACE_EMAILJS_PUBLIC_KEY",
-    recipientEmail: "quickjobs.ch@gmail.com"
+    recipientEmail: "jobpoint.ch@gmail.com"
   }
 };

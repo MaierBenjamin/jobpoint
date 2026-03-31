@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit } from '@angular/core';
+﻿import { ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { AuthStateService } from '../../../auth-state.service';
 import { AdminService } from '../../../services/admin.service';
 import { Router } from '@angular/router';
@@ -128,7 +128,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     const userPhoto = this.auth.user?.photoURL?.trim();
     if (userPhoto) return userPhoto;
 
-    const nameSeed = this.avatarAlt || this.auth.user?.email || 'QuickJobs';
+    const nameSeed = this.avatarAlt || this.auth.user?.email || 'Jobpoint';
     return `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(nameSeed)}`;
   }
 }
