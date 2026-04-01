@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import {
   addDoc,
   collection,
@@ -175,9 +175,9 @@ export class JobService {
       cfg.templateId,
       {
         to_email: toEmail,
-        from_name: 'QuickJobs Bewerbung',
-        from_email: cfg.recipientEmail || 'no-reply@quickjobs.local',
-        reply_to: cfg.recipientEmail || 'no-reply@quickjobs.local',
+        from_name: 'Jobpoint Bewerbung',
+        from_email: cfg.recipientEmail || 'no-reply@jobpoint.local',
+        reply_to: cfg.recipientEmail || 'no-reply@jobpoint.local',
         subject: `Neue Bewerbung: ${safe(job.title)}`,
         name: applicant.applicantName,
         message,
