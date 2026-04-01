@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, inject, NgZone, OnInit } from '@angular/c
 import { Router, RouterModule } from '@angular/router';
 import { AuthStateService } from '../../../auth-state.service';
 import { Job, JobService } from '../../../services/job.service';
+import { ThemeService } from '../../../theme.service';
 
 type PopularJobCard = {
   id: string;
@@ -29,8 +30,10 @@ type PopularFilter = 'Alle' | 'Dringend' | 'Neu' | 'Haushalt' | 'Garten' | 'Umzu
 export class HomeComponent implements OnInit {
   auth = inject(AuthStateService);
   private jobService = inject(JobService);
+  private themeService = inject(ThemeService);
   private zone = inject(NgZone);
   private cdr = inject(ChangeDetectorRef);
+  readonly isDarkMode = this.themeService.isDarkMode;
 
   cards: PopularJobCard[] = [];
   loadingPopularJobs = true;
@@ -61,6 +64,10 @@ export class HomeComponent implements OnInit {
 
   openJobDetail(jobId: string): void {
     this.router.navigate(['/jobs', jobId]);
+  }
+
+  setDarkMode(enabled: boolean): void {
+    this.themeService.setDarkMode(enabled);
   }
 
   prev(): void {

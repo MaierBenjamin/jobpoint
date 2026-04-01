@@ -11,8 +11,22 @@
                 umstellen.
               </p>
               <div class="theme-pill-row" aria-label="Theme Optionen">
-                <a class="theme-word theme-word--dark theme-word-link" routerLink="/settings">Dunkel</a>
-                <a class="theme-word theme-word--light theme-word-link" routerLink="/settings">Hell</a>
+                <button
+                  class="theme-word theme-word--dark theme-word-link"
+                  type="button"
+                  [class.theme-word--active]="isDarkMode()"
+                  (click)="setDarkMode(true)"
+                >
+                  Dunkel
+                </button>
+                <button
+                  class="theme-word theme-word--light theme-word-link"
+                  type="button"
+                  [class.theme-word--active]="!isDarkMode()"
+                  (click)="setDarkMode(false)"
+                >
+                  Hell
+                </button>
               </div>
             </div>
         <p class="subline reveal" style="--enter-delay: 140ms">
