@@ -46,8 +46,9 @@ export class HomeComponent implements OnInit {
   ) {}
 
   async ngOnInit(): Promise<void> {
+    // Jobs on home should be visible immediately, even if auth init still runs.
+    void this.loadPopularJobsWithRetry();
     await this.auth.waitForAuthInit();
-    await this.loadPopularJobsWithRetry();
   }
 
   goLogin(): void {
