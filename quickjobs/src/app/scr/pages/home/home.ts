@@ -17,7 +17,7 @@ type PopularJobCard = {
   isNew: boolean;
 };
 
-type PopularFilter = 'Alle' | 'Dringend' | 'Neu' | 'Haushalt' | 'Garten' | 'Umzug' | 'Tierbetreuung';
+type PopularFilter = 'Alle' | 'Dringend' | 'Neu' | 'Haushalt' | 'Garten' | 'Umzug' | 'Tierbetreuung' | 'Schulisch' | 'Nachhilfe';
 
 @Component({
   selector: 'app-home',
@@ -35,7 +35,7 @@ export class HomeComponent implements OnInit {
   cards: PopularJobCard[] = [];
   loadingPopularJobs = true;
   activeFilter: PopularFilter = 'Alle';
-  readonly filters: PopularFilter[] = ['Alle', 'Dringend', 'Neu', 'Haushalt', 'Garten', 'Umzug', 'Tierbetreuung'];
+  readonly filters: PopularFilter[] = ['Alle', 'Dringend', 'Neu', 'Haushalt', 'Garten', 'Umzug', 'Tierbetreuung', 'Schulisch', 'Nachhilfe'];
   private centerIndex = 1;
 
   constructor(
@@ -242,6 +242,8 @@ export class HomeComponent implements OnInit {
     if (key.includes('garten')) return 'Garten';
     if (key.includes('umzug')) return 'Umzug';
     if (key.includes('tier') || key.includes('hund')) return 'Tierbetreuung';
+    if (key.includes('schul')) return 'Schulisch';
+    if (key.includes('nachhilfe')) return 'Nachhilfe';
 
     return 'Alle';
   }

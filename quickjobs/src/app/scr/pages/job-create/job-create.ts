@@ -23,6 +23,7 @@ export class JobCreate {
     'Garten',
     'Umzug',
     'Hund',
+    'Schulisch',
     'Nachhilfe',
     'IT',
     'Handwerk',

@@ -27,6 +27,7 @@ export class AllJobs implements OnInit {
     'Garten',
     'Umzug',
     'Hund',
+    'Schulisch',
     'Nachhilfe',
     'IT',
     'Handwerk',
