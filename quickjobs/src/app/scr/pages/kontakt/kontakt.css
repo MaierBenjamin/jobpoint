@@ -1,8 +1,8 @@
 :host {
 	display: block;
-	background: #f5f6f8;
+	background: linear-gradient(180deg, #f6f9ff 0%, #eef4ff 56%, #f8fbff 100%);
 	color: #172033;
-	font-family: Arial, Helvetica, sans-serif;
+	font-family: "Segoe UI", "Inter", "Avenir Next", sans-serif;
 }
 
 .kontakt-page {
@@ -12,10 +12,10 @@
 }
 
 .hero {
-	background: #ffffff;
-	border: 1px solid #e5e7eb;
-	border-radius: 20px;
-	box-shadow: 0 12px 30px rgba(15, 31, 64, 0.08);
+	background: linear-gradient(165deg, #ffffff, #f8fbff);
+	border: 1px solid rgba(148, 163, 184, 0.24);
+	border-radius: 24px;
+	box-shadow: 0 18px 36px rgba(15, 31, 64, 0.1);
 	padding: 34px 20px;
 	text-align: center;
 	width: min(1200px, calc(100% - 48px));
@@ -31,7 +31,7 @@
 
 .hero p {
 	margin: 10px 0 0;
-	color: #5f6677;
+	color: #54627d;
 	font-size: 1.05rem;
 }
 
@@ -49,10 +49,11 @@
 
 .info-card,
 .form-card {
-	background: #ffffff;
-	border-radius: 20px;
+	background: linear-gradient(165deg, #ffffff, #f8fbff);
+	border-radius: 22px;
 	padding: 28px;
-	box-shadow: 0 12px 30px rgba(15, 31, 64, 0.08);
+	box-shadow: 0 18px 34px rgba(15, 31, 64, 0.1);
+	border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
 .info-card h2,
@@ -93,20 +94,26 @@ label {
 
 input,
 textarea {
-	border: 1px solid #d7ddea;
+	border: 1px solid #c9d3e8;
 	border-radius: 12px;
-	background: #fbfcfe;
+	background: #f7faff;
 	color: #172033;
 	padding: 12px 14px;
 	font: inherit;
 	outline: none;
-	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+	color: #6c7a97;
 }
 
 input:focus,
 textarea:focus {
 	border-color: #5f6fff;
 	box-shadow: 0 0 0 3px rgba(95, 111, 255, 0.15);
+	background: #ffffff;
 }
 
 textarea {
@@ -118,18 +125,20 @@ button {
 	margin-top: 10px;
 	border: none;
 	border-radius: 12px;
-	background: linear-gradient(135deg, #5f6fff, #4f5ce6);
+	background: linear-gradient(135deg, #2563eb, #4338ca);
 	color: #ffffff;
 	font-weight: 700;
 	font-size: 1rem;
 	padding: 12px 16px;
 	cursor: pointer;
-	transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+	box-shadow: 0 12px 24px rgba(37, 99, 235, 0.24);
+	transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
 }
 
 button:hover:not(:disabled) {
 	transform: translateY(-1px);
-	box-shadow: 0 8px 18px rgba(79, 92, 230, 0.35);
+	box-shadow: 0 16px 30px rgba(67, 56, 202, 0.34);
+	filter: saturate(1.05);
 }
 
 button:disabled {
@@ -185,6 +194,14 @@ button:disabled {
 	color: #e5e7eb;
 }
 
+:host-context(body.dark-theme) .hero,
+:host-context(body.dark-theme) .info-card,
+:host-context(body.dark-theme) .form-card {
+	background: linear-gradient(158deg, rgba(15, 23, 42, 0.9), rgba(2, 6, 23, 0.92));
+	border-color: rgba(148, 163, 184, 0.24);
+	box-shadow: 0 22px 40px rgba(2, 6, 23, 0.5);
+}
+
 :host-context(body.dark-theme) .hero h1,
 :host-context(body.dark-theme) .info-card h2,
 :host-context(body.dark-theme) .form-card h2 {
@@ -195,7 +212,35 @@ button:disabled {
 :host-context(body.dark-theme) .info-card p,
 :host-context(body.dark-theme) .info-card li,
 :host-context(body.dark-theme) label {
-	color: #cbd5e1;
+	color: #c7d8f8;
+}
+
+:host-context(body.dark-theme) input,
+:host-context(body.dark-theme) textarea {
+	background: rgba(15, 23, 42, 0.78);
+	border-color: rgba(100, 116, 139, 0.52);
+	color: #f1f5f9;
+}
+
+:host-context(body.dark-theme) input::placeholder,
+:host-context(body.dark-theme) textarea::placeholder {
+	color: #93a7ca;
+}
+
+:host-context(body.dark-theme) input:focus,
+:host-context(body.dark-theme) textarea:focus {
+	background: rgba(15, 23, 42, 0.95);
+	border-color: rgba(96, 165, 250, 0.84);
+	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+}
+
+:host-context(body.dark-theme) button {
+	background: linear-gradient(135deg, #1d4ed8, #4338ca);
+	box-shadow: 0 14px 28px rgba(30, 64, 175, 0.35);
+}
+
+:host-context(body.dark-theme) button:hover:not(:disabled) {
+	box-shadow: 0 18px 34px rgba(30, 64, 175, 0.45);
 }
 
 :host-context(body.dark-theme) .field-error {

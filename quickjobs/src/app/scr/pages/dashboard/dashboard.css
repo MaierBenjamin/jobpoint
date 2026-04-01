@@ -1,6 +1,9 @@
 ﻿.dashboard-wrapper {
 min-height: 100vh;
-background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 50%, #f0fdf4 100%);
+background:
+radial-gradient(980px 480px at 14% 0%, rgba(59, 130, 246, 0.16), transparent 62%),
+radial-gradient(760px 420px at 88% 4%, rgba(99, 102, 241, 0.14), transparent 60%),
+linear-gradient(180deg, #f5f8ff 0%, #eef3ff 56%, #f8fbff 100%);
 padding: 40px 24px 80px;
 }
 
@@ -13,11 +16,11 @@ gap: 28px;
 }
 
 .dashboard-header {
-background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
-border-radius: 22px;
+background: linear-gradient(130deg, #1d4ed8 0%, #4338ca 54%, #0ea5e9 100%);
+border-radius: 24px;
 padding: 32px 36px;
 color: white;
-box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+box-shadow: 0 18px 36px rgba(37, 99, 235, 0.3);
 }
 
 .header-title {
@@ -42,20 +45,22 @@ gap: 12px;
 }
 
 .stat-card {
-background: white;
-border-radius: 16px;
+background: linear-gradient(160deg, #ffffff, #f9fbff);
+border-radius: 18px;
 padding: 18px 20px;
 display: flex;
 flex-direction: column;
 gap: 8px;
-box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
 border-top: 3px solid transparent;
-transition: transform 0.2s ease, box-shadow 0.2s ease;
+border: 1px solid rgba(148, 163, 184, 0.18);
+transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .stat-card:hover {
 transform: translateY(-2px);
-box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+border-color: rgba(99, 102, 241, 0.28);
 }
 
 .stat-blue    { border-top-color: #3b82f6; }
@@ -111,10 +116,11 @@ border-left: 4px solid #16a34a;
 }
 
 .section {
-background: white;
-border-radius: 18px;
+background: linear-gradient(165deg, #ffffff, #f8fbff);
+border-radius: 20px;
 padding: 26px 28px;
-box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+border: 1px solid rgba(148, 163, 184, 0.16);
 display: flex;
 flex-direction: column;
 gap: 20px;
@@ -170,9 +176,9 @@ gap: 14px;
 }
 
 .job-card {
-background: #fafafa;
-border: 1.5px solid #e5e7eb;
-border-radius: 12px;
+background: linear-gradient(160deg, #ffffff, #f8fafc);
+border: 1.5px solid #dde6f5;
+border-radius: 14px;
 padding: 16px 20px;
 display: flex;
 align-items: center;
@@ -182,8 +188,8 @@ transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .job-card:hover {
-border-color: #c7d2fe;
-box-shadow: 0 3px 12px rgba(99, 102, 241, 0.08);
+border-color: #a5b4fc;
+box-shadow: 0 12px 22px rgba(99, 102, 241, 0.14);
 }
 
 .job-main {
@@ -303,6 +309,50 @@ color: #b91c1c;
 cursor: pointer;
 transition: all 0.2s ease;
 white-space: nowrap;
+}
+
+.dashboard-wrapper .job-status {
+box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+
+.dashboard-wrapper .section-count,
+.dashboard-wrapper .applications-count {
+box-shadow: 0 6px 14px rgba(79, 70, 229, 0.14);
+}
+
+@media (max-width: 760px) {
+.dashboard-wrapper {
+padding: 24px 14px 56px;
+}
+
+.dashboard-header {
+padding: 24px 20px;
+border-radius: 18px;
+}
+
+.header-title {
+font-size: 1.55rem;
+}
+
+.section {
+padding: 18px 16px;
+border-radius: 16px;
+}
+
+.job-card {
+padding: 12px 14px;
+flex-direction: column;
+align-items: flex-start;
+}
+
+.job-side {
+width: 100%;
+align-items: flex-start;
+}
+
+.application-profile-row {
+grid-template-columns: 1fr;
+}
 }
 
 .delete-btn:hover:not(:disabled) {
@@ -828,14 +878,17 @@ font-weight: 800;
 
 body.dark-theme .dashboard-wrapper,
 :host-context(body.dark-theme) .dashboard-wrapper {
-background: linear-gradient(135deg, #081328 0%, #0a1730 45%, #0b1b35 100%);
+background:
+radial-gradient(980px 540px at 8% 0%, rgba(37, 99, 235, 0.22), transparent 62%),
+radial-gradient(860px 520px at 92% 8%, rgba(56, 189, 248, 0.16), transparent 64%),
+linear-gradient(180deg, #071224 0%, #091a30 58%, #071224 100%);
 }
 
 body.dark-theme .section,
 :host-context(body.dark-theme) .section {
-background: #0b1931;
-box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
-border: 1px solid #1d335f;
+background: linear-gradient(160deg, rgba(10, 25, 49, 0.94), rgba(7, 19, 38, 0.96));
+box-shadow: 0 18px 34px rgba(2, 6, 23, 0.5);
+border: 1px solid rgba(96, 165, 250, 0.24);
 }
 
 body.dark-theme .section-head,
@@ -946,8 +999,8 @@ color: #fde68a;
 
 body.dark-theme .dashboard-header,
 :host-context(body.dark-theme) .dashboard-header {
-background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 45%, #2563eb 100%);
-box-shadow: 0 10px 28px rgba(30, 64, 175, 0.35);
+background: linear-gradient(132deg, #1e3a8a 0%, #1d4ed8 50%, #0891b2 100%);
+box-shadow: 0 18px 38px rgba(30, 64, 175, 0.45);
 }
 
 body.dark-theme .header-subtitle,
@@ -958,9 +1011,9 @@ color: #dbeafe;
 
 body.dark-theme .stat-card,
 :host-context(body.dark-theme) .stat-card {
-background: #0a1a34;
-box-shadow: 0 8px 18px rgba(2, 6, 23, 0.3);
-border: 1px solid #1f3a69;
+background: linear-gradient(165deg, #0a1a34, #0a203f);
+box-shadow: 0 12px 24px rgba(2, 6, 23, 0.4);
+border: 1px solid rgba(96, 165, 250, 0.22);
 }
 
 body.dark-theme .stat-card:hover,
@@ -990,8 +1043,8 @@ body.dark-theme .job-card,
 :host-context(body.dark-theme) .job-card,
 body.dark-theme .created-job-block > .job-card,
 :host-context(body.dark-theme) .created-job-block > .job-card {
-background: #0a1a34;
-border-color: #1f3a69;
+background: linear-gradient(160deg, #0a1a34, #0b2241);
+border-color: rgba(96, 165, 250, 0.24);
 }
 
 body.dark-theme .job-card:hover,
