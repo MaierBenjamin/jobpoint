@@ -20,6 +20,7 @@ export class AllJobs implements OnInit {
   filterCategory = 'Alle';
   filterLocation = '';
   filterBudget = '';
+  filterTitle = '';
 
   categories = [
     'Alle',
@@ -75,13 +76,18 @@ export class AllJobs implements OnInit {
     if (
       (this.filterCategory === 'Alle' || !this.filterCategory) &&
       !this.filterLocation &&
-      !this.filterBudget
+      !this.filterBudget &&
+      !this.filterTitle
     ) {
       this.filteredJobs = this.sortUrgentFirst(this.jobs);
       return;
     }
 
     const result = this.jobs.filter(job => {
+      const title = this.filterTitle
+        ? job.title?.toLowerCase().includes(this.filterTitle.toLowerCase())
+        : true;
+
       const cat =
         this.filterCategory && this.filterCategory !== 'Alle'
           ? job.category === this.filterCategory
@@ -95,7 +101,7 @@ export class AllJobs implements OnInit {
         ? Number(job.budget) <= Number(this.filterBudget)
         : true;
 
-      return cat && loc && bud;
+      return title && cat && loc && bud;
     });
 
     this.filteredJobs = this.sortUrgentFirst(result);
@@ -105,6 +111,7 @@ export class AllJobs implements OnInit {
     this.filterCategory = 'Alle';
     this.filterLocation = '';
     this.filterBudget = '';
+    this.filterTitle = '';
     this.filter();
   }
 
