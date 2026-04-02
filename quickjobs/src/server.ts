@@ -6,11 +6,61 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { environment } from './environments/environment';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+
+app.use(express.json());
+
+/**
+ * ChatGPT API Proxy Endpoint
+ */
+app.post('/api/chat', async (req, res) => {
+  console.log('Chat API Request received:', req.body);
+
+  try {
+    const { messages } = req.body;
+
+    if (!messages || !Array.isArray(messages)) {
+      console.log('Invalid request: messages array required');
+      return res.status(400).json({ error: 'Invalid request: messages array required' });
+    }
+
+    console.log('Sending request to OpenAI with', messages.length, 'messages');
+
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${environment.openaiApiKey}`
+      },
+      body: JSON.stringify({
+        model: 'gpt-3.5-turbo',
+        messages: messages,
+        max_tokens: 150
+      })
+    });
+
+    console.log('OpenAI response status:', response.status);
+
+    if (!response.ok) {
+      const error = await response.json();
+      console.log('OpenAI error:', error);
+      return res.status(response.status).json(error);
+    }
+
+    const data = await response.json();
+    console.log('OpenAI response data:', JSON.stringify(data, null, 2));
+    console.log('OpenAI response received, sending back to client');
+    return res.json(data);
+  } catch (error) {
+    console.error('Chat API Error:', error);
+    return res.status(500).json({ error: 'Internal server error', details: error instanceof Error ? error.message : 'Unknown error' });
+  }
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.
