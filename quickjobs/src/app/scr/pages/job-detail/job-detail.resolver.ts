@@ -20,7 +20,6 @@ export const jobDetailResolver: ResolveFn<Job | null> = async (route) => {
     const job = await jobService.getJobById(id);
     if (!job) {
       console.warn(`[JobDetailResolver] Job nicht gefunden (ID=${id}).`);
-      // optional: Better UX to redirect to job list when job is missing
       router.navigate(['/jobs']).catch(() => undefined);
       return null;
     }

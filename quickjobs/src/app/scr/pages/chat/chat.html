@@ -1,17 +1,17 @@
 <div class="chat-shell">
   <header class="chat-header">
     <div class="title">
-      <div class="badge">🔥</div>
+      <div class="badge">🤖</div>
       <div>
-        <div class="h1">Chat</div>
-        <div class="sub">Raum: {{ chatRoomId }}</div>
+        <div class="h1">ChatGPT Agent</div>
+        <div class="sub">Kommuniziere mit deinem AI-Assistenten</div>
       </div>
     </div>
   </header>
 
   <main #scrollArea class="chat-body">
     <div *ngIf="isLoadingMessages" class="loading">
-      Lade Nachrichten...
+      Lade Chat...
     </div>
 
     <div
@@ -21,7 +21,7 @@
     >
       <div class="bubble">
         <div class="meta" *ngIf="!isMessageFromCurrentUser(message)">
-          {{ message.userDisplayName || 'User' }}
+          ChatGPT Agent
         </div>
 
         <div class="text">
@@ -31,7 +31,7 @@
     </div>
 
     <div *ngIf="!isLoadingMessages && chatMessages.length === 0" class="loading">
-      Noch keine Nachrichten vorhanden.
+      Starte eine Unterhaltung mit dem AI-Agent.
     </div>
   </main>
 
@@ -41,13 +41,14 @@
       (keydown)="handleMessageInputKeydown($event)"
       placeholder="Schreib eine Nachricht... (Enter = senden, Shift+Enter = neue Zeile)"
       rows="1"
+      [disabled]="isWaitingForResponse"
     ></textarea>
 
     <button
       (click)="sendMessage()"
-      [disabled]="!messageInputText.trim()"
+      [disabled]="!messageInputText.trim() || isWaitingForResponse"
     >
-      Senden
+      {{ isWaitingForResponse ? 'Warten...' : 'Senden' }}
     </button>
   </footer>
 </div>

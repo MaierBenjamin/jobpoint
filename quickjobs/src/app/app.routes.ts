@@ -3,6 +3,7 @@ import { authGuard } from './auth.guard';
 import { adminGuard } from './admin.guard';
 import { jobsResolver } from './scr/pages/all-jobs/jobs.resolver';
 import { jobDetailResolver } from './scr/pages/job-detail/job-detail.resolver';
+import { ChatResolver } from './scr/pages/chat/chat.resolver';
 
 export const routes: Routes = [
   {
@@ -27,6 +28,9 @@ export const routes: Routes = [
     path: 'chat/:roomId',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/chat/chat').then(m => m.Chat),
+    resolve: {
+      chatData: ChatResolver
+    }
   },
   {
   path: 'jobs',
