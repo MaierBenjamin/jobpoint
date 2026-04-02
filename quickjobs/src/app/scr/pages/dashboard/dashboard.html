@@ -1,4 +1,4 @@
-<div class="dashboard-wrapper">
+﻿<div class="dashboard-wrapper">
 	<div class="dashboard-container">
 
 		<div class="dashboard-header">
@@ -129,7 +129,7 @@
 							</ng-template>
 							<div class="completion-hint" *ngIf="job.paymentStatus === 'confirmed'">
 								Wenn der Job abgeschlossen ist, melde dich per E-Mail oder Telefon.
-								<div><strong>E-Mail:</strong> quickjobs.ch@gmail.com</div>
+								<div><strong>E-Mail:</strong> jobpoint.ch@gmail.com</div>
 								<div><strong>Telefon:</strong> +41 79 000 00 00</div>
 							</div>
 						</div>
@@ -151,6 +151,10 @@
 								<div class="application-card" *ngFor="let application of getVisibleApplications(job)">
 									<div class="application-top-row">
 										<div class="application-name-row">
+											<div class="application-avatar" [class.fallback]="!getApplicantAvatarUrl(application)">
+												<img *ngIf="getApplicantAvatarUrl(application)" [src]="getApplicantAvatarUrl(application)" alt="Profilbild" loading="lazy" />
+												<span *ngIf="!getApplicantAvatarUrl(application)">{{ getApplicantInitials(application) }}</span>
+											</div>
 											<div class="application-name">{{ application.applicantName }}</div>
 											<span class="applicant-rating" *ngIf="getApplicantRating(application.applicantId)?.ratingCount">
 												⭐ {{ getApplicantRating(application.applicantId)?.avgRating | number:'1.1-1' }}

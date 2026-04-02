@@ -1,9 +1,9 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+﻿import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  private readonly storageKey = 'quickjobs-theme';
+  private readonly storageKey = 'Jobpoint-theme';
   private readonly darkMode = signal(false);
   readonly isDarkMode = this.darkMode.asReadonly();
 

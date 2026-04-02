@@ -15,7 +15,17 @@
 			<div class="desc-label">Benötigte Qualifikationen</div>
 			<div class="desc-content">{{ job.qualifications }}</div>
 		</div>
+		<div class="service-needed-box" *ngIf="job.serviceNeededAt">
+			<div class="service-needed-label">Gewünschter Zeitpunkt</div>
+			<div class="service-needed-value">{{ job.serviceNeededAt }}</div>
+		</div>
 		<div class="job-meta-bottom">
+			<span *ngIf="job.createdByName || job.createdByIsCompany !== undefined" class="employer-info">
+				Auftraggeber: {{ job.createdByName || 'Unbekannt' }}
+				<span class="employer-type" [ngClass]="job.createdByIsCompany ? 'company' : 'private'">
+					{{ job.createdByIsCompany ? 'Firma' : 'Privat' }}
+				</span>
+			</span>
 			<span>Erstellt am: {{ job.createdAt?.toDate ? (job.createdAt.toDate() | date:'dd.MM.yyyy HH:mm') : (job.createdAt | date:'dd.MM.yyyy HH:mm') }}</span>
 		</div>
 		<div *ngIf="statusHint" class="status-hint">{{ statusHint }}</div>
@@ -38,8 +48,8 @@
 				placeholder="Warum bist du geeignet für diesen Job?"
 			></textarea>
 			<div class="motivation-meta">{{ motivation.length }} / 1200</div>
-			<button class="apply-btn" (click)="applyForJob()">
-				Bewerbung absenden
+			<button class="apply-btn" (click)="applyForJob()" [disabled]="submittingApplication">
+				{{ submittingApplication ? 'Wird gesendet...' : 'Bewerbung absenden' }}
 			</button>
 		</div>
 

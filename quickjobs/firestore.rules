@@ -1,0 +1,138 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    function jobDoc(jobId) {
+      return get(/databases/$(database)/documents/jobs/$(jobId));
+    }
+
+    function isJobOwner(jobId) {
+      return signedIn() && jobDoc(jobId).data.createdBy == request.auth.uid;
+    }
+
+    function validUserCreate(userId) {
+      return isSelf(userId)
+        && request.resource.data.firstName is string
+        && request.resource.data.lastName is string
+        && request.resource.data.email is string
+        && request.resource.data.phone is string
+        && request.resource.data.age is number
+        && request.resource.data.qualifications is string
+        && request.resource.data.aboutMe is string
+        && request.resource.data.isCompany is bool
+        && request.resource.data.isAdmin == false
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    // For updates we allow flexible fields, but base types must remain valid
+    // when these fields are set.
+    function validUserUpdateTypes() {
+      return
+        (!('firstName' in request.resource.data) || request.resource.data.firstName is string) &&
+        (!('lastName' in request.resource.data) || request.resource.data.lastName is string) &&
+        (!('email' in request.resource.data) || request.resource.data.email is string) &&
+        (!('phone' in request.resource.data) || request.resource.data.phone is string) &&
+        (!('age' in request.resource.data) || request.resource.data.age is number) &&
+        (!('qualifications' in request.resource.data) || request.resource.data.qualifications is string) &&
+        (!('aboutMe' in request.resource.data) || request.resource.data.aboutMe is string) &&
+        (!('isCompany' in request.resource.data) || request.resource.data.isCompany is bool);
+    }
+
+    match /chatRooms/{roomId}/messages/{messageId} {
+      allow read, create: if signedIn();
+    }
+
+    match /users/{userId} {
+      allow create: if validUserCreate(userId);
+      allow read: if isSelf(userId) || isAdmin();
+      allow update: if (isSelf(userId) || isAdmin()) && validUserUpdateTypes();
+      allow delete: if isSelf(userId) || isAdmin();
+
+      match /activeJobs/{jobId} {
+        allow read: if isSelf(userId) || isAdmin();
+        allow write: if isSelf(userId)
+          || isAdmin()
+          || (
+            signedIn()
+            && isJobOwner(jobId)
+            && jobDoc(jobId).data.assignedTo == userId
+            && jobDoc(jobId).data.status == 'assigned'
+          );
+      }
+
+      match /pastJobs/{jobId} {
+        allow read, write: if isSelf(userId) || isAdmin();
+      }
+
+      match /notifications/{notificationId} {
+        allow read, update, delete: if isSelf(userId) || isAdmin();
+        allow create: if isSelf(userId)
+          || isAdmin()
+          || (
+            signedIn()
+            && request.resource.data.type in ['application:new', 'application:assigned', 'application:selected']
+            && request.resource.data.read == false
+            && request.resource.data.title is string
+            && request.resource.data.message is string
+            && request.resource.data.createdAt is timestamp
+          );
+      }
+    }
+
+    match /jobs/{jobId} {
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow read: if true;
+      allow update, delete: if (signedIn() && resource.data.createdBy == request.auth.uid) || isAdmin();
+
+      match /applications/{applicationId} {
+        allow read: if signedIn()
+          && (
+            isAdmin()
+            || isJobOwner(jobId)
+            || resource.data.applicantId == request.auth.uid
+          );
+
+        allow create: if signedIn()
+          && request.resource.data.applicantId == request.auth.uid
+          && request.resource.data.jobId == jobId
+          && jobDoc(jobId).data.status == 'open'
+          && jobDoc(jobId).data.createdBy != request.auth.uid
+          && request.resource.data.applicantName is string
+          && request.resource.data.applicantEmail is string
+          && (!('applicantPhone' in request.resource.data) || request.resource.data.applicantPhone is string)
+          && (!('applicantAge' in request.resource.data) || request.resource.data.applicantAge is number)
+          && (!('applicantQualifications' in request.resource.data) || request.resource.data.applicantQualifications is string)
+          && (!('applicantAboutMe' in request.resource.data) || request.resource.data.applicantAboutMe is string)
+          && request.resource.data.motivation is string
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt is timestamp;
+
+        allow update: if signedIn()
+          && (isAdmin() || isJobOwner(jobId))
+          && resource.data.jobId == jobId
+          && request.resource.data.applicantId == resource.data.applicantId
+          && request.resource.data.jobId == resource.data.jobId;
+
+        allow delete: if signedIn()
+          && (
+            isAdmin()
+            || isJobOwner(jobId)
+            || resource.data.applicantId == request.auth.uid
+          );
+      }
+    }
+  }
+}

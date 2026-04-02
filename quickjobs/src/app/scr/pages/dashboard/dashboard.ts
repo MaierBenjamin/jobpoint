@@ -394,4 +394,22 @@ export class Dashboard implements OnInit {
   getApplicantRating(applicantId: string): { avgRating?: number; ratingCount?: number } | null {
     return this.applicantProfiles()[applicantId] ?? null;
   }
+
+  getApplicantAvatarUrl(application: JobApplication): string {
+    return (application.applicantProfileImageUrl || '').trim();
+  }
+
+  getApplicantInitials(application: JobApplication): string {
+    const source = (application.applicantName || '').trim();
+    if (!source) {
+      return '?';
+    }
+
+    const parts = source.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) {
+      return parts[0].slice(0, 1).toUpperCase();
+    }
+
+    return (parts[0].slice(0, 1) + parts[1].slice(0, 1)).toUpperCase();
+  }
 }

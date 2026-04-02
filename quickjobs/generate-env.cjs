@@ -1,4 +1,4 @@
-try {
+﻿try {
   require("dotenv").config();
 } catch {
   // dotenv is optional – in CI, env vars come from GitHub Secrets
@@ -49,7 +49,7 @@ const content = `export const environment = {
     serviceId: "${process.env.EMAILJS_SERVICE_ID || ''}",
     templateId: "${process.env.EMAILJS_TEMPLATE_ID || ''}",
     publicKey: "${process.env.EMAILJS_PUBLIC_KEY || ''}",
-    recipientEmail: "${process.env.EMAILJS_RECIPIENT_EMAIL || 'quickjobs.ch@gmail.com'}"
+    recipientEmail: "${process.env.EMAILJS_RECIPIENT_EMAIL || 'jobpoint.ch@gmail.com'}"
   }
 };
 `;

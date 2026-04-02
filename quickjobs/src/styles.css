@@ -4,6 +4,22 @@
   min-height: 100vh;
 }
 
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+app-root {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
 body {
     font-family: Arial, Helvetica, sans-serif;
     margin: 0;
@@ -492,4 +508,339 @@ body.dark-theme .dashboard-wrapper .stat-value {
   background: #0f172a !important;
   color: #e5e7eb !important;
   border-color: #334155 !important;
+}
+
+/* Enhanced dark theme: unified tokens, depth, and contrast */
+body.dark-theme {
+  --dm-bg-0: #030712;
+  --dm-bg-1: #0b1220;
+  --dm-bg-2: #111a2e;
+  --dm-surface-1: rgba(15, 23, 42, 0.86);
+  --dm-surface-2: rgba(17, 27, 48, 0.92);
+  --dm-surface-3: #101a30;
+  --dm-border-soft: rgba(148, 163, 184, 0.2);
+  --dm-border-strong: rgba(148, 163, 184, 0.34);
+  --dm-text-1: #f8fbff;
+  --dm-text-2: #d5deee;
+  --dm-text-3: #94a3b8;
+  --dm-accent-1: #5b7cff;
+  --dm-accent-2: #22d3ee;
+  --dm-success: #34d399;
+  --dm-warning: #fbbf24;
+  --dm-danger: #f87171;
+  --dm-shadow-soft: 0 10px 26px rgba(2, 6, 23, 0.46);
+  --dm-shadow-strong: 0 20px 48px rgba(2, 6, 23, 0.56);
+
+  background:
+    radial-gradient(1200px 700px at 8% -12%, rgba(59, 130, 246, 0.2), transparent 62%),
+    radial-gradient(980px 640px at 96% 0%, rgba(34, 211, 238, 0.1), transparent 66%),
+    linear-gradient(180deg, var(--dm-bg-0) 0%, var(--dm-bg-1) 48%, var(--dm-bg-2) 100%) !important;
+  color: var(--dm-text-2) !important;
+}
+
+body.dark-theme .home,
+body.dark-theme .jobs-wrapper,
+body.dark-theme .job-create-wrapper,
+body.dark-theme .job-detail-wrapper,
+body.dark-theme .checkout-page,
+body.dark-theme .register-wrap,
+body.dark-theme .kontakt-page,
+body.dark-theme .about-page,
+body.dark-theme .settings-wrapper,
+body.dark-theme .dashboard-wrapper,
+body.dark-theme .admin-dashboard {
+  background:
+    radial-gradient(1150px 660px at 12% -14%, rgba(59, 130, 246, 0.2), transparent 64%),
+    radial-gradient(980px 620px at 96% 8%, rgba(34, 211, 238, 0.1), transparent 68%),
+    linear-gradient(180deg, var(--dm-bg-0) 0%, var(--dm-bg-1) 52%, var(--dm-bg-2) 100%) !important;
+}
+
+body.dark-theme .hero,
+body.dark-theme .jobs-card,
+body.dark-theme .job-create-card,
+body.dark-theme .job-detail-card,
+body.dark-theme .checkout-card,
+body.dark-theme .register-card,
+body.dark-theme .settings-card,
+body.dark-theme .tab-content,
+body.dark-theme .tab-navigation,
+body.dark-theme .section,
+body.dark-theme .hero-card,
+body.dark-theme .stat,
+body.dark-theme .job-card,
+body.dark-theme .application-box,
+body.dark-theme .job-description,
+body.dark-theme .summary-item,
+body.dark-theme .placeholder-box,
+body.dark-theme .theme-section,
+body.dark-theme .team-card,
+body.dark-theme .company-text,
+body.dark-theme .company-box,
+body.dark-theme .highlight,
+body.dark-theme .info-card,
+body.dark-theme .form-card,
+body.dark-theme .review-card,
+body.dark-theme .carousel,
+body.dark-theme .card,
+body.dark-theme .payment-card,
+body.dark-theme .applications-panel,
+body.dark-theme .payment-status-panel,
+body.dark-theme .application-card,
+body.dark-theme .created-job-block,
+body.dark-theme .modal,
+body.dark-theme .contact-info,
+body.dark-theme .detail-group,
+body.dark-theme .search-container,
+body.dark-theme .jobs-table,
+body.dark-theme .users-table {
+  background: linear-gradient(160deg, var(--dm-surface-1), var(--dm-surface-2)) !important;
+  color: var(--dm-text-2) !important;
+  border-color: var(--dm-border-soft) !important;
+  box-shadow: var(--dm-shadow-soft) !important;
+  backdrop-filter: blur(8px);
+}
+
+body.dark-theme .headline,
+body.dark-theme .head h1,
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme .section__title,
+body.dark-theme .job-title,
+body.dark-theme .card__title,
+body.dark-theme .application-name,
+body.dark-theme .title,
+body.dark-theme .h1,
+body.dark-theme .theme-title,
+body.dark-theme .modal-header h2,
+body.dark-theme .jobs-table th,
+body.dark-theme .users-table th,
+body.dark-theme .section-head h2,
+body.dark-theme .brand,
+body.dark-theme .brand__badge {
+  color: var(--dm-text-1) !important;
+}
+
+body.dark-theme .subtitle,
+body.dark-theme .sub,
+body.dark-theme .subline,
+body.dark-theme .head p,
+body.dark-theme .section__subtext,
+body.dark-theme .section-head p,
+body.dark-theme .job-meta,
+body.dark-theme .job-meta-bottom,
+body.dark-theme .detail-row,
+body.dark-theme .application-hint,
+body.dark-theme .applications-title,
+body.dark-theme .applications-loading,
+body.dark-theme .applications-empty,
+body.dark-theme .no-jobs,
+body.dark-theme .empty-state,
+body.dark-theme .copy,
+body.dark-theme .field label,
+body.dark-theme .form-row label,
+body.dark-theme .detail-group label,
+body.dark-theme .desc-content,
+body.dark-theme .company-text p,
+body.dark-theme .company-box li,
+body.dark-theme .info-card p,
+body.dark-theme .info-card li,
+body.dark-theme .hero p,
+body.dark-theme .section-header p,
+body.dark-theme .header-subtitle,
+body.dark-theme .form-group label,
+body.dark-theme .panel-label {
+  color: var(--dm-text-3) !important;
+}
+
+body.dark-theme .nav {
+  background: rgba(7, 13, 27, 0.78) !important;
+  border-bottom-color: var(--dm-border-soft) !important;
+  backdrop-filter: blur(18px);
+}
+
+body.dark-theme .brand__badge {
+  border-color: var(--dm-border-soft) !important;
+  background: linear-gradient(135deg, rgba(91, 124, 255, 0.34), rgba(34, 211, 238, 0.22)) !important;
+}
+
+body.dark-theme .links {
+  background: rgba(8, 16, 34, 0.84) !important;
+  border-color: var(--dm-border-soft) !important;
+}
+
+body.dark-theme .link {
+  color: var(--dm-text-2) !important;
+}
+
+body.dark-theme .link:hover {
+  background: rgba(91, 124, 255, 0.18) !important;
+  color: var(--dm-text-1) !important;
+}
+
+body.dark-theme .link.is-active {
+  background: linear-gradient(135deg, rgba(91, 124, 255, 0.3), rgba(67, 97, 238, 0.24)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.38);
+  color: #e7edff !important;
+}
+
+body.dark-theme .avatar,
+body.dark-theme .logout-btn,
+body.dark-theme .btn--ghost,
+body.dark-theme .btn-secondary,
+body.dark-theme .clear-btn {
+  background: linear-gradient(160deg, rgba(17, 27, 48, 0.88), rgba(15, 23, 42, 0.96)) !important;
+  border-color: var(--dm-border-soft) !important;
+  color: var(--dm-text-2) !important;
+}
+
+body.dark-theme .logout-btn:hover,
+body.dark-theme .btn--ghost:hover,
+body.dark-theme .btn-secondary:hover,
+body.dark-theme .clear-btn:hover {
+  border-color: var(--dm-border-strong) !important;
+  background: linear-gradient(160deg, rgba(30, 43, 74, 0.94), rgba(17, 27, 48, 0.98)) !important;
+}
+
+body.dark-theme .btn--primary,
+body.dark-theme .submit,
+body.dark-theme .submit-btn,
+body.dark-theme .apply-btn,
+body.dark-theme .assign-btn,
+body.dark-theme .btn-primary {
+  background: linear-gradient(135deg, var(--dm-accent-1) 0%, #4f46e5 52%, #4338ca 100%) !important;
+  color: #f8fbff !important;
+  border: 1px solid rgba(129, 140, 248, 0.34);
+  box-shadow: 0 12px 28px rgba(67, 97, 238, 0.34) !important;
+}
+
+body.dark-theme .btn--primary:hover,
+body.dark-theme .submit:hover,
+body.dark-theme .submit-btn:hover,
+body.dark-theme .apply-btn:hover,
+body.dark-theme .assign-btn:hover,
+body.dark-theme .btn-primary:hover {
+  box-shadow: 0 16px 34px rgba(67, 97, 238, 0.42) !important;
+  filter: brightness(1.06);
+}
+
+body.dark-theme .badge,
+body.dark-theme .job-category,
+body.dark-theme .filter-chip,
+body.dark-theme .section-count,
+body.dark-theme .applications-count,
+body.dark-theme .admin-badge,
+body.dark-theme .user-badge,
+body.dark-theme .mock__pill {
+  background: linear-gradient(135deg, rgba(91, 124, 255, 0.24), rgba(56, 189, 248, 0.2)) !important;
+  border-color: rgba(96, 165, 250, 0.36) !important;
+  color: #dbeafe !important;
+}
+
+body.dark-theme .state.success,
+body.dark-theme .applied-msg,
+body.dark-theme .alert-success,
+body.dark-theme .ok {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #9ef4cd !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+
+body.dark-theme .state.error,
+body.dark-theme .err,
+body.dark-theme .err-inline,
+body.dark-theme .alert-error,
+body.dark-theme .error {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #fecaca !important;
+  border-color: rgba(248, 113, 113, 0.34) !important;
+}
+
+body.dark-theme .status-hint,
+body.dark-theme .contact-release.muted,
+body.dark-theme .application-contact.locked,
+body.dark-theme .job-closed-msg {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.34) !important;
+  color: #fde68a !important;
+}
+
+body.dark-theme input,
+body.dark-theme textarea,
+body.dark-theme select,
+body.dark-theme .form-group input,
+body.dark-theme .field input,
+body.dark-theme .motivation-input,
+body.dark-theme .chat-input textarea,
+body.dark-theme .search-input,
+body.dark-theme .filter-bar input,
+body.dark-theme .filter-bar select,
+body.dark-theme .form-row input,
+body.dark-theme .form-row textarea,
+body.dark-theme .form-row select {
+  background: rgba(4, 10, 24, 0.82) !important;
+  color: var(--dm-text-2) !important;
+  border-color: rgba(100, 116, 139, 0.42) !important;
+}
+
+body.dark-theme input::placeholder,
+body.dark-theme textarea::placeholder,
+body.dark-theme .search-input::placeholder,
+body.dark-theme .chat-input textarea::placeholder {
+  color: rgba(148, 163, 184, 0.7) !important;
+}
+
+body.dark-theme input:focus,
+body.dark-theme textarea:focus,
+body.dark-theme select:focus,
+body.dark-theme .form-group input:focus,
+body.dark-theme .field input:focus,
+body.dark-theme .motivation-input:focus,
+body.dark-theme .chat-input textarea:focus,
+body.dark-theme .search-input:focus,
+body.dark-theme .filter-bar input:focus,
+body.dark-theme .filter-bar select:focus,
+body.dark-theme .form-row input:focus,
+body.dark-theme .form-row textarea:focus,
+body.dark-theme .form-row select:focus {
+  border-color: rgba(96, 165, 250, 0.78) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24) !important;
+}
+
+body.dark-theme .jobs-table thead,
+body.dark-theme .users-table thead {
+  background: rgba(8, 16, 33, 0.9) !important;
+}
+
+body.dark-theme .jobs-table tr:hover,
+body.dark-theme .users-table tr:hover {
+  background: rgba(30, 43, 74, 0.5) !important;
+}
+
+body.dark-theme .dashboard-header,
+body.dark-theme .admin-header,
+body.dark-theme .modal-header,
+body.dark-theme .job-card-header {
+  background: linear-gradient(135deg, #3148b8 0%, #3f36a8 52%, #1f2a58 100%) !important;
+  box-shadow: var(--dm-shadow-strong) !important;
+}
+
+body.dark-theme .app-footer {
+  background: rgba(4, 10, 24, 0.9) !important;
+  border-top-color: var(--dm-border-soft) !important;
+  color: var(--dm-text-3) !important;
+}
+
+body.dark-theme .footer-links a,
+body.dark-theme .copy {
+  color: var(--dm-text-3) !important;
+}
+
+body.dark-theme .footer-links a:hover {
+  color: var(--dm-text-1) !important;
+}
+
+body.dark-theme ::selection {
+  background: rgba(96, 165, 250, 0.34);
+  color: #f8fbff;
 }

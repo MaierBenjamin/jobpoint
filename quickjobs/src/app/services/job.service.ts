@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import {
   addDoc,
   collection,
@@ -17,7 +17,9 @@ import {
   where,
 } from 'firebase/firestore';
 import { FirebaseError } from 'firebase/app';
+import emailjs from '@emailjs/browser';
 import { getFirebaseDb } from '../firebase';
+import { environment } from '../../environments/environment';
 
 export interface JobRating {
   points: number;
@@ -30,6 +32,7 @@ export interface Job {
   id?: string;
   title: string;
   description: string;
+  serviceNeededAt?: string;
   qualifications?: string;
   category: string;
   location: string;
@@ -37,6 +40,8 @@ export interface Job {
   status: string;
   createdAt?: any;
   createdBy?: string;
+  createdByName?: string;
+  createdByIsCompany?: boolean;
   assignedTo?: string;
   assignedApplicantName?: string;
   assignedAt?: any;
@@ -49,6 +54,8 @@ export interface Job {
   ratedByEmployee?: boolean;
   employerRating?: JobRating;
   employeeRating?: JobRating;
+  isUrgent?: boolean;
+  urgentFeeChf?: number;
 }
 
 export interface JobApplication {
@@ -58,6 +65,7 @@ export interface JobApplication {
   applicantName: string;
   applicantEmail: string;
   applicantPhone?: string;
+  applicantProfileImageUrl?: string;
   applicantAge?: number;
   applicantQualifications?: string;
   applicantAboutMe?: string;
@@ -72,6 +80,7 @@ type UserProfileData = {
   lastName?: string;
   email?: string;
   phone?: string;
+  profileImageUrl?: string;
   age?: number;
   qualifications?: string;
   aboutMe?: string;
@@ -118,6 +127,69 @@ export class JobService {
       read: false,
       createdAt: serverTimestamp(),
     });
+  }
+
+  private async sendNewApplicationEmail(
+    job: Job,
+    applicant: {
+      applicantName: string;
+      applicantEmail: string;
+      applicantPhone?: string;
+      applicantProfileImageUrl?: string;
+      applicantAge?: number;
+      applicantQualifications?: string;
+      applicantAboutMe?: string;
+      motivation: string;
+      createdAtText: string;
+    },
+  ): Promise<void> {
+    if (!job.createdBy) {
+      return;
+    }
+
+    const ownerProfile = await this.getUserProfile(job.createdBy);
+    const toEmail = String(ownerProfile.email || '').trim();
+
+    if (!toEmail) {
+      return;
+    }
+
+    const cfg = environment.contact;
+    const safe = (value?: string | number) => String(value ?? '').trim() || '-';
+
+    const message = [
+      `Neue Bewerbung für: ${safe(job.title)}`,
+      '',
+      'Bewerber-Infos (wie im Dashboard sichtbar):',
+      `Name: ${safe(applicant.applicantName)}`,
+      `Profilbild: ${safe(applicant.applicantProfileImageUrl)}`,
+      `Alter: ${safe(applicant.applicantAge)}`,
+      `Qualifikationen: ${safe(applicant.applicantQualifications)}`,
+      `Über mich: ${safe(applicant.applicantAboutMe)}`,
+      `Motivationsschreiben: ${safe(applicant.motivation)}`,
+      `Eingegangen am: ${safe(applicant.createdAtText)}`,
+    ].join('\n');
+
+    await emailjs.send(
+      cfg.serviceId,
+      cfg.templateId,
+      {
+        to_email: toEmail,
+        from_name: 'Jobpoint Bewerbung',
+        from_email: cfg.recipientEmail || 'no-reply@jobpoint.local',
+        reply_to: cfg.recipientEmail || 'no-reply@jobpoint.local',
+        subject: `Neue Bewerbung: ${safe(job.title)}`,
+        name: applicant.applicantName,
+        message,
+        time: applicant.createdAtText,
+      },
+      {
+        publicKey: cfg.publicKey,
+        limitRate: {
+          throttle: 1000,
+        },
+      },
+    );
   }
 
   async getAllJobs(): Promise<Job[]> {
@@ -215,6 +287,7 @@ export class JobService {
       displayName?: string | null;
       email?: string | null;
       phone?: string | null;
+      photoURL?: string | null;
     },
   ): Promise<void> {
     if (!job.id) {
@@ -230,6 +303,7 @@ export class JobService {
     const applicantName = fullName || fallbackProfile.displayName?.trim() || 'Unbekannt';
     const applicantEmail = (profile.email || fallbackProfile.email || '').trim();
     const applicantPhone = (profile.phone || fallbackProfile.phone || '').trim();
+    const applicantProfileImageUrl = (profile.profileImageUrl || fallbackProfile.photoURL || '').trim();
     const applicantAge = profile.age;
     const applicantQualifications = (profile.qualifications || '').trim();
     const applicantAboutMe = (profile.aboutMe || '').trim();
@@ -241,6 +315,7 @@ export class JobService {
         applicantName,
         applicantEmail,
         applicantPhone,
+        applicantProfileImageUrl,
         applicantAge,
         applicantQualifications,
         applicantAboutMe,
@@ -268,6 +343,18 @@ export class JobService {
 
       throw e;
     }
+
+    this.sendNewApplicationEmail(job, {
+      applicantName,
+      applicantEmail,
+      applicantPhone,
+      applicantProfileImageUrl,
+      applicantAge,
+      applicantQualifications,
+      applicantAboutMe,
+      motivation: motivation.trim(),
+      createdAtText: new Date().toLocaleString('de-CH'),
+    }).catch(() => undefined);
 
     if (job.createdBy) {
       this.createUserNotification(

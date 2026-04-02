@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+﻿import { Component, signal } from '@angular/core';
 import { AuthStateService } from './auth-state.service';
 import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './scr/components/navbar/navbar';
@@ -14,7 +14,7 @@ import { ThemeService } from './theme.service';
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('quickjobs');
+  protected readonly title = signal('Jobpoint');
   constructor(
     public auth: AuthStateService,
     private themeService: ThemeService

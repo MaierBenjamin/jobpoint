@@ -1,7 +1,41 @@
 <div class="settings-wrapper">
 	<div class="settings-card">
 		<div class="headline">Einstellungen</div>
+		<p style="text-align: center;">Vergesse nicht nach jeder Änderung, ganz unten auf "Speichern" zu klicken.</p>
 		<form (ngSubmit)="saveSettings()" #settingsForm="ngForm">
+			<div class="profile-image-section">
+				<div class="profile-image-preview-wrap">
+					<img
+						class="profile-image-preview"
+						[src]="profileImagePreviewUrl || getProfileFallbackAvatarUrl()"
+						[alt]="(user.firstName + ' ' + user.lastName).trim() || 'Profilbild'"
+					/>
+				</div>
+				<div class="profile-image-meta">
+					<div class="profile-image-title">Profilbild</div>
+					<div class="profile-image-subtitle">Lade ein klares Profilbild hoch (max. 4 MB).</div>
+					<div class="upload-actions">
+						<label class="upload-btn" for="profileImageInput">Bild auswählen</label>
+						<button
+							type="button"
+							class="upload-btn upload-btn--danger"
+							(click)="removeProfileImage()"
+							[disabled]="!canRemoveProfileImage() || loading"
+						>
+							Profilbild entfernen
+						</button>
+					</div>
+					<input
+						id="profileImageInput"
+						type="file"
+						accept="image/*"
+						(change)="onProfileImageSelected($event)"
+					/>
+					<div *ngIf="profileImageUploading" class="upload-status">Profilbild wird hochgeladen...</div>
+					<div *ngIf="profileImageError" class="error profile-image-error">{{ profileImageError }}</div>
+				</div>
+			</div>
+
 			<div class="theme-section">
 				<div class="theme-labels">
 					<div class="theme-title">Design</div>
@@ -49,6 +83,20 @@
 					</label>
 				</div>
 			</div>
+			<div class="form-row single-row" *ngIf="user.isCompany">
+				<div class="form-group full-width">
+					<label for="companyName">Unternehmensname</label>
+					<input
+						id="companyName"
+						name="companyName"
+						type="text"
+						[(ngModel)]="user.companyName"
+						maxlength="120"
+						autocomplete="organization"
+						placeholder="z.B. Musterbau GmbH"
+					/>
+				</div>
+			</div>
 			<div class="form-row single-row">
 				<div class="form-group full-width">
 					<label for="qualifications">Qualifikationen</label>
@@ -60,6 +108,41 @@
 					<label for="aboutMe">Über mich / Erfahrung</label>
 					<textarea id="aboutMe" name="aboutMe" rows="4" [(ngModel)]="user.aboutMe" maxlength="1000"></textarea>
 				</div>
+			</div>
+			<div class="documents-section">
+				<div class="documents-head">
+					<div class="documents-title">Dokumente</div>
+					<div class="documents-subtitle">Lebenslauf, Zertifikate usw. (max. 8 gespeichert, je max. 5 MB)</div>
+				</div>
+
+				<label class="upload-btn" for="documentsInputSettings">Dokumente hinzufügen</label>
+				<input
+					id="documentsInputSettings"
+					type="file"
+					multiple
+					accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+					(change)="onDocumentsSelected($event)"
+				/>
+
+				<div *ngIf="documents.length > 0" class="documents-list">
+					<div class="document-item" *ngFor="let item of documents; let i = index">
+						<a class="document-link" [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.name }}</a>
+						<span class="document-size">{{ (item.size / 1024 / 1024) | number:'1.1-1' }} MB</span>
+						<button type="button" class="doc-remove-btn" (click)="removeStoredDocument(i)">Entfernen</button>
+					</div>
+				</div>
+
+				<div *ngIf="pendingDocumentFiles.length > 0" class="documents-list documents-list--pending">
+					<div class="document-item" *ngFor="let file of pendingDocumentFiles; let i = index">
+						<span class="document-link">{{ file.name }}</span>
+						<span class="document-size">{{ (file.size / 1024 / 1024) | number:'1.1-1' }} MB</span>
+						<button type="button" class="doc-remove-btn" (click)="removePendingDocument(i)">Entfernen</button>
+					</div>
+					<div class="documents-total">Neue Uploads: {{ (getPendingDocumentsTotalSize() / 1024 / 1024) | number:'1.1-1' }} MB</div>
+				</div>
+
+				<div *ngIf="documentUploading" class="upload-status">Dokumente werden hochgeladen...</div>
+				<div *ngIf="documentError" class="error document-error">{{ documentError }}</div>
 			</div>
 			<div class="form-row">
 				<div class="form-group">

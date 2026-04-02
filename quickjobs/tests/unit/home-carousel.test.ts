@@ -1,4 +1,5 @@
 describe('HomeComponent carosel logic', () => {
+  const ONE_HOUR_MS = 60 * 60 * 1000;
   const cards = [
     { title: 'Haushaltshilfe gesucht' },
     { title: 'Gartenarbeit am Wochenende' },
@@ -19,6 +20,14 @@ describe('HomeComponent carosel logic', () => {
     const leftIndex = (centerIndex - 1 + cards.length) % cards.length;
     const rightIndex = (centerIndex + 1) % cards.length;
     return [cards[leftIndex], cards[centerIndex], cards[rightIndex]];
+  }
+
+  function isRecent(createdAtMs: number, nowMs: number, maxAgeHours = 24): boolean {
+    if (!createdAtMs) {
+      return false;
+    }
+
+    return nowMs - createdAtMs <= maxAgeHours * ONE_HOUR_MS;
   }
 
   describe('prev()', () => {
@@ -77,6 +86,22 @@ describe('HomeComponent carosel logic', () => {
     
       const result = smallDeck.length <= 3 ? smallDeck : [];
       expect(result).toHaveLength(2);
+    });
+  });
+
+  describe('neu-filter', () => {
+    it('markiert jobs innerhalb der letzten 24 stunden als neu', () => {
+      const now = new Date('2026-04-02T12:00:00Z').getTime();
+      const createdAt = now - 23 * ONE_HOUR_MS;
+
+      expect(isRecent(createdAt, now)).toBe(true);
+    });
+
+    it('markiert jobs aelter als 24 stunden nicht als neu', () => {
+      const now = new Date('2026-04-02T12:00:00Z').getTime();
+      const createdAt = now - 25 * ONE_HOUR_MS;
+
+      expect(isRecent(createdAt, now)).toBe(false);
     });
   });
 });

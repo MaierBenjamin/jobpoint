@@ -13,6 +13,8 @@
 	padding: 38px 32px 32px 32px;
 	max-width: 540px;
 	width: 100%;
+	box-sizing: border-box;
+	min-width: 0;
 	margin: 0 0;
 	display: flex;
 	flex-direction: column;
@@ -77,10 +79,56 @@
 .desc-content {
 	white-space: pre-line;
 }
+.service-needed-box {
+	margin-top: 6px;
+	background: #eef2ff;
+	border: 1px solid #c7d2fe;
+	border-radius: 12px;
+	padding: 12px 14px;
+}
+.service-needed-label {
+	font-weight: 700;
+	font-size: 0.9rem;
+	color: #4338ca;
+	margin-bottom: 4px;
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+}
+.service-needed-value {
+	color: #1e293b;
+	font-size: 1rem;
+	line-height: 1.5;
+	white-space: pre-line;
+}
 .job-meta-bottom {
 	margin-top: 18px;
 	color: #64748b;
 	font-size: 0.97rem;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.employer-info {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: #334155;
+}
+.employer-type {
+	border-radius: 999px;
+	padding: 2px 8px;
+	font-size: 0.76rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.3px;
+}
+.employer-type.company {
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+.employer-type.private {
+	background: #ecfeff;
+	color: #0f766e;
 }
 .status-hint {
 	margin-top: 8px;
@@ -98,6 +146,8 @@
 	border: 1px solid #c7d2fe;
 	border-radius: 14px;
 	padding: 16px;
+	box-sizing: border-box;
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
@@ -115,6 +165,8 @@
 }
 .motivation-input {
 	width: 100%;
+	display: block;
+	box-sizing: border-box;
 	resize: vertical;
 	min-height: 120px;
 	padding: 12px;
@@ -188,6 +240,177 @@
 	padding: 10px 12px;
 	border-radius: 10px;
 }
+
+body.dark-theme .job-detail-wrapper,
+:host-context(body.dark-theme) .job-detail-wrapper {
+	background: linear-gradient(120deg, #0b1220 0%, #0f172a 100%);
+}
+
+body.dark-theme .job-detail-card,
+:host-context(body.dark-theme) .job-detail-card {
+	background: #0f1a30;
+	border: 1px solid #24334f;
+	box-shadow: 0 18px 42px rgba(2, 6, 23, 0.5);
+}
+
+body.dark-theme .headline,
+:host-context(body.dark-theme) .headline {
+	color: #f1f5f9;
+}
+
+body.dark-theme .job-meta,
+body.dark-theme .job-meta-bottom,
+:host-context(body.dark-theme) .job-meta,
+:host-context(body.dark-theme) .job-meta-bottom {
+	color: #9fb0ca;
+}
+
+body.dark-theme .job-category,
+:host-context(body.dark-theme) .job-category {
+	background: #1e3a8a;
+	color: #dbeafe;
+}
+
+body.dark-theme .job-location,
+:host-context(body.dark-theme) .job-location {
+	background: #22304a;
+	color: #d6e1f2;
+}
+
+body.dark-theme .job-status,
+:host-context(body.dark-theme) .job-status {
+	color: #93c5fd;
+}
+
+body.dark-theme .job-status.closed,
+:host-context(body.dark-theme) .job-status.closed {
+	color: #fca5a5;
+}
+
+body.dark-theme .job-description,
+:host-context(body.dark-theme) .job-description {
+	background: #111e35;
+	color: #e2e8f0;
+	box-shadow: 0 2px 8px rgba(2, 6, 23, 0.35);
+}
+
+body.dark-theme .desc-label,
+:host-context(body.dark-theme) .desc-label {
+	color: #93c5fd;
+}
+
+body.dark-theme .service-needed-box,
+:host-context(body.dark-theme) .service-needed-box {
+	background: #172a46;
+	border-color: #33598e;
+}
+
+body.dark-theme .service-needed-label,
+:host-context(body.dark-theme) .service-needed-label {
+	color: #bfdbfe;
+}
+
+body.dark-theme .service-needed-value,
+:host-context(body.dark-theme) .service-needed-value {
+	color: #e2e8f0;
+}
+
+body.dark-theme .employer-info,
+:host-context(body.dark-theme) .employer-info {
+	color: #c5d4ea;
+}
+
+body.dark-theme .employer-type.company,
+:host-context(body.dark-theme) .employer-type.company {
+	background: #1e3a8a;
+	color: #dbeafe;
+}
+
+body.dark-theme .employer-type.private,
+:host-context(body.dark-theme) .employer-type.private {
+	background: #134e4a;
+	color: #ccfbf1;
+}
+
+body.dark-theme .status-hint,
+:host-context(body.dark-theme) .status-hint {
+	background: #2b2312;
+	color: #fde68a;
+	border-color: #6b4f1d;
+}
+
+body.dark-theme .application-box,
+:host-context(body.dark-theme) .application-box {
+	background: #13213c;
+	border-color: #334e77;
+}
+
+body.dark-theme .application-title,
+:host-context(body.dark-theme) .application-title {
+	color: #dbeafe;
+}
+
+body.dark-theme .application-hint,
+:host-context(body.dark-theme) .application-hint {
+	color: #bfdbfe;
+}
+
+body.dark-theme .motivation-input,
+:host-context(body.dark-theme) .motivation-input {
+	background: #0b1529;
+	border-color: #334155;
+	color: #e2e8f0;
+}
+
+body.dark-theme .motivation-input:focus,
+:host-context(body.dark-theme) .motivation-input:focus {
+	outline-color: #60a5fa;
+	border-color: #60a5fa;
+}
+
+body.dark-theme .motivation-meta,
+:host-context(body.dark-theme) .motivation-meta {
+	color: #93c5fd;
+}
+
+body.dark-theme .apply-btn,
+:host-context(body.dark-theme) .apply-btn {
+	background: #2563eb;
+}
+
+body.dark-theme .apply-btn:hover:not(:disabled),
+:host-context(body.dark-theme) .apply-btn:hover:not(:disabled) {
+	background: #1d4ed8;
+}
+
+body.dark-theme .applied-msg,
+:host-context(body.dark-theme) .applied-msg {
+	background: #133228;
+	color: #bbf7d0;
+}
+
+body.dark-theme .job-closed-msg,
+:host-context(body.dark-theme) .job-closed-msg {
+	background: #33200f;
+	color: #fde68a;
+}
+
+body.dark-theme .err-inline,
+:host-context(body.dark-theme) .err-inline {
+	background: #3b1418;
+	color: #fecaca;
+}
+
+body.dark-theme .loading,
+:host-context(body.dark-theme) .loading {
+	color: #93c5fd;
+}
+
+body.dark-theme .err,
+:host-context(body.dark-theme) .err {
+	color: #fca5a5;
+}
+
 @media (max-width: 700px) {
 	.job-detail-card {
 		padding: 18px 4vw 18px 4vw;

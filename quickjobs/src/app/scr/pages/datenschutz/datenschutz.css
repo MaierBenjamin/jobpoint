@@ -149,17 +149,21 @@
 .contact-link {
   display: inline-block;
   margin-top: 6px;
-  padding: 10px 24px;
-  background: linear-gradient(135deg, #5b8cff, #7b5bff);
+  padding: 10px 18px;
+  background: #2563eb;
   color: #fff !important;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 0.97rem;
+  border: 1px solid #1d4ed8;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .contact-link:hover {
   text-decoration: none !important;
-  opacity: 0.9;
+  background: #1d4ed8;
+  border-color: #1e40af;
 }
 
 @media (max-width: 600px) {
@@ -250,6 +254,12 @@
 }
 
 :host-context(body.dark-theme) .contact-link {
-  background: linear-gradient(135deg, #2563eb, #6d28d9);
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+  background: #1d4ed8;
+  border-color: #3b82f6;
+  color: #f8fafc !important;
+}
+
+:host-context(body.dark-theme) .contact-link:hover {
+  background: #2563eb;
+  border-color: #60a5fa;
 }

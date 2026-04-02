@@ -63,10 +63,8 @@ export class AuthStateService {
     if (this._ready()) return;
 
     await new Promise<void>((resolve) => {
-      const timeout = setTimeout(() => resolve(), 6000);
       const check = () => {
         if (this._ready()) {
-          clearTimeout(timeout);
           resolve();
         } else {
           setTimeout(check, 50);

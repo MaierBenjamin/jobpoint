@@ -6,7 +6,7 @@ export const jobsResolver: ResolveFn<Job[]> = async () => {
   const jobService = inject(JobService);
   try {
     const jobs = await jobService.getAllJobs();
-    return jobs.filter(job => job.status !== 'assigned');
+    return jobs.filter(job => job.status !== 'assigned' && job.status !== 'completed');
   } catch {
     return [];
   }

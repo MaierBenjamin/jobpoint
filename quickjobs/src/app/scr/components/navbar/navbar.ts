@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+﻿import { ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { AuthStateService } from '../../../auth-state.service';
 import { AdminService } from '../../../services/admin.service';
 import { Router } from '@angular/router';
@@ -24,17 +24,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
   roomId = 'default-room';
   isAdmin = false;
   private destroy$ = new Subject<void>();
+  private refreshRequestId = 0;
 
   constructor(
     public auth: AuthStateService,
     private adminService: AdminService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private zone: NgZone,
   ) {}
 
   ngOnInit(): void {
     this.auth.waitForAuthInit().then(() => {
-      this.checkAdminStatus();
-      this.loadProfileImage();
+      this.refreshNavbarState();
     });
   }
 
@@ -43,33 +45,60 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  private async checkAdminStatus(): Promise<void> {
+  private async checkAdminStatus(): Promise<boolean> {
     const user = this.auth.user;
     if (user) {
       try {
-        this.isAdmin = await this.adminService.isUserAdmin(user.uid);
+        return await this.adminService.isUserAdmin(user.uid);
       } catch (error) {
         console.error('Fehler beim Prüfen des Admin-Status:', error);
-        this.isAdmin = false;
+        return false;
       }
-    } else {
-      this.isAdmin = false;
     }
+
+    return false;
   }
 
-  private async loadProfileImage(): Promise<void> {
+  private async loadProfileImage(): Promise<string | null> {
     const user = this.auth.user;
     if (!user) {
-      this.profileImageUrl = null;
-      return;
+      return null;
     }
 
     try {
       const snapshot = await getDoc(doc(getFirebaseDb(), 'users', user.uid));
-      this.profileImageUrl = (snapshot.data()?.['profileImageUrl'] as string | undefined)?.trim() || null;
+      return (snapshot.data()?.['profileImageUrl'] as string | undefined)?.trim() || null;
     } catch {
-      this.profileImageUrl = null;
+      return null;
     }
+  }
+
+  private async refreshNavbarState(): Promise<void> {
+    const currentRequestId = ++this.refreshRequestId;
+
+    if (!this.auth.user) {
+      this.zone.run(() => {
+        this.isAdmin = false;
+        this.profileImageUrl = null;
+        this.cdr.detectChanges();
+      });
+      return;
+    }
+
+    const [isAdmin, profileImageUrl] = await Promise.all([
+      this.checkAdminStatus(),
+      this.loadProfileImage(),
+    ]);
+
+    if (currentRequestId !== this.refreshRequestId) {
+      return;
+    }
+
+    this.zone.run(() => {
+      this.isAdmin = isAdmin;
+      this.profileImageUrl = profileImageUrl;
+      this.cdr.detectChanges();
+    });
   }
 
   logout(): void {
@@ -99,7 +128,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     const userPhoto = this.auth.user?.photoURL?.trim();
     if (userPhoto) return userPhoto;
 
-    const nameSeed = this.avatarAlt || this.auth.user?.email || 'QuickJobs';
+    const nameSeed = this.avatarAlt || this.auth.user?.email || 'Jobpoint';
     return `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(nameSeed)}`;
   }
 }

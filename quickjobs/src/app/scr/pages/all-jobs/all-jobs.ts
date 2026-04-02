@@ -4,6 +4,8 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { JobService, Job } from '../../../services/job.service';
 import { FormsModule } from '@angular/forms';
 
+const NEW_JOB_MAX_AGE_HOURS = 24;
+
 @Component({
   selector: 'app-all-jobs',
   standalone: true,
@@ -27,6 +29,7 @@ export class AllJobs implements OnInit {
     'Garten',
     'Umzug',
     'Hund',
+    'Schulisch',
     'Nachhilfe',
     'IT',
     'Handwerk',
@@ -37,9 +40,46 @@ export class AllJobs implements OnInit {
   private route = inject(ActivatedRoute);
 
   ngOnInit() {
-    this.jobs = this.route.snapshot.data['jobs'];
+    const jobsFromResolver = (this.route.snapshot.data['jobs'] || []) as Job[];
+    this.jobs = jobsFromResolver.filter((job) => job.status !== 'completed');
     this.filter();
     this.loading = false;
+  }
+
+  private createdAtMs(job: Job): number {
+    const value: any = job.createdAt;
+    if (!value) {
+      return 0;
+    }
+    if (typeof value?.toMillis === 'function') {
+      return value.toMillis();
+    }
+    if (typeof value?.seconds === 'number') {
+      return value.seconds * 1000;
+    }
+    if (value instanceof Date) {
+      return value.getTime();
+    }
+    return 0;
+  }
+
+  private sortUrgentFirst(list: Job[]): Job[] {
+    return [...list].sort((a, b) => {
+      const urgentDiff = Number(!!b.isUrgent) - Number(!!a.isUrgent);
+      if (urgentDiff !== 0) {
+        return urgentDiff;
+      }
+      return this.createdAtMs(b) - this.createdAtMs(a);
+    });
+  }
+
+  isNewJob(job: Job): boolean {
+    const createdAtMs = this.createdAtMs(job);
+    if (!createdAtMs) {
+      return false;
+    }
+
+    return Date.now() - createdAtMs <= NEW_JOB_MAX_AGE_HOURS * 60 * 60 * 1000;
   }
 
   filter() {
@@ -48,11 +88,11 @@ export class AllJobs implements OnInit {
       !this.filterLocation &&
       !this.filterBudget
     ) {
-      this.filteredJobs = [...this.jobs];
+      this.filteredJobs = this.sortUrgentFirst(this.jobs);
       return;
     }
 
-    this.filteredJobs = this.jobs.filter(job => {
+    const result = this.jobs.filter(job => {
       const cat =
         this.filterCategory && this.filterCategory !== 'Alle'
           ? job.category === this.filterCategory
@@ -68,6 +108,8 @@ export class AllJobs implements OnInit {
 
       return cat && loc && bud;
     });
+
+    this.filteredJobs = this.sortUrgentFirst(result);
   }
 
   clearFilter() {

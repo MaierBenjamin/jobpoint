@@ -1,0 +1,279 @@
+.tutorial-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(950px 560px at 7% 0%, rgba(37, 99, 235, 0.13), transparent 62%),
+    radial-gradient(860px 520px at 93% 8%, rgba(14, 165, 233, 0.11), transparent 62%),
+    linear-gradient(180deg, #f8fafc 0%, #eef2ff 56%, #f8fafc 100%);
+  padding: 30px 18px 54px;
+}
+
+.tutorial-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.tutorial-hero {
+  padding: 26px 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(9px);
+}
+
+.tutorial-badge {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.24);
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.tutorial-hero h1 {
+  margin: 12px 0 10px;
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.5px;
+  color: #0f172a;
+}
+
+.tutorial-hero p {
+  margin: 0;
+  max-width: 70ch;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.tutorial-video-card {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.06);
+}
+
+.tutorial-video-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tutorial-video-head h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #0f172a;
+}
+
+.video-pill {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0c4a6e;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(14, 165, 233, 0.24);
+}
+
+.video-placeholder {
+  min-height: 290px;
+  border-radius: 20px;
+  border: 1px dashed rgba(30, 64, 175, 0.34);
+  background:
+    linear-gradient(160deg, rgba(219, 234, 254, 0.68), rgba(224, 242, 254, 0.55)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(148, 163, 184, 0.1) 0,
+      rgba(148, 163, 184, 0.1) 9px,
+      rgba(255, 255, 255, 0.36) 9px,
+      rgba(255, 255, 255, 0.36) 18px
+    );
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 26px;
+}
+
+.video-play {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  font-size: 30px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.28);
+}
+
+.video-text {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.video-text strong {
+  color: #0f172a;
+  font-size: 18px;
+}
+
+.video-text span {
+  color: #475569;
+  font-size: 14px;
+}
+
+.tutorial-steps {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.06);
+}
+
+.tutorial-steps h2 {
+  margin: 0 0 14px;
+  color: #0f172a;
+  font-size: 24px;
+}
+
+.step-card {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 250, 252, 0.88);
+}
+
+.step-card + .step-card {
+  margin-top: 10px;
+}
+
+.step-number {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.step-content h3 {
+  margin: 1px 0 6px;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.step-content p {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.58;
+}
+
+@media (max-width: 860px) {
+  .tutorial-hero h1 {
+    font-size: 33px;
+  }
+}
+
+@media (max-width: 560px) {
+  .tutorial-page {
+    padding: 20px 12px 42px;
+  }
+
+  .tutorial-hero {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .tutorial-hero h1 {
+    font-size: 28px;
+  }
+
+  .tutorial-video-card,
+  .tutorial-steps {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .video-placeholder {
+    min-height: 230px;
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  .step-card {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+:host-context(body.dark-theme) .tutorial-page {
+  background:
+    radial-gradient(980px 560px at 8% 0%, rgba(59, 130, 246, 0.14), transparent 62%),
+    radial-gradient(900px 560px at 92% 8%, rgba(99, 102, 241, 0.14), transparent 62%),
+    linear-gradient(180deg, #0b1220 0%, #111827 56%, #0b1220 100%);
+}
+
+:host-context(body.dark-theme) .tutorial-hero,
+:host-context(body.dark-theme) .tutorial-video-card,
+:host-context(body.dark-theme) .tutorial-steps,
+:host-context(body.dark-theme) .step-card {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.93), rgba(30, 41, 59, 0.82));
+  border-color: rgba(99, 102, 241, 0.26);
+  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.42);
+}
+
+:host-context(body.dark-theme) .tutorial-hero h1,
+:host-context(body.dark-theme) .tutorial-video-head h2,
+:host-context(body.dark-theme) .tutorial-steps h2,
+:host-context(body.dark-theme) .step-content h3,
+:host-context(body.dark-theme) .video-text strong {
+  color: #f8fafc;
+}
+
+:host-context(body.dark-theme) .tutorial-hero p,
+:host-context(body.dark-theme) .step-content p,
+:host-context(body.dark-theme) .video-text span {
+  color: #cbd5e1;
+}
+
+:host-context(body.dark-theme) .tutorial-badge {
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #bfdbfe;
+}
+
+:host-context(body.dark-theme) .video-pill {
+  background: rgba(14, 165, 233, 0.18);
+  border-color: rgba(14, 165, 233, 0.34);
+  color: #bae6fd;
+}
+
+:host-context(body.dark-theme) .video-placeholder {
+  border-color: rgba(96, 165, 250, 0.34);
+  background:
+    linear-gradient(160deg, rgba(15, 23, 42, 0.64), rgba(30, 41, 59, 0.58)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(99, 102, 241, 0.16) 0,
+      rgba(99, 102, 241, 0.16) 9px,
+      rgba(15, 23, 42, 0.36) 9px,
+      rgba(15, 23, 42, 0.36) 18px
+    );
+}

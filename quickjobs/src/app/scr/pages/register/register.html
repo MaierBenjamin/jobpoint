@@ -1,7 +1,7 @@
-<section class="register-wrap">
+﻿<section class="register-wrap">
   <div class="register-card">
     <div class="head">
-      <span class="badge">QuickJobs</span>
+      <span class="badge">Jobpoint</span>
       <h1>Registrieren</h1>
       <p>Erstelle dein Konto und starte sofort.</p>
     </div>
@@ -75,6 +75,28 @@
         </div>
 
         <div class="field span-2">
+          <label for="documentsInput">Dokumente (optional)</label>
+          <div class="documents-box">
+            <p class="documents-hint">
+              Lebenslauf, Zertifikate usw. (max. 3 Dateien, je max. 5 MB, gesamt max. 12 MB)
+            </p>
+            <label class="doc-upload-btn" for="documentsInput">Dokumente auswählen</label>
+            <input id="documentsInput" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" (change)="onDocumentsSelected($event)" />
+
+            <div class="documents-list" *ngIf="selectedDocuments.length > 0">
+              <div class="document-item" *ngFor="let file of selectedDocuments; let i = index">
+                <span class="document-name">{{ file.name }}</span>
+                <span class="document-size">{{ (file.size / 1024 / 1024) | number:'1.1-1' }} MB</span>
+                <button type="button" class="doc-remove-btn" (click)="removeSelectedDocument(i)">Entfernen</button>
+              </div>
+              <div class="documents-total">Gesamt: {{ (getSelectedDocumentsTotalSize() / 1024 / 1024) | number:'1.1-1' }} MB</div>
+            </div>
+
+            <div class="err" *ngIf="documentError">{{ documentError }}</div>
+          </div>
+        </div>
+
+        <div class="field span-2">
           <label for="password">Passwort</label>
           <input id="password" type="password" formControlName="password" placeholder="Mind. 6 Zeichen" autocomplete="new-password" />
           <div class="err" *ngIf="form.controls.password.touched && form.controls.password.invalid">
@@ -87,6 +109,20 @@
         <input type="checkbox" formControlName="isCompany" />
         <span>Ich bin ein Unternehmen</span>
       </label>
+
+      <div class="field" *ngIf="form.controls.isCompany.value">
+        <label for="companyName">Unternehmensname</label>
+        <input
+          id="companyName"
+          type="text"
+          formControlName="companyName"
+          placeholder="z.B. Musterbau GmbH"
+          autocomplete="organization"
+        />
+        <div class="err" *ngIf="form.controls.companyName.touched && form.controls.companyName.invalid">
+          Bitte gib einen gültigen Unternehmensnamen ein (mind. 2 Zeichen)
+        </div>
+      </div>
 
       <div class="bar" *ngIf="error">{{ error }}</div>
       <div class="bar ok" *ngIf="ok">{{ ok }}</div>

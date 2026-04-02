@@ -1,0 +1,163 @@
+.unser-konzept-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 540px at 8% 0%, rgba(37, 99, 235, 0.12), transparent 62%),
+    radial-gradient(850px 520px at 92% 8%, rgba(14, 165, 233, 0.12), transparent 62%),
+    linear-gradient(180deg, #f8fafc 0%, #eef2ff 56%, #f8fafc 100%);
+  padding: 30px 18px 54px;
+}
+
+.konzept-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.konzept-hero {
+  padding: 26px 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(9px);
+}
+
+.konzept-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.24);
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.konzept-hero h1 {
+  margin: 12px 0 10px;
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.5px;
+  color: #0f172a;
+}
+
+.konzept-hero p {
+  margin: 0;
+  max-width: 68ch;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.konzept-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.konzept-card {
+  border-radius: 22px;
+  padding: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.06);
+}
+
+.konzept-card h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  color: #0f172a;
+  letter-spacing: -0.3px;
+}
+
+.konzept-card p {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.konzept-card p + p {
+  margin-top: 9px;
+}
+
+.konzept-card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.konzept-card li + li {
+  margin-top: 6px;
+}
+
+@media (max-width: 860px) {
+  .konzept-hero h1 {
+    font-size: 33px;
+  }
+
+  .konzept-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .unser-konzept-page {
+    padding: 20px 12px 42px;
+  }
+
+  .konzept-hero {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .konzept-hero h1 {
+    font-size: 28px;
+  }
+
+  .konzept-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+}
+
+:host-context(body.dark-theme) .unser-konzept-page {
+  background:
+    radial-gradient(980px 560px at 8% 0%, rgba(59, 130, 246, 0.14), transparent 62%),
+    radial-gradient(900px 560px at 92% 8%, rgba(99, 102, 241, 0.14), transparent 62%),
+    linear-gradient(180deg, #0b1220 0%, #111827 56%, #0b1220 100%);
+}
+
+:host-context(body.dark-theme) .konzept-hero {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.86));
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.48);
+}
+
+:host-context(body.dark-theme) .konzept-badge {
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #bfdbfe;
+}
+
+:host-context(body.dark-theme) .konzept-hero h1,
+:host-context(body.dark-theme) .konzept-card h2 {
+  color: #f8fafc;
+}
+
+:host-context(body.dark-theme) .konzept-hero p,
+:host-context(body.dark-theme) .konzept-card p,
+:host-context(body.dark-theme) .konzept-card ul {
+  color: #cbd5e1;
+}
+
+:host-context(body.dark-theme) .konzept-card {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.8));
+  border-color: rgba(99, 102, 241, 0.26);
+  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.42);
+}

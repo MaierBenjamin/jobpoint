@@ -3,6 +3,7 @@ import { authGuard } from './auth.guard';
 import { adminGuard } from './admin.guard';
 import { jobsResolver } from './scr/pages/all-jobs/jobs.resolver';
 import { jobDetailResolver } from './scr/pages/job-detail/job-detail.resolver';
+import { ChatResolver } from './scr/pages/chat/chat.resolver';
 
 export const routes: Routes = [
   {
@@ -27,6 +28,9 @@ export const routes: Routes = [
     path: 'chat/:roomId',
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/chat/chat').then(m => m.Chat),
+    resolve: {
+      chatData: ChatResolver
+    }
   },
   {
   path: 'jobs',
@@ -61,11 +65,6 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/checkout/checkout').then(m => m.Checkout),
   },
   {
-    path: 'test',
-    canActivate: [authGuard],
-    loadComponent: () => import('./scr/pages/test/test').then(m => m.Test),
-  },
-  {
     path: 'admin',
     canActivate: [authGuard, adminGuard],
     loadComponent: () => import('./scr/pages/admin/admin').then(m => m.AdminComponent),
@@ -86,6 +85,14 @@ export const routes: Routes = [
   {
     path: 'agb',
     loadComponent: () => import('./scr/pages/agb/agb').then(m => m.Agb),
+  },
+  {
+    path: 'tutorial',
+    loadComponent: () => import('./scr/pages/tutorial/tutorial').then(m => m.Tutorial),
+  },
+  {
+    path: 'unser-konzept',
+    loadComponent: () => import('./scr/pages/unser-konzept/unser-konzept').then(m => m.UnserKonzept),
   },
   {
     path: '',

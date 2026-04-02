@@ -1,29 +1,54 @@
-<div class="home">
+﻿<div class="home">
   <main class="shell">
     <section class="hero">
       <div class="hero__left">
-        <span class="badge">QuickJobs</span>
-        <h1 class="headline">Schnell Jobs finden. Einfach Jobs erstellen.</h1>
-        <p class="subline">
+        <span class="badge reveal" style="--enter-delay: 40ms">Jobpoint</span>
+        <h1 class="headline reveal" style="--enter-delay: 90ms">Schnell Jobs finden. Einfach Jobs erstellen.</h1>
+            <div class="subline reveal subline--theme" style="--enter-delay: 140ms">
+              <p class="subline-text">
+                Design der Seite kannst du in den
+                <a class="theme-settings-link" routerLink="/settings">Settings</a>
+                umstellen.
+              </p>
+              <div class="theme-pill-row" aria-label="Theme Optionen">
+                <button
+                  class="theme-word theme-word--dark theme-word-link"
+                  type="button"
+                  [class.theme-word--active]="isDarkMode()"
+                  (click)="setDarkMode(true)"
+                >
+                  Dunkel
+                </button>
+                <button
+                  class="theme-word theme-word--light theme-word-link"
+                  type="button"
+                  [class.theme-word--active]="!isDarkMode()"
+                  (click)="setDarkMode(false)"
+                >
+                  Hell
+                </button>
+              </div>
+            </div>
+        <p class="subline reveal" style="--enter-delay: 140ms">
           In wenigen Minuten einen Job posten oder direkt passende Aufträge in deiner Nähe finden.
         </p>
 
-        <div class="beta-note" role="note" aria-label="Hinweis zur Testphase">
+        <div class="beta-note reveal" style="--enter-delay: 190ms" role="note" aria-label="Hinweis zur Testphase">
           <div class="beta-note__label">Testphase</div>
           <p>
-            QuickJobs ist aktuell noch keine vollständig live geschaltete Website. Du bist eingeladen,
+            Jobpoint ist aktuell noch keine vollständig live geschaltete Website. Du bist eingeladen,
             die Plattform zu testen, Funktionen auszuprobieren und Feedback zu geben. Es werden derzeit
             aber noch keine Jobs aktiv und verbindlich vergeben.
           </p>
         </div>
 
-        <div class="actions">
+        <div class="actions reveal" style="--enter-delay: 250ms">
           <button class="btn btn--primary" (click)="goJobs()">Job finden</button>
           <button class="btn btn--ghost" (click)="goJobsCreate()">Job erstellen</button>
           <button *ngIf="!auth.loggedIn" class="btn btn--ghost" (click)="goLogin()">Login</button>
         </div>
 
-        <div class="stats">
+        <div class="stats reveal" style="--enter-delay: 310ms">
           <div class="stat">
             <div class="stat__num">24/7</div>
             <div class="stat__label">Verfügbar</div>
@@ -40,7 +65,7 @@
       </div>
 
       <div class="hero__right">
-        <div class="hero-card">
+        <div class="hero-card reveal reveal--rise-right" style="--enter-delay: 170ms">
           <div class="hero-card__top">
             <div class="dot"></div>
             <div class="dot"></div>
@@ -48,33 +73,32 @@
           </div>
 
           <div class="hero-card__body">
-            <div class="mock">
-              <div class="mock__line w70"></div>
-              <div class="mock__line w50"></div>
-              <div class="mock__line w90"></div>
+            <div class="how-it-works" aria-label="So funktioniert Jobpoint in drei Schritten">
+              <div class="how-it-works__title">So funktioniert's</div>
+              <div class="flow-line" aria-hidden="true"></div>
 
-              <div class="mock__chips">
-                <span class="chip">Sofort</span>
-                <span class="chip">Flexibel</span>
-                <span class="chip">Sicher</span>
+              <div class="flow-step" style="--step-delay: 0ms; --loop-delay: 0ms">
+                <div class="flow-step__num">1</div>
+                <div class="flow-step__content">
+                  <div class="flow-step__headline">Job posten</div>
+                  <div class="flow-step__text">Beschreibe kurz deinen Auftrag und stelle ihn online.</div>
+                </div>
               </div>
 
-              <div class="mock__card">
-                <div class="mock__avatar"></div>
-                <div class="mock__text">
-                  <div class="mock__line w60"></div>
-                  <div class="mock__line w40"></div>
+              <div class="flow-step" style="--step-delay: 180ms; --loop-delay: 1800ms">
+                <div class="flow-step__num">2</div>
+                <div class="flow-step__content">
+                  <div class="flow-step__headline">Bewerbungen erhalten</div>
+                  <div class="flow-step__text">Passende Helfer melden sich direkt auf deinen Job.</div>
                 </div>
-                <div class="mock__pill">CHF</div>
               </div>
 
-              <div class="mock__card">
-                <div class="mock__avatar"></div>
-                <div class="mock__text">
-                  <div class="mock__line w55"></div>
-                  <div class="mock__line w35"></div>
+              <div class="flow-step" style="--step-delay: 360ms; --loop-delay: 3600ms">
+                <div class="flow-step__num">3</div>
+                <div class="flow-step__content">
+                  <div class="flow-step__headline">Helfer auswählen</div>
+                  <div class="flow-step__text">Wähle die beste Bewerbung aus und starte den Auftrag.</div>
                 </div>
-                <div class="mock__pill">Heute</div>
               </div>
             </div>
           </div>
@@ -83,26 +107,37 @@
     </section>
 
     <section class="section jobs-section">
-      <div class="section__head">
+      <div class="section__head reveal" style="--enter-delay: 380ms">
         <div>
-          <h2 class="section__title">Beliebte Jobs in deiner Nähe</h2>
+          <h2 class="section__title">Finde einen Job für dich</h2>
           <p class="section__subtext">
-            Entdecke Aufträge, die gerade besonders oft gesucht werden.
+            Entdecke Aufträge, die zu dir passen könnten.
           </p>
+          <a class="jobs-all-link" routerLink="/jobs">Um alle Jobs zu sehen gehe auf die Seite Jobs</a>
         </div>
 
         <div class="section__chips">
-          <span class="filter-chip active">Alle</span>
-          <span class="filter-chip">Haushalt</span>
-          <span class="filter-chip">Garten</span>
-          <span class="filter-chip">Umzug</span>
-          <span class="filter-chip">Tierbetreuung</span>
+          <button
+            class="filter-chip"
+            type="button"
+            *ngFor="let filter of filters"
+            [class.active]="activeFilter === filter"
+            (click)="setFilter(filter)"
+          >
+            {{ filter }}
+          </button>
         </div>
       </div>
 
-      <div class="carousel jobs-carousel">
+      <div *ngIf="loadingPopularJobs" class="popular-jobs-state">Beliebte Jobs werden geladen...</div>
+
+      <div *ngIf="!loadingPopularJobs && filteredCards.length === 0" class="popular-jobs-state">
+        Aktuell sind keine Jobs verfügbar.
+      </div>
+
+      <div class="carousel jobs-carousel reveal" style="--enter-delay: 460ms" *ngIf="!loadingPopularJobs && filteredCards.length > 0">
         <button
-          class="nav nav--left"
+          class="carousel-nav nav--left"
           type="button"
           (click)="prev(); $event.stopPropagation()"
           aria-label="Zurück"
@@ -115,21 +150,20 @@
             <article
               class="card job-card"
               *ngFor="let card of visible; let i = index"
-              [class.active]="i === 1"
-              (click)="goLogin()"
+              [class.active]="filteredCards.length <= 3 ? i === 0 : i === 1"
+              (click)="openJobDetail(card.id)"
             >
-              <div class="card__media">
-                <img [src]="card.img" [alt]="card.title" />
-                <span class="card__badge">{{ card.badge }}</span>
-              </div>
-
               <div class="card__meta">
-                <div class="card__category">{{ card.category }}</div>
+                <div class="card__meta-head">
+                  <div class="card__category">{{ card.category }}</div>
+                  <span class="card__badge card__badge--inline">{{ card.badge }}</span>
+                </div>
                 <div class="card__title">{{ card.title }}</div>
 
                 <div class="card__details">
                   <div class="detail-row">{{ card.time }}</div>
                   <div class="detail-row">{{ card.location }}</div>
+                  <div class="detail-row">Bewerbungen: {{ card.applicationCount }}</div>
                   <div class="detail-row price">{{ card.price }}</div>
                 </div>
 
@@ -142,13 +176,40 @@
         </div>
 
         <button
-          class="nav nav--right"
+          class="carousel-nav nav--right"
           type="button"
           (click)="next(); $event.stopPropagation()"
           aria-label="Weiter"
         >
           ›
         </button>
+      </div>
+    </section>
+
+    <section class="section info-links-section reveal" style="--enter-delay: 340ms">
+      <div class="section__head info-links-head">
+        <div>
+          <h2 class="section__title">Mehr über Jobpoint</h2>
+          <p class="section__subtext">
+            Lerne den Ablauf kennen und erfahre, warum unser Konzept auf Vertrauen setzt.
+          </p>
+        </div>
+      </div>
+
+      <div class="info-links-grid">
+        <a class="info-link-card" routerLink="/tutorial">
+          <div class="info-link-card__eyebrow">Guide</div>
+          <h3>Tutorial: So funktioniert die Plattform</h3>
+          <p>Schritt-für-Schritt erklärt, wie du Jobs erstellst, findest und sicher vergibst.</p>
+          <span class="info-link-card__cta">Zur Tutorial-Seite</span>
+        </a>
+
+        <a class="info-link-card" routerLink="/unser-konzept">
+          <div class="info-link-card__eyebrow">Konzept</div>
+          <h3>Unser Konzept &amp; warum wir vertrauenswürdig sind</h3>
+          <p>Ein transparenter Einblick in Werte, Ablauf und den Fokus auf Sicherheit.</p>
+          <span class="info-link-card__cta">Zur Konzept-Seite</span>
+        </a>
       </div>
     </section>
   </main>

@@ -1,5 +1,5 @@
 {
-  "name": "quickjobs",
+  "name": "Jobpoint",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
@@ -13,7 +13,7 @@
     "lint": "ng lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "serve:ssr:quickjobs": "node dist/quickjobs/server/server.mjs"
+    "serve:ssr:Jobpoint": "node dist/Jobpoint/server/server.mjs"
   },
   "prettier": {
     "printWidth": 100,
@@ -42,6 +42,7 @@
     "express": "^5.1.0",
     "firebase": "^10.14.1",
     "rxjs": "~7.8.0",
+    "stripe": "^21.0.1",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

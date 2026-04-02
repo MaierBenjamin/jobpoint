@@ -1,4 +1,4 @@
-describe('NavbarComponent computed properties', () => {
+﻿describe('NavbarComponent computed properties', () => {
   function avatarAlt(displayName: string | null): string {
     return displayName?.trim() ? displayName : 'Profil';
   }
@@ -6,7 +6,7 @@ describe('NavbarComponent computed properties', () => {
   function avatarSrc(photoUrl: string | null): string {
     return photoUrl?.trim()
       ? photoUrl
-      : 'https://api.dicebear.com/9.x/initials/svg?seed=QuickJobs';
+      : 'https://api.dicebear.com/9.x/initials/svg?seed=Jobpoint';
   }
 
   describe('avatarAlt', () => {
@@ -30,7 +30,7 @@ describe('NavbarComponent computed properties', () => {
   describe('avatarSrc', () => {
     it('sollte dicebear fallback URL zurückgeben wenn photoUrl null ist', () => {
       expect(avatarSrc(null)).toBe(
-        'https://api.dicebear.com/9.x/initials/svg?seed=QuickJobs',
+        'https://api.dicebear.com/9.x/initials/svg?seed=Jobpoint',
       );
     });
 
