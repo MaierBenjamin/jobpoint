@@ -43,6 +43,9 @@
     Filter zurücksetzen
   </button>
 </div>
+<div class="results-count" *ngIf="!loading && !error">
+  {{ filteredJobs.length }} Job<span *ngIf="filteredJobs.length !== 1">s</span> gefunden
+</div>
     <div *ngIf="loading" class="loading">Jobs werden geladen...</div>
     <div *ngIf="error" class="err">{{ error }}</div>
     <div *ngIf="!loading && filteredJobs.length === 0 && !error" class="no-jobs">Keine Jobs gefunden.</div>

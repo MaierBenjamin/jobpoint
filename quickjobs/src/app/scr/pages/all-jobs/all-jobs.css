@@ -18,6 +18,12 @@
 	flex-direction: column;
 	gap: 18px;
 }
+.results-count {
+  margin: 12px 0 20px;
+  color: #6b7280;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
 .headline {
 	font-size: 2rem;
 	font-weight: 800;
