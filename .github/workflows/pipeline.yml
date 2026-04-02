@@ -26,6 +26,7 @@ jobs:
       EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
       EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
       EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
+      OPENAIAPIKEY: ${{ secrets.OPENAIAPIKEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -33,9 +34,12 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
           cache-dependency-path: quickjobs/package-lock.json
+
+      - name: Pin npm version
+        run: npm i -g npm@10.9.2
 
       - name: Install dependencies
         run: npm ci
@@ -70,7 +74,7 @@ jobs:
       EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
       EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
       EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
-      openaiApiKey: ${{ secrets.openaiApiKey }}
+      OPENAIAPIKEY: ${{ secrets.OPENAIAPIKEY }}
 
     defaults:
       run:
@@ -82,9 +86,12 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
           cache-dependency-path: quickjobs/package-lock.json
+
+      - name: Pin npm version
+        run: npm i -g npm@10.9.2
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
@@ -116,6 +123,7 @@ jobs:
       EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
       EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
       EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
+      OPENAIAPIKEY: ${{ secrets.OPENAIAPIKEY }}
     defaults:
       run:
         working-directory: quickjobs
@@ -126,9 +134,12 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
           cache-dependency-path: quickjobs/package-lock.json
+
+      - name: Pin npm version
+        run: npm i -g npm@10.9.2
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest

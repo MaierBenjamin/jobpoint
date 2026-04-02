@@ -35,17 +35,6 @@ export class Chat {
   chatMessages: LocalChatMessage[] = [];
   isWaitingForResponse = false;
 
-  private unsubscribeAuth: (() => void) | null = null;
-  private unsubscribeMessages: (() => void) | null = null;
-
-  ngOnInit(): void {
-    // Keine Auth oder Firebase mehr nötig
-  }
-
-  ngOnDestroy(): void {
-    // Cleanup falls nötig
-  }
-
   get canSendMessage(): boolean {
     return !!this.messageInputText.trim() && !this.isWaitingForResponse;
   }
