@@ -70,6 +70,7 @@ jobs:
       EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
       EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
       EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
+      openaiApiKey: ${{ secrets.openaiApiKey }}
 
     defaults:
       run:
