@@ -26,6 +26,7 @@ jobs:
       EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
       EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
       EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
+      OPENAIAPIKEY: ${{ secrets.OPENAIAPIKEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -73,7 +74,7 @@ jobs:
       EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
       EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
       EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
-      openaiApiKey: ${{ secrets.openaiApiKey }}
+      OPENAIAPIKEY: ${{ secrets.OPENAIAPIKEY }}
 
     defaults:
       run:
@@ -122,6 +123,7 @@ jobs:
       EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
       EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
       EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
+      OPENAIAPIKEY: ${{ secrets.OPENAIAPIKEY }}
     defaults:
       run:
         working-directory: quickjobs
