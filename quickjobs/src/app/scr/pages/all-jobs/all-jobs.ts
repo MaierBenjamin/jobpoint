@@ -22,6 +22,8 @@ export class AllJobs implements OnInit {
   filterCategory = 'Alle';
   filterLocation = '';
   filterBudget = '';
+  filterTitle = '';
+  sortOption = 'newest';
 
   categories = [
     'Alle',
@@ -83,41 +85,47 @@ export class AllJobs implements OnInit {
   }
 
   filter() {
-    if (
-      (this.filterCategory === 'Alle' || !this.filterCategory) &&
-      !this.filterLocation &&
-      !this.filterBudget
-    ) {
-      this.filteredJobs = this.sortUrgentFirst(this.jobs);
-      return;
-    }
+  let result = [...this.jobs];
 
-    const result = this.jobs.filter(job => {
-      const cat =
-        this.filterCategory && this.filterCategory !== 'Alle'
-          ? job.category === this.filterCategory
-          : true;
-
-      const loc = this.filterLocation
-        ? job.location?.toLowerCase().includes(this.filterLocation.toLowerCase())
-        : true;
-
-      const bud = this.filterBudget
-        ? Number(job.budget) <= Number(this.filterBudget)
-        : true;
-
-      return cat && loc && bud;
-    });
-
-    this.filteredJobs = this.sortUrgentFirst(result);
+  if (this.filterTitle) {
+    result = result.filter(job =>
+      job.title?.toLowerCase().includes(this.filterTitle.toLowerCase())
+    );
   }
+
+  if (this.filterCategory && this.filterCategory !== 'Alle') {
+    result = result.filter(job => job.category === this.filterCategory);
+  }
+
+  if (this.filterLocation) {
+    result = result.filter(job =>
+      job.location?.toLowerCase().includes(this.filterLocation.toLowerCase())
+    );
+  }
+
+  if (this.filterBudget) {
+    result = result.filter(job => Number(job.budget) <= Number(this.filterBudget));
+  }
+
+  if (this.sortOption === 'budgetAsc') {
+    result = [...result].sort((a, b) => Number(a.budget) - Number(b.budget));
+  } else if (this.sortOption === 'budgetDesc') {
+    result = [...result].sort((a, b) => Number(b.budget) - Number(a.budget));
+  } else {
+    result = this.sortUrgentFirst(result);
+  }
+
+  this.filteredJobs = result;
+}
 
   clearFilter() {
-    this.filterCategory = 'Alle';
-    this.filterLocation = '';
-    this.filterBudget = '';
-    this.filter();
-  }
+  this.filterCategory = 'Alle';
+  this.filterLocation = '';
+  this.filterBudget = '';
+  this.filterTitle = '';
+  this.sortOption = 'newest';
+  this.filter();
+}
 
   openDetail(job: Job) {
     if (job.id) {
