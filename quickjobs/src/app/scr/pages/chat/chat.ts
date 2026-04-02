@@ -27,6 +27,7 @@ type LocalChatMessage = {
 })
 export class Chat implements OnInit, OnDestroy {
   @ViewChild('scrollArea') chatScrollContainer?: ElementRef<HTMLElement>;
+  @ViewChild('messageBox') messageInputElement?: ElementRef<HTMLTextAreaElement>;
 
   private chatgptService = inject(ChatgptService);
   private cdr = inject(ChangeDetectorRef);
@@ -47,8 +48,27 @@ export class Chat implements OnInit, OnDestroy {
     // Cleanup falls nötig
   }
 
+  get canSendMessage(): boolean {
+    return !!this.messageInputText.trim() && !this.isWaitingForResponse;
+  }
+
   isMessageFromCurrentUser(message: LocalChatMessage): boolean {
     return message.isUser;
+  }
+
+  trackByMessage(index: number, message: LocalChatMessage): string {
+    return message.id || `${message.createdAt.getTime()}-${index}`;
+  }
+
+  formatMessageTime(date: Date): string {
+    return new Date(date).toLocaleTimeString('de-CH', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  handleMessageInput(): void {
+    this.resizeMessageInput();
   }
 
   handleMessageInputKeydown(event: KeyboardEvent): void {
@@ -71,6 +91,7 @@ export class Chat implements OnInit, OnDestroy {
     };
     this.chatMessages.push(userMessage);
     this.messageInputText = '';
+    this.resizeMessageInput();
     this.scrollChatToBottom();
     this.cdr.markForCheck();
 
@@ -154,5 +175,15 @@ export class Chat implements OnInit, OnDestroy {
           this.chatScrollContainer.nativeElement.scrollHeight;
       }
     }, 100);
+  }
+
+  private resizeMessageInput(): void {
+    const textarea = this.messageInputElement?.nativeElement;
+    if (!textarea) {
+      return;
+    }
+
+    textarea.style.height = 'auto';
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 168)}px`;
   }
 }

@@ -21,6 +21,7 @@ export class App {
   ) {
     this.themeService.initTheme();
   }
+
   get showNavbar() {
     return this.auth.ready && this.auth.loggedIn;
   }
