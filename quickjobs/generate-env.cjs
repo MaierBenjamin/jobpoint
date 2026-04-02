@@ -50,6 +50,7 @@ const content = `export const environment = {
     templateId: "${process.env.EMAILJS_TEMPLATE_ID || ''}",
     publicKey: "${process.env.EMAILJS_PUBLIC_KEY || ''}",
     recipientEmail: "${process.env.EMAILJS_RECIPIENT_EMAIL || 'jobpoint.ch@gmail.com'}"
+    openaiAPIKey: "${process.env.OPENAIAPIKEY || ''}"
   }
 };
 `;
