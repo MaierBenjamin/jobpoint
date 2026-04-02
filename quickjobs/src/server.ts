@@ -35,7 +35,7 @@ app.post('/api/chat', async (req, res) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${environment.openaiApiKey}`
+        'Authorization': `Bearer ${environment.OPENAIAPIKEY}`
       },
       body: JSON.stringify({
         model: 'gpt-3.5-turbo',
