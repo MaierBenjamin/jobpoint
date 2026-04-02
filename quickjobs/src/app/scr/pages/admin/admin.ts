@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService, UserProfile, AssignedJobInfo, PendingPaymentInfo, UserDocument } from '../../../services/admin.service';
@@ -248,12 +248,12 @@ export class AdminComponent implements OnInit {
       }
 
       if (file.size > AdminComponent.ADMIN_MAX_DOCUMENT_FILE_SIZE_BYTES) {
-        this.userDocumentsError = 'Eine Datei ist größer als 5 MB.';
+        this.userDocumentsError = 'Eine Datei ist groesser als 5 MB.';
         continue;
       }
 
       if (this.getPendingDocumentsTotalSize() + file.size > AdminComponent.ADMIN_MAX_DOCUMENT_TOTAL_SIZE_BYTES) {
-        this.userDocumentsError = 'Die Gesamtgröße neuer Uploads darf 12 MB nicht überschreiten.';
+        this.userDocumentsError = 'Die Gesamtgroesse neuer Uploads darf 12 MB nicht ueberschreiten.';
         continue;
       }
 
@@ -308,7 +308,7 @@ export class AdminComponent implements OnInit {
       this.successMessage = 'Dokument entfernt.';
       setTimeout(() => (this.successMessage = ''), 3000);
     } catch (error) {
-      this.userDocumentsError = 'Dokument konnte nicht gelöscht werden.';
+      this.userDocumentsError = 'Dokument konnte nicht geloescht werden.';
       console.error(error);
     } finally {
       this.userDocumentsLoading = false;
@@ -419,30 +419,30 @@ export class AdminComponent implements OnInit {
     try {
       if (this.confirmDeleteType === 'user') {
         await this.adminService.deleteUser(this.confirmDeleteId);
-        this.successMessage = `User "${this.confirmDeleteName}" wurde gelöscht`;
+        this.successMessage = `User "${this.confirmDeleteName}" wurde geloescht`;
         await this.loadAllUsers();
       } else if (this.confirmDeleteType === 'job') {
         await this.adminService.deleteJob(this.confirmDeleteId);
-        this.successMessage = `Job "${this.confirmDeleteName}" wurde gelöscht`;
+        this.successMessage = `Job "${this.confirmDeleteName}" wurde geloescht`;
         await this.loadAllJobs();
       }
       this.showConfirmDelete = false;
       setTimeout(() => (this.successMessage = ''), 3000);
     } catch (error) {
-      this.errorMessage = `Fehler beim Löschen`;
+      this.errorMessage = `Fehler beim Loeschen`;
       console.error(error);
     }
   }
 
   async deleteUserData(userId: string, fieldName: string): Promise<void> {
-    if (!confirm(`Sind Sie sicher, dass Sie ${fieldName} löschen möchten?`)) {
+    if (!confirm(`Sind Sie sicher, dass Sie ${fieldName} loeschen moechten?`)) {
       return;
     }
 
     try {
       const fieldKey = fieldName.toLowerCase() === 'email' ? 'email' : fieldName.toLowerCase();
       await this.adminService.deleteUserData(userId, [fieldKey]);
-      this.successMessage = `${fieldName} wurde gelöscht`;
+      this.successMessage = `${fieldName} wurde geloescht`;
       if (this.selectedUser) {
         const updated = await this.adminService.getUserProfile(userId);
         if (updated) {
@@ -451,7 +451,7 @@ export class AdminComponent implements OnInit {
       }
       setTimeout(() => (this.successMessage = ''), 3000);
     } catch (error) {
-      this.errorMessage = `Fehler beim Löschen von ${fieldName}`;
+      this.errorMessage = `Fehler beim Loeschen von ${fieldName}`;
       console.error(error);
     }
   }
@@ -591,3 +591,4 @@ export class AdminComponent implements OnInit {
     return (first + last).toUpperCase() || '?';
   }
 }
+

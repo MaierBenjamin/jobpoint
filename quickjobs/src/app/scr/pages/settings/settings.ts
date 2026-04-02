@@ -260,13 +260,13 @@ export class Settings implements OnInit, OnDestroy {
       }
 
       if (file.size > Settings.MAX_DOCUMENT_FILE_SIZE_BYTES) {
-        this.documentError = `Jede Datei darf maximal ${this.formatMb(Settings.MAX_DOCUMENT_FILE_SIZE_BYTES)} MB groß sein.`;
+        this.documentError = `Jede Datei darf maximal ${this.formatMb(Settings.MAX_DOCUMENT_FILE_SIZE_BYTES)} MB gross sein.`;
         continue;
       }
 
       const totalSize = this.getPendingDocumentsTotalSize() + file.size;
       if (totalSize > Settings.MAX_DOCUMENT_TOTAL_UPLOAD_BYTES) {
-        this.documentError = `Die Upload-Gesamtgröße darf ${this.formatMb(Settings.MAX_DOCUMENT_TOTAL_UPLOAD_BYTES)} MB nicht überschreiten.`;
+        this.documentError = `Die Upload-Gesamtgrösse darf ${this.formatMb(Settings.MAX_DOCUMENT_TOTAL_UPLOAD_BYTES)} MB nicht überschreiten.`;
         continue;
       }
 
@@ -357,7 +357,7 @@ export class Settings implements OnInit, OnDestroy {
 
     if (file.size > Settings.MAX_PROFILE_IMAGE_SIZE_BYTES) {
       this.pendingProfileImageFile = null;
-      this.profileImageError = 'Das Profilbild darf maximal 4 MB groß sein.';
+      this.profileImageError = 'Das Profilbild darf maximal 4 MB gross sein.';
       if (input) input.value = '';
       return;
     }
@@ -625,3 +625,4 @@ export class Settings implements OnInit, OnDestroy {
     }
   }
 }
+

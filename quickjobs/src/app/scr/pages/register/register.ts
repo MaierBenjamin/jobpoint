@@ -124,13 +124,13 @@ export class RegisterComponent {
       }
 
       if (file.size > RegisterComponent.MAX_DOCUMENT_FILE_SIZE_BYTES) {
-        this.documentError = `Jede Datei darf maximal ${this.formatMb(RegisterComponent.MAX_DOCUMENT_FILE_SIZE_BYTES)} MB groß sein.`;
+        this.documentError = `Jede Datei darf maximal ${this.formatMb(RegisterComponent.MAX_DOCUMENT_FILE_SIZE_BYTES)} MB gross sein.`;
         continue;
       }
 
       const nextTotal = this.getSelectedDocumentsTotalSize() + file.size;
       if (nextTotal > RegisterComponent.MAX_DOCUMENT_TOTAL_SIZE_BYTES) {
-        this.documentError = `Die Gesamtgröße aller Dokumente darf ${this.formatMb(RegisterComponent.MAX_DOCUMENT_TOTAL_SIZE_BYTES)} MB nicht überschreiten.`;
+        this.documentError = `Die Gesamtgroesse aller Dokumente darf ${this.formatMb(RegisterComponent.MAX_DOCUMENT_TOTAL_SIZE_BYTES)} MB nicht ueberschreiten.`;
         continue;
       }
 
