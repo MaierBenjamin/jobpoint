@@ -5,6 +5,20 @@
   font-size: 14px;
   color: #4b5563;
 }
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+.footer-brand__logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
 
 .footer-inner {
   max-width: 1200px;
