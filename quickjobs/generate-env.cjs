@@ -8,8 +8,8 @@ const path = require("path");
 
 const envFile = path.join(__dirname, "src", "environments", "environment.ts");
 
-// If environment.ts already exists (local dev), skip generation
-if (fs.existsSync(envFile)) {
+// Only skip in local dev, always regenerate in CI
+if (fs.existsSync(envFile) && !process.env.CI) {
   console.log("src/environments/environment.ts already exists – skipping generation.");
   process.exit(0);
 }
@@ -50,10 +50,8 @@ const content = `export const environment = {
     templateId: "${process.env.EMAILJS_TEMPLATE_ID || ''}",
     publicKey: "${process.env.EMAILJS_PUBLIC_KEY || ''}",
     recipientEmail: "${process.env.EMAILJS_RECIPIENT_EMAIL || 'jobpoint.ch@gmail.com'}"
-    
-  }
-OPENAIAPIKEY: '${process.env.OPENAIAPIKEY}'
-
+  },
+  OPENAIAPIKEY: '${process.env.OPENAI_API_KEY || ''}'
 };
 `;
 
