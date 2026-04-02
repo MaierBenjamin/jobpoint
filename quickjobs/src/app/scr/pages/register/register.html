@@ -98,9 +98,9 @@
 
         <div class="field span-2">
           <label for="password">Passwort</label>
-          <input id="password" type="password" formControlName="password" placeholder="Mind. 6 Zeichen" autocomplete="new-password" />
+          <input id="password" type="password" formControlName="password" placeholder="Mind. 6 Zeichen, 1 Gross-, 1 Kleinbuchstabe, 1 Zahl" autocomplete="new-password" />
           <div class="err" *ngIf="form.controls.password.touched && form.controls.password.invalid">
-            Mindestens 6 Zeichen
+            Passwort muss mind. 6 Zeichen lang sein und mind. 1 Grossbuchstabe, 1 Kleinbuchstabe sowie 1 Zahl enthalten
           </div>
         </div>
       </div>

@@ -38,7 +38,6 @@ export class Chat {
   private unsubscribeAuth: (() => void) | null = null;
   private unsubscribeMessages: (() => void) | null = null;
 
-<<<<<<< HEAD
   ngOnInit(): void {
     // Keine Auth oder Firebase mehr nötig
   }
@@ -51,8 +50,6 @@ export class Chat {
     return !!this.messageInputText.trim() && !this.isWaitingForResponse;
   }
 
-=======
->>>>>>> 551bec06832390f359d6c52371dd04ee376ba815
   isMessageFromCurrentUser(message: LocalChatMessage): boolean {
     return message.isUser;
   }

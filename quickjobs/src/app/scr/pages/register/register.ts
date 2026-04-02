@@ -7,6 +7,7 @@ import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage, hasFirebaseConfig, initFirebaseAuth } from '../../../firebase';
 import { normalizePhoneNumber, phoneNumberValidator } from '../../../validators/phone.validator';
+import { passwordValidator } from '../../../validators/password.validator';
 
 type UserDocument = {
   name: string;
@@ -62,7 +63,7 @@ export class RegisterComponent {
       aboutMe: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(1000)]],
       isCompany: [false],
       companyName: ['', [Validators.maxLength(120)]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, passwordValidator()]],
     });
 
     this.form.controls.isCompany.valueChanges.subscribe(() => {
