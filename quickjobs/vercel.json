@@ -1,6 +1,6 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": "dist/quickjobs/browser",
+  "outputDirectory": "dist/Jobpoint/browser",
   "serverFunctionRegion": "auto",
   "rewrites": [
     {
