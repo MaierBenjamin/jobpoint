@@ -2,8 +2,6 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   ElementRef,
-  OnDestroy,
-  OnInit,
   ViewChild,
   inject,
   ChangeDetectorRef,
@@ -25,7 +23,7 @@ type LocalChatMessage = {
   styleUrls: ['./chat.css'],
   imports: [CommonModule, FormsModule],
 })
-export class Chat implements OnInit, OnDestroy {
+export class Chat {
   @ViewChild('scrollArea') chatScrollContainer?: ElementRef<HTMLElement>;
   @ViewChild('messageBox') messageInputElement?: ElementRef<HTMLTextAreaElement>;
 
@@ -40,6 +38,7 @@ export class Chat implements OnInit, OnDestroy {
   private unsubscribeAuth: (() => void) | null = null;
   private unsubscribeMessages: (() => void) | null = null;
 
+<<<<<<< HEAD
   ngOnInit(): void {
     // Keine Auth oder Firebase mehr nötig
   }
@@ -52,6 +51,8 @@ export class Chat implements OnInit, OnDestroy {
     return !!this.messageInputText.trim() && !this.isWaitingForResponse;
   }
 
+=======
+>>>>>>> 551bec06832390f359d6c52371dd04ee376ba815
   isMessageFromCurrentUser(message: LocalChatMessage): boolean {
     return message.isUser;
   }
