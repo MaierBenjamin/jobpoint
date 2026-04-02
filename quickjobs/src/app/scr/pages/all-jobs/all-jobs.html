@@ -17,7 +17,10 @@
       <div class="job-card" *ngFor="let job of filteredJobs" (click)="openDetail(job)" [class.urgent-job]="job.isUrgent">
         <div class="job-title-row">
           <div class="job-title">{{ job.title }}</div>
-          <span class="urgent-badge" *ngIf="job.isUrgent">Dringend</span>
+          <div class="job-badges">
+            <span class="new-badge" *ngIf="isNewJob(job)">Neu</span>
+            <span class="urgent-badge" *ngIf="job.isUrgent">Dringend</span>
+          </div>
         </div>
         <div class="job-employer" *ngIf="job.createdByName || job.createdByIsCompany !== undefined">
           <span class="label">Auftraggeber:</span>

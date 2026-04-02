@@ -4,6 +4,8 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { JobService, Job } from '../../../services/job.service';
 import { FormsModule } from '@angular/forms';
 
+const NEW_JOB_MAX_AGE_HOURS = 24;
+
 @Component({
   selector: 'app-all-jobs',
   standalone: true,
@@ -69,6 +71,15 @@ export class AllJobs implements OnInit {
       }
       return this.createdAtMs(b) - this.createdAtMs(a);
     });
+  }
+
+  isNewJob(job: Job): boolean {
+    const createdAtMs = this.createdAtMs(job);
+    if (!createdAtMs) {
+      return false;
+    }
+
+    return Date.now() - createdAtMs <= NEW_JOB_MAX_AGE_HOURS * 60 * 60 * 1000;
   }
 
   filter() {

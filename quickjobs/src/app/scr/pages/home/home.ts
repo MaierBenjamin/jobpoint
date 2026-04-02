@@ -20,6 +20,8 @@ type PopularJobCard = {
 
 type PopularFilter = 'Alle' | 'Dringend' | 'Neu' | 'Haushalt' | 'Garten' | 'Umzug' | 'Tierbetreuung' | 'Schulisch' | 'Nachhilfe';
 
+const NEW_JOB_MAX_AGE_HOURS = 24;
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -180,7 +182,7 @@ export class HomeComponent implements OnInit {
 
       const nextCards = jobsWithApplicationCount.map(({ job, applicationCount }) => {
         const createdAtMs = this.getCreatedAtMs(job);
-        const isNew = this.isRecent(createdAtMs, 168);
+        const isNew = this.isRecent(createdAtMs, NEW_JOB_MAX_AGE_HOURS);
         const isUrgent = !!job.isUrgent;
 
         return {
