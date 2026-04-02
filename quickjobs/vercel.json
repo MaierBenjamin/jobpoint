@@ -1,8 +1,11 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/quickjobs/browser",
+  "serverFunctionRegion": "auto",
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/index.csr.html"
+      "destination": "/"
     }
   ]
 }
