@@ -29,10 +29,16 @@
     placeholder="Max. Budget (CHF)"
   />
 
+  <select [(ngModel)]="sortOption" (change)="filter()">
+    <option value="newest">Neueste zuerst</option>
+    <option value="budgetAsc">Budget aufsteigend</option>
+    <option value="budgetDesc">Budget absteigend</option>
+  </select>
+
   <button
     class="clear-btn"
     (click)="clearFilter()"
-    *ngIf="filterTitle || filterCategory !== 'Alle' || filterLocation || filterBudget"
+    *ngIf="filterTitle || filterCategory !== 'Alle' || filterLocation || filterBudget || sortOption !== 'newest'"
   >
     Filter zurücksetzen
   </button>
