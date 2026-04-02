@@ -1,54 +1,93 @@
-<div class="chat-shell">
-  <header class="chat-header">
-    <div class="title">
-      <div class="badge">🤖</div>
-      <div>
-        <div class="h1">ChatGPT Agent</div>
-        <div class="sub">Kommuniziere mit deinem AI-Assistenten</div>
-      </div>
-    </div>
-  </header>
+<div class="chat-page">
+  <div class="aurora aurora-one" aria-hidden="true"></div>
+  <div class="aurora aurora-two" aria-hidden="true"></div>
 
-  <main #scrollArea class="chat-body">
-    <div *ngIf="isLoadingMessages" class="loading">
-      Lade Chat...
-    </div>
-
-    <div
-      *ngFor="let message of chatMessages"
-      class="row"
-      [class.mine]="isMessageFromCurrentUser(message)"
-    >
-      <div class="bubble">
-        <div class="meta" *ngIf="!isMessageFromCurrentUser(message)">
-          ChatGPT Agent
-        </div>
-
-        <div class="text">
-          {{ message.text }}
+  <section class="chat-shell">
+    <header class="chat-header">
+      <div class="title-wrap">
+        <div class="badge">AI</div>
+        <div class="title-copy">
+          <div class="h1">Jobpoint Assistant</div>
+          <div class="sub">Schnell Antworten, Ideen und Hilfe in Echtzeit</div>
         </div>
       </div>
-    </div>
 
-    <div *ngIf="!isLoadingMessages && chatMessages.length === 0" class="loading">
-      Starte eine Unterhaltung mit dem AI-Agent.
-    </div>
-  </main>
+      <div class="status-pill" [class.live]="!isWaitingForResponse">
+        <span class="dot"></span>
+        <span>{{ isWaitingForResponse ? 'Antwort wird erstellt' : 'Bereit' }}</span>
+      </div>
+    </header>
 
-  <footer class="chat-input">
-    <textarea
-      [(ngModel)]="messageInputText"
-      (keydown)="handleMessageInputKeydown($event)"
-      placeholder="Schreib eine Nachricht... (Enter = senden, Shift+Enter = neue Zeile)"
-      rows="1"
-      [disabled]="isWaitingForResponse"
-    ></textarea>
+    <main #scrollArea class="chat-body">
+      <div *ngIf="isLoadingMessages" class="loading">Lade Chat...</div>
 
-    <button
-      (click)="sendMessage()"
-      [disabled]="!messageInputText.trim() || isWaitingForResponse"
-    >
-      {{ isWaitingForResponse ? 'Warten...' : 'Senden' }}
-    </button>
-  </footer>
+      <article
+        *ngFor="let message of chatMessages; trackBy: trackByMessage"
+        class="row"
+        [class.mine]="isMessageFromCurrentUser(message)"
+      >
+        <div class="avatar" [class.user-avatar]="isMessageFromCurrentUser(message)">
+          {{ isMessageFromCurrentUser(message) ? 'Du' : 'AI' }}
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="meta">
+            <span class="author">{{ isMessageFromCurrentUser(message) ? 'Du' : 'Assistant' }}</span>
+            <span class="time">{{ formatMessageTime(message.createdAt) }}</span>
+          </div>
+
+          <div class="bubble">
+            <div class="text">
+              {{ message.text }}
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article *ngIf="isWaitingForResponse" class="row typing-row">
+        <div class="avatar">AI</div>
+        <div class="bubble-wrap">
+          <div class="meta">
+            <span class="author">Assistant</span>
+            <span class="time">tippt...</span>
+          </div>
+          <div class="bubble typing-bubble" aria-label="Assistant tippt">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </article>
+
+      <div *ngIf="!isLoadingMessages && chatMessages.length === 0" class="empty-state">
+        <h2>Frag mich alles rund um deine Jobs</h2>
+        <p>
+          Beispiele: "Erstelle eine freundliche Bewerbung", "Formuliere eine Antwort", "Gib mir 3 Ideen
+          für mein Inserat".
+        </p>
+      </div>
+    </main>
+
+    <footer class="chat-input">
+      <div class="composer">
+        <textarea
+          #messageBox
+          [(ngModel)]="messageInputText"
+          (input)="handleMessageInput()"
+          (keydown)="handleMessageInputKeydown($event)"
+          placeholder="Schreib eine Nachricht... (Enter = senden, Shift+Enter = neue Zeile)"
+          rows="1"
+          maxlength="2000"
+          [disabled]="isWaitingForResponse"
+        ></textarea>
+
+        <div class="composer-footer">
+          <span>{{ messageInputText.trim().length }}/2000</span>
+          <span>Shift+Enter fuer Zeilenumbruch</span>
+        </div>
+      </div>
+
+      <button class="send-btn" (click)="sendMessage()" [disabled]="!canSendMessage">
+        {{ isWaitingForResponse ? 'Warten...' : 'Senden' }}
+      </button>
+    </footer>
+  </section>
 </div>
