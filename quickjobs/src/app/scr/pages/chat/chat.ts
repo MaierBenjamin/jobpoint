@@ -5,9 +5,11 @@ import {
   ViewChild,
   inject,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChatgptService, ChatMessage } from '../../../services/chatgpt.service';
+import { firstValueFrom } from 'rxjs';
 
 type LocalChatMessage = {
   id?: string;
@@ -23,7 +25,7 @@ type LocalChatMessage = {
   styleUrls: ['./chat.css'],
   imports: [CommonModule, FormsModule],
 })
-export class Chat {
+export class Chat implements OnDestroy {
   @ViewChild('scrollArea') chatScrollContainer?: ElementRef<HTMLElement>;
   @ViewChild('messageBox') messageInputElement?: ElementRef<HTMLTextAreaElement>;
 
@@ -34,9 +36,19 @@ export class Chat {
   messageInputText = '';
   chatMessages: LocalChatMessage[] = [];
   isWaitingForResponse = false;
+  rateLimitUntilMs = 0;
+  private rateLimitIntervalId: ReturnType<typeof setInterval> | null = null;
 
   get canSendMessage(): boolean {
-    return !!this.messageInputText.trim() && !this.isWaitingForResponse;
+    return !!this.messageInputText.trim() && !this.isWaitingForResponse && !this.isRateLimited;
+  }
+
+  get isRateLimited(): boolean {
+    return this.rateLimitUntilMs > Date.now();
+  }
+
+  get retrySecondsRemaining(): number {
+    return this.isRateLimited ? Math.max(1, Math.ceil((this.rateLimitUntilMs - Date.now()) / 1000)) : 0;
   }
 
   isMessageFromCurrentUser(message: LocalChatMessage): boolean {
@@ -68,7 +80,7 @@ export class Chat {
   async sendMessage(): Promise<void> {
     const trimmedMessageText = (this.messageInputText ?? '').trim();
 
-    if (!trimmedMessageText || this.isWaitingForResponse) return;
+    if (!trimmedMessageText || this.isWaitingForResponse || this.isRateLimited) return;
 
     // Benutzer-Nachricht hinzufügen
     const userMessage: LocalChatMessage = {
@@ -92,7 +104,7 @@ export class Chat {
 
     try {
       console.log('Sending request to server...');
-      const response = await this.chatgptService.sendMessage(messagesForApi).toPromise();
+      const response = await firstValueFrom(this.chatgptService.sendMessage(messagesForApi));
       console.log('Received response from server:', response);
 
       if (!response) {
@@ -135,9 +147,23 @@ export class Chat {
       if (error.status === 401) {
         errorMessage = 'API Key ist ungültig. Bitte überprüfe deinen OpenAI API Key.';
       } else if (error.status === 429) {
-        errorMessage = 'Zu viele Anfragen. Bitte warte einen Moment.';
+        const retryAfterSeconds = this.getRetryAfterSeconds(error);
+
+        if (retryAfterSeconds > 0) {
+          this.startRateLimitCooldown(retryAfterSeconds);
+          errorMessage = `Zu viele Anfragen. Bitte warte ${retryAfterSeconds} Sekunden und versuche es dann erneut.`;
+        } else {
+          this.startRateLimitCooldown(20);
+          errorMessage = 'Zu viele Anfragen. Bitte warte kurz und versuche es erneut.';
+        }
+      } else if (error.status === 500 && this.isMissingOpenAiKeyError(error)) {
+        errorMessage = 'Lokaler API-Key fehlt. Starte den Dev-API-Server mit gesetztem OPENAI_API_KEY neu.';
       } else if (error.error?.error?.message) {
         errorMessage = `OpenAI Fehler: ${error.error.error.message}`;
+      } else if (typeof error.error?.error === 'string') {
+        errorMessage = `Fehler: ${error.error.error}`;
+      } else if (error.status === 200 && this.looksLikeHtmlResponseError(error)) {
+        errorMessage = 'Chat-API ist im Dev-Modus nicht erreichbar (HTML statt JSON). Starte den lokalen Dev-API-Server und den Angular-Server neu.';
       } else if (error.message) {
         errorMessage = `Fehler: ${error.message}`;
       }
@@ -153,6 +179,10 @@ export class Chat {
     } finally {
       this.isWaitingForResponse = false;
     }
+  }
+
+  ngOnDestroy(): void {
+    this.clearRateLimitCooldownTimer();
   }
 
   private scrollChatToBottom(): void {
@@ -172,5 +202,61 @@ export class Chat {
 
     textarea.style.height = 'auto';
     textarea.style.height = `${Math.min(textarea.scrollHeight, 168)}px`;
+  }
+
+  private getRetryAfterSeconds(error: any): number {
+    const headerValue = error?.headers?.get?.('Retry-After');
+    const headerSeconds = Number.parseInt(headerValue || '0', 10);
+    if (Number.isFinite(headerSeconds) && headerSeconds > 0) {
+      return headerSeconds;
+    }
+
+    const bodySeconds = Number.parseInt(String(error?.error?.retryAfterSeconds || 0), 10);
+    if (Number.isFinite(bodySeconds) && bodySeconds > 0) {
+      return bodySeconds;
+    }
+
+    return 0;
+  }
+
+  private startRateLimitCooldown(seconds: number): void {
+    this.rateLimitUntilMs = Date.now() + seconds * 1000;
+    this.clearRateLimitCooldownTimer();
+
+    this.rateLimitIntervalId = setInterval(() => {
+      if (!this.isRateLimited) {
+        this.clearRateLimitCooldownTimer();
+      }
+
+      this.cdr.markForCheck();
+    }, 1000);
+  }
+
+  private clearRateLimitCooldownTimer(): void {
+    if (this.rateLimitIntervalId) {
+      clearInterval(this.rateLimitIntervalId);
+      this.rateLimitIntervalId = null;
+    }
+  }
+
+  private looksLikeHtmlResponseError(error: any): boolean {
+    const parseMessage = String(error?.message || '');
+    const rawBody = typeof error?.error?.text === 'string' ? error.error.text : '';
+
+    return (
+      parseMessage.includes('Http failure during parsing') ||
+      parseMessage.includes('Unexpected token') ||
+      rawBody.includes('<!DOCTYPE html>')
+    );
+  }
+
+  private isMissingOpenAiKeyError(error: any): boolean {
+    const rawErrorText = typeof error?.error?.error === 'string' ? error.error.error : '';
+    const messageText = String(error?.message || '');
+
+    return (
+      rawErrorText.includes('OPENAI_API_KEY is not configured') ||
+      messageText.includes('OPENAI_API_KEY is not configured')
+    );
   }
 }
