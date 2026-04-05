@@ -11,7 +11,10 @@ export interface ChatMessage {
   providedIn: 'root'
 })
 export class ChatgptService {
-  private apiUrl = '/api/chat';
+  private apiUrl =
+    typeof window !== 'undefined' && window.location.hostname === 'localhost'
+      ? 'http://localhost:4001/api/chat'
+      : '/api/chat';
 
   constructor(private http: HttpClient) {}
 

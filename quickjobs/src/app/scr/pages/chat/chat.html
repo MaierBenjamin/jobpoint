@@ -12,9 +12,17 @@
         </div>
       </div>
 
-      <div class="status-pill" [class.live]="!isWaitingForResponse">
+      <div class="status-pill" [class.live]="!isWaitingForResponse && !isRateLimited">
         <span class="dot"></span>
-        <span>{{ isWaitingForResponse ? 'Antwort wird erstellt' : 'Bereit' }}</span>
+        <span>
+          {{
+            isWaitingForResponse
+              ? 'Antwort wird erstellt'
+              : isRateLimited
+                ? 'Warte ' + retrySecondsRemaining + 's'
+                : 'Bereit'
+          }}
+        </span>
       </div>
     </header>
 
@@ -86,7 +94,7 @@
       </div>
 
       <button class="send-btn" (click)="sendMessage()" [disabled]="!canSendMessage">
-        {{ isWaitingForResponse ? 'Warten...' : 'Senden' }}
+        {{ isWaitingForResponse ? 'Warten...' : isRateLimited ? 'Bitte warten (' + retrySecondsRemaining + 's)' : 'Senden' }}
       </button>
     </footer>
   </section>
