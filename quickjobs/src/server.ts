@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { environment } from './environments/environment';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -53,29 +54,6 @@ app.post('/api/chat', async (req, res) => {
       return res.status(400).json({ error: 'Invalid request: messages array required' });
     }
 
-<<<<<<< HEAD
-    console.log('Sending request to OpenAI with', messages.length, 'messages');
-
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: 'gpt-3.5-turbo',
-        messages: messages,
-        max_tokens: 150
-      })
-    });
-
-    console.log('OpenAI response status:', response.status);
-
-    if (!response.ok) {
-      const error = await response.json();
-      console.log('OpenAI error:', error);
-      return res.status(response.status).json(error);
-=======
     if (!openAiApiKey) {
       console.log('OpenAI API key missing in environment');
       return res.status(500).json({ error: 'OpenAI API key is not configured' });
@@ -140,7 +118,6 @@ app.post('/api/chat', async (req, res) => {
         ...parsedBody,
         retryAfterSeconds,
       });
->>>>>>> 607800122a72f6738755b775589d5728e5c079b5
     }
 
     console.log('OpenAI response received, sending back to client');
