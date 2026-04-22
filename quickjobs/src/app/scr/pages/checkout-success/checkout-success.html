@@ -8,7 +8,7 @@
       Zahlung wird verarbeitet...
     </div>
 
-    <ng-container *ngIf="!loading()">
+    <ng-container *ngIf="!loading() && paymentSucceeded()">
       <div class="badge-row">
         <span class="success-badge">Zahlung bestätigt</span>
       </div>
@@ -38,6 +38,25 @@
       </p>
 
       <div class="actions">
+        <button type="button" class="btn-primary" (click)="goToDashboard()">Zum Dashboard</button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!loading() && paymentFailed()">
+      <div class="badge-row">
+        <span class="failure-badge">Zahlung fehlgeschlagen</span>
+      </div>
+
+      <div class="checkmark failed" aria-hidden="true">!</div>
+      <h1>Zahlung nicht erfolgreich</h1>
+      <p class="lead">
+        Die Zahlung wurde nicht bestätigt. Du kannst den Checkout jetzt erneut starten.
+      </p>
+
+      <p class="state error">{{ error() }}</p>
+
+      <div class="actions dual-actions">
+        <button type="button" class="btn-secondary" (click)="retryPayment()">Erneut bezahlen</button>
         <button type="button" class="btn-primary" (click)="goToDashboard()">Zum Dashboard</button>
       </div>
     </ng-container>

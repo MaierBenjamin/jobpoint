@@ -83,6 +83,21 @@
   font-weight: 700;
 }
 
+.failure-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #fff0f4;
+  border: 1px solid rgba(255, 138, 173, 0.52);
+  background: linear-gradient(120deg, rgba(151, 31, 74, 0.75), rgba(112, 23, 55, 0.75));
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
 .checkmark {
   width: 86px;
   height: 86px;
@@ -94,6 +109,12 @@
   color: #e8fff3;
   background: radial-gradient(circle at 35% 30%, #38db8a, #1c9d60 70%);
   box-shadow: 0 16px 28px rgba(25, 134, 83, 0.45);
+}
+
+.checkmark.failed {
+  font-size: 2.7rem;
+  background: radial-gradient(circle at 35% 30%, #ff8db1, #c73f6f 72%);
+  box-shadow: 0 16px 28px rgba(151, 31, 74, 0.45);
 }
 
 h1 {
@@ -195,6 +216,13 @@ a:hover {
   margin-top: 4px;
 }
 
+.dual-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
 .btn-primary {
   border: none;
   border-radius: 12px;
@@ -207,6 +235,25 @@ a:hover {
   box-shadow: 0 12px 28px rgba(58, 105, 255, 0.36);
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-secondary {
+  border: 1px solid rgba(141, 182, 255, 0.55);
+  border-radius: 12px;
+  padding: 12px 20px;
+  min-width: 190px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #d6e7ff;
+  background: rgba(14, 34, 72, 0.72);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-1px);
+  border-color: rgba(173, 205, 255, 0.88);
+  background: rgba(18, 44, 92, 0.84);
 }
 
 .btn-primary:hover {
@@ -254,5 +301,14 @@ a:hover {
   .btn-primary {
     width: 100%;
     min-width: 0;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dual-actions {
+    grid-template-columns: 1fr;
   }
 }

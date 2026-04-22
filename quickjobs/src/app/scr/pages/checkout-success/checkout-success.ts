@@ -16,6 +16,10 @@ import { JobService } from '../../../services/job.service';
 export class CheckoutSuccess implements OnInit {
   loading = signal(true);
   error = signal('');
+  paymentSucceeded = signal(false);
+  paymentFailed = signal(false);
+  private jobId = signal<string | null>(null);
+  private applicationId = signal<string | null>(null);
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -32,8 +36,12 @@ export class CheckoutSuccess implements OnInit {
       const applicationId = this.route.snapshot.queryParamMap.get('applicationId');
       const sessionId = this.route.snapshot.queryParamMap.get('session_id');
 
+      this.jobId.set(jobId);
+      this.applicationId.set(applicationId);
+
       if (!user || !jobId || !applicationId || !sessionId) {
-        this.error.set('Zahlungsdaten fehlen.');
+        this.paymentFailed.set(true);
+        this.error.set('Zahlung fehlgeschlagen. Zahlungsdaten fehlen.');
         return;
       }
 
@@ -46,13 +54,16 @@ export class CheckoutSuccess implements OnInit {
       );
 
       if (!verify?.paid) {
-        this.error.set('Stripe hat diese Zahlung noch nicht als erfolgreich markiert.');
+        this.paymentFailed.set(true);
+        this.error.set('Zahlung fehlgeschlagen oder abgebrochen. Bitte versuche es erneut.');
         return;
       }
 
       await this.jobService.markPaymentConfirmed(jobId, applicationId, user.uid);
+      this.paymentSucceeded.set(true);
     } catch {
-      this.error.set('Zahlung wurde verarbeitet, aber Status konnte nicht aktualisiert werden.');
+      this.paymentFailed.set(true);
+      this.error.set('Zahlung fehlgeschlagen. Bitte versuche es erneut.');
     } finally {
       this.loading.set(false);
     }
@@ -60,5 +71,17 @@ export class CheckoutSuccess implements OnInit {
 
   goToDashboard(): void {
     void this.router.navigate(['/dashboard']);
+  }
+
+  retryPayment(): void {
+    const jobId = this.jobId();
+    const applicationId = this.applicationId();
+
+    if (!jobId || !applicationId) {
+      void this.router.navigate(['/dashboard']);
+      return;
+    }
+
+    void this.router.navigate(['/checkout', jobId, applicationId]);
   }
 }
