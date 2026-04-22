@@ -127,6 +127,10 @@ export class AllJobs implements OnInit {
   this.filter();
 }
 
+getDisplayPrice(budget: number | undefined): number {
+  return (budget || 0) - 5;
+}
+
   openDetail(job: Job) {
     if (job.id) {
       this.router.navigate(['/jobs', job.id]);

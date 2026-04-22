@@ -69,7 +69,7 @@
           <span class="job-category">{{ job.category }}</span>
           <span class="job-location">{{ job.location }}</span>
         </div>
-        <div class="job-budget">{{ job.budget | number:'1.0-0' }} CHF</div>
+        <div class="job-budget">{{ (job.budget - 5) | number:'1.0-0' }} CHF</div>
         <div class="job-status" [ngClass]="job.status">{{ job.status === 'open' ? 'Offen' : job.status }}</div>
       </div>
     </div>

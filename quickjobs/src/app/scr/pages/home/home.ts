@@ -22,6 +22,7 @@ type PopularFilter = 'Alle' | 'Dringend' | 'Neu' | 'Haushalt' | 'Garten' | 'Umzu
 
 const NEW_JOB_MAX_AGE_HOURS = 24;
 
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -48,7 +49,6 @@ export class HomeComponent implements OnInit {
   ) {}
 
   async ngOnInit(): Promise<void> {
-    // Jobs on home should be visible immediately, even if auth init still runs.
     void this.loadPopularJobsWithRetry();
     await this.auth.waitForAuthInit();
   }
@@ -56,7 +56,7 @@ export class HomeComponent implements OnInit {
   goLogin(): void {
     this.router.navigate(['/login']);
   }
-  
+
   goJobs(): void {
     this.router.navigate(['/jobs']);
   }
@@ -128,6 +128,10 @@ export class HomeComponent implements OnInit {
     ];
   }
 
+  getDisplayPrice(budget: number | null | undefined): number {
+    return (budget || 0) - 5;
+  }
+
   private async loadPopularJobsWithRetry(): Promise<void> {
     this.updateViewState(() => {
       this.loadingPopularJobs = true;
@@ -191,7 +195,7 @@ export class HomeComponent implements OnInit {
           category: job.category,
           time: `Erstellt: ${this.getCreatedAtLabel(job)}`,
           location: job.location || 'Ort nicht angegeben',
-          price: `${Number(job.budget || 0).toLocaleString('de-CH')} CHF`,
+          price: `${this.getDisplayPrice(job.budget).toLocaleString('de-CH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} CHF`,
           badge: this.getBadge(applicationCount, isUrgent, isNew),
           applicationCount,
           isUrgent,

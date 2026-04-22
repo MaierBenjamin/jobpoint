@@ -53,6 +53,12 @@
 	color: #10b981;
 	margin-top: 2px;
 }
+.job-budget .vat-hint {
+	font-size: 0.8rem;
+	font-weight: 400;
+	color: #6b7280;
+	margin-left: 4px;
+}
 .job-status {
 	font-size: 0.97rem;
 	font-weight: 600;
@@ -162,6 +168,25 @@
 	font-size: 0.94rem;
 	line-height: 1.45;
 	color: #4338ca;
+}
+.application-price {
+	margin: 12px 0;
+	padding: 10px 14px;
+	background: #ecfdf5;
+	border: 1px solid #a7f3d0;
+	border-radius: 10px;
+	font-size: 0.98rem;
+	color: #065f46;
+}
+.application-price strong {
+	font-size: 1.1rem;
+	color: #047857;
+}
+.application-price .price-note {
+	display: block;
+	font-size: 0.85rem;
+	color: #6b7280;
+	margin-top: 2px;
 }
 .motivation-input {
 	width: 100%;
@@ -287,6 +312,11 @@ body.dark-theme .job-status.closed,
 	color: #fca5a5;
 }
 
+body.dark-theme .job-budget .vat-hint,
+:host-context(body.dark-theme) .job-budget .vat-hint {
+	color: #9ca3af;
+}
+
 body.dark-theme .job-description,
 :host-context(body.dark-theme) .job-description {
 	background: #111e35;
@@ -353,6 +383,23 @@ body.dark-theme .application-title,
 body.dark-theme .application-hint,
 :host-context(body.dark-theme) .application-hint {
 	color: #bfdbfe;
+}
+
+body.dark-theme .application-price,
+:host-context(body.dark-theme) .application-price {
+	background: #064e3b;
+	border-color: #065f46;
+	color: #a7f3d0;
+}
+
+body.dark-theme .application-price strong,
+:host-context(body.dark-theme) .application-price strong {
+	color: #34d399;
+}
+
+body.dark-theme .application-price .price-note,
+:host-context(body.dark-theme) .application-price .price-note {
+	color: #9ca3af;
 }
 
 body.dark-theme .motivation-input,
