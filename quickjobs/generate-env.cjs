@@ -51,6 +51,10 @@ const content = `export const environment = {
     publicKey: "${process.env.EMAILJS_PUBLIC_KEY || ''}",
     recipientEmail: "${process.env.EMAILJS_RECIPIENT_EMAIL || 'jobpoint.ch@gmail.com'}"
   },
+  stripe: {
+    // Frontend may only receive the publishable key.
+    stripePublishableKey: "${process.env.STRIPE_PUBLISHABLE_KEY || ''}"
+  },
   OPENAIAPIKEY: '${process.env.OPENAI_API_KEY || ''}'
 };
 `;
