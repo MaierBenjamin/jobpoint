@@ -19,5 +19,8 @@ export const environment = {
     templateId: "REPLACE_EMAILJS_TEMPLATE_ID",
     publicKey: "REPLACE_EMAILJS_PUBLIC_KEY",
     recipientEmail: "jobpoint.ch@gmail.com"
+  },
+  stripe: {
+    stripePublishableKey: "REPLACE_STRIPE_PUBLISHABLE_KEY"
   }
 };

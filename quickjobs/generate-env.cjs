@@ -1,9 +1,4 @@
-﻿try {
-  require("dotenv").config();
-} catch {
-  // dotenv is optional – in CI, env vars come from GitHub Secrets
-}
-const fs = require("fs");
+﻿const fs = require("fs");
 const path = require("path");
 
 const envFile = path.join(__dirname, "src", "environments", "environment.ts");
@@ -25,13 +20,19 @@ const required = [
 
 for (const k of required) {
   if (!process.env[k]) {
-    console.error(`Missing ${k} in .env`);
+    console.error(
+      `Missing ${k} in process.env. Configure it in GitHub Secrets, Vercel Environment Variables, or export it locally before running.`
+    );
     process.exit(1);
   }
 }
 
 const measurement = process.env.FIREBASE_MEASUREMENT_ID
   ? `,\n    measurementId: "${process.env.FIREBASE_MEASUREMENT_ID}"`
+  : "";
+
+const stripe = process.env.STRIPE_PUBLISHABLE_KEY
+  ? `,\n  stripe: {\n    stripePublishableKey: "${process.env.STRIPE_PUBLISHABLE_KEY}"\n  }`
   : "";
 
 const content = `export const environment = {
@@ -50,12 +51,7 @@ const content = `export const environment = {
     templateId: "${process.env.EMAILJS_TEMPLATE_ID || ''}",
     publicKey: "${process.env.EMAILJS_PUBLIC_KEY || ''}",
     recipientEmail: "${process.env.EMAILJS_RECIPIENT_EMAIL || 'jobpoint.ch@gmail.com'}"
-  },
-  stripe: {
-    // Frontend may only receive the publishable key.
-    stripePublishableKey: "${process.env.STRIPE_PUBLISHABLE_KEY || ''}"
-  },
-  OPENAIAPIKEY: '${process.env.OPENAI_API_KEY || ''}'
+  }${stripe}
 };
 `;
 

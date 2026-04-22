@@ -49,7 +49,9 @@
         <div class="actions reveal" style="--enter-delay: 250ms">
           <button class="btn btn--primary" (click)="goJobs()">Job finden</button>
           <button class="btn btn--ghost" (click)="goJobsCreate()">Job erstellen</button>
-          <button *ngIf="!auth.loggedIn" class="btn btn--ghost" (click)="goLogin()">Login</button>
+          <button *ngIf="!auth.loggedIn" class="btn btn--ghost btn--login" (click)="goLogin()">
+  Login
+</button>
         </div>
 
         <div class="stats reveal" style="--enter-delay: 310ms">

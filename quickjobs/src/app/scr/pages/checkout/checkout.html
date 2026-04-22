@@ -1,7 +1,7 @@
 ﻿<div class="checkout-page">
   <div class="checkout-card">
     <h1>Checkout</h1>
-    <p class="subtitle">Bitte überweise den Betrag und bestätige danach den Zahlungseingang.</p>
+    <p class="subtitle">Bezahle sicher und einfach per Stripe.</p>
 
     <div *ngIf="loading()" class="state">Checkout wird geladen...</div>
     <div *ngIf="error()" class="state error">{{ error() }}</div>
@@ -23,23 +23,10 @@
         </div>
       </div>
 
-      <div class="placeholder-box">
-        <h2>TWINT QR-Code (Platzhalter)</h2>
-        <div class="qr-placeholder">QR</div>
-        <p>Hier wird später der echte TWINT-QR-Code angezeigt.</p>
-      </div>
-
-      <div class="placeholder-box">
-        <h2>Zahlungsinformationen (Platzhalter)</h2>
-        <p>Empfänger: Jobpoint AG</p>
-        <p>Referenz: {{ job()!.id }}-{{ application()!.id }}</p>
-        <p>Wichtig: Nach der Überweisung auf "Ich habe bezahlt" klicken.</p>
-      </div>
-
       <div class="actions">
         <button type="button" class="btn-secondary" (click)="goBack()">Zurück</button>
-        <button type="button" class="btn-primary" (click)="markAsPaid()" [disabled]="confirming()">
-          {{ confirming() ? 'Wird gespeichert...' : 'Ich habe bezahlt' }}
+        <button type="button" class="btn-primary" (click)="redirectToStripe()" [disabled]="confirming()">
+          {{ confirming() ? 'Weiterleitung...' : 'Jetzt bezahlen' }}
         </button>
       </div>
     </ng-container>

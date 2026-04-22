@@ -508,7 +508,7 @@ export class AdminComponent implements OnInit {
 
   paymentStatusLabel(status?: string): string {
     if (status === 'confirmed') return 'Bezahlt / bestaetigt';
-    if (status === 'pending') return 'Wartet auf Bestaetigung';
+    if (status === 'pending') return 'Automatische Bestaetigung laeuft';
     if (status === 'not_started') return 'Noch nicht eingereicht';
     return status || '-';
   }

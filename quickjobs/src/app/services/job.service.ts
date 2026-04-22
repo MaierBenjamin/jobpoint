@@ -488,6 +488,41 @@ export class JobService {
     }
   }
 
+  async markPaymentConfirmed(jobId: string, applicationId: string, employerId: string): Promise<void> {
+    const jobRef = doc(this.db, 'jobs', jobId);
+    const snapshot = await getDoc(jobRef);
+
+    if (!snapshot.exists()) {
+      throw new Error('Der Job existiert nicht mehr.');
+    }
+
+    const job = snapshot.data() as Job;
+
+    if (job.createdBy && job.createdBy !== employerId) {
+      throw new Error('Nur der Auftraggeber darf die Zahlung bestätigen.');
+    }
+
+    if (job.selectedApplicationId && job.selectedApplicationId !== applicationId) {
+      throw new Error('Diese Bewerbung ist nicht als ausgewählt gespeichert.');
+    }
+
+    await updateDoc(jobRef, {
+      paymentStatus: 'confirmed',
+      paymentRequestedAt: serverTimestamp(),
+      paymentConfirmedAt: serverTimestamp(),
+    });
+
+    if (job.assignedTo) {
+      await this.createUserNotification(
+        job.assignedTo,
+        'Zahlung bestätigt',
+        `Die Zahlung für "${job.title}" wurde erfolgreich bestätigt.`,
+        'payment:confirmed',
+        { jobId },
+      ).catch(() => undefined);
+    }
+  }
+
   async deleteJob(id: string): Promise<void> {
     const jobDocRef = doc(this.db, 'jobs', id);
     await deleteDoc(jobDocRef);

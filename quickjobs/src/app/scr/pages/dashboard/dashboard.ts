@@ -132,7 +132,7 @@ export class Dashboard implements OnInit {
     }
 
     if (job.paymentStatus === 'pending') {
-      return 'pending / wartet auf Bestätigung';
+      return 'Zahlung wird automatisch bestätigt';
     }
 
     return 'Zahlung offen';
