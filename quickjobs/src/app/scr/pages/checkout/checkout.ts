@@ -113,7 +113,12 @@ export class Checkout implements OnInit {
     } catch (e: any) {
       const apiError = e?.error?.error;
       const apiDetails = e?.error?.details;
-      this.error.set(apiError || apiDetails || e?.message || 'Zahlung konnte nicht gestartet werden.');
+
+      if (apiDetails && apiError && apiError !== 'Stripe session konnte nicht erstellt werden.') {
+        this.error.set(`${apiError} (${apiDetails})`);
+      } else {
+        this.error.set(apiDetails || apiError || e?.message || 'Zahlung konnte nicht gestartet werden.');
+      }
     } finally {
       this.confirming.set(false);
     }

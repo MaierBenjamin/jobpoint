@@ -77,6 +77,10 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'STRIPE_SECRET_KEY is not configured on the server' });
     }
 
+    if (!String(stripeSecretKey).startsWith('sk_')) {
+      return res.status(500).json({ error: 'STRIPE_SECRET_KEY is invalid. It must start with sk_.' });
+    }
+
     const stripe = new Stripe(stripeSecretKey);
     const { jobId, applicationId, applicantName, amount, jobTitle } = req.body || {};
 
@@ -128,9 +132,14 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ url: session.url });
   } catch (error) {
+    const details = error instanceof Error ? error.message : 'Unknown error';
+    const stripeMessage = typeof error === 'object' && error && 'raw' in error
+      ? String(error.raw?.message || '')
+      : '';
+
     return res.status(500).json({
-      error: 'Stripe session konnte nicht erstellt werden.',
-      details: error instanceof Error ? error.message : 'Unknown error',
+      error: stripeMessage || 'Stripe session konnte nicht erstellt werden.',
+      details,
     });
   }
 }
