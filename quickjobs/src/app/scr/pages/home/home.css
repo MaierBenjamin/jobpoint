@@ -290,15 +290,13 @@
   color: #0f172a;
 }
 .btn--login {
-  min-width: 140px;
+    min-width: 170px;
   padding: 12px 28px;
   font-size: 16px;
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: #fff;
-  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.28);
+  color: white;
 }
 .btn--ghost:hover {
-  background: #ffffff;
   border-color: rgba(15, 23, 42, 0.18);
   box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
 }
