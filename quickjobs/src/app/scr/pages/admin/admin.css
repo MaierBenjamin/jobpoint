@@ -295,6 +295,18 @@
   gap: 0.4rem;
 }
 
+.meta-item .hint {
+  font-size: 0.8rem;
+  color: #6b7280;
+  font-weight: normal;
+}
+
+.payment-meta .hint {
+  font-size: 0.8rem;
+  color: #6b7280;
+  font-weight: normal;
+}
+
 .party-info {
   display: flex;
   gap: 1rem;

@@ -4,7 +4,7 @@
 		<div class="job-meta">
 			<span class="job-category">{{ job.category }}</span>
 			<span class="job-location">{{ job.location }}</span>
-			<span class="job-budget">{{ job.budget | number:'1.0-0' }} CHF</span>
+			<span class="job-budget">{{ displayedBudget() | number:'1.0-0' }} CHF</span>
 			<span class="job-status" [ngClass]="job.status">{{ job.status === 'open' ? 'Offen' : job.status }}</span>
 		</div>
 		<div class="job-description">

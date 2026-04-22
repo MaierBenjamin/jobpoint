@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, NgZone, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, inject, NgZone, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -22,6 +22,9 @@ export class JobDetail implements OnInit {
   motivation = '';
   applied = false;
   submittingApplication = false;
+
+  // Anzeigebetrag: Budget - 5 CHF (ohne MWSt)
+  displayedBudget = computed(() => (this.job?.budget ?? 0) - 5);
 
   private route = inject(ActivatedRoute);
   private jobService = inject(JobService);

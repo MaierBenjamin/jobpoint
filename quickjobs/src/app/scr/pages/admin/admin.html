@@ -64,7 +64,7 @@
           <div class="payment-meta">
             <div><strong>Auftraggeber:</strong> {{ item.createdByProfile?.firstName }} {{ item.createdByProfile?.lastName }}</div>
             <div><strong>Bewerber:</strong> {{ item.selectedApplication.applicantName }}</div>
-            <div><strong>Preis:</strong> {{ item.budget }} CHF</div>
+            <div><strong>Zu zahlen:</strong> {{ getDisplayPrice(item.budget) | number:'1.0-0' }} CHF</div>
           </div>
           <button (click)="confirmPayment(item.id || '', item.title)" class="btn btn-success">
             Zahlung bestaetigen
@@ -94,7 +94,7 @@
           <p class="job-description">{{ job.description | slice: 0: 100 }}...</p>
 
           <div class="job-meta">
-            <span class="meta-item">Budget: {{ job.budget }} €</span>
+            <span class="meta-item">Budget: {{ job.budget }} CHF</span>
             <span class="meta-item">Ort: {{ job.location }}</span>
             <span class="meta-item">Vergeben: {{ formatDate(job.assignedAt) }}</span>
             <span class="meta-item">Zahlung: {{ paymentStatusLabel(job.paymentStatus) }}</span>

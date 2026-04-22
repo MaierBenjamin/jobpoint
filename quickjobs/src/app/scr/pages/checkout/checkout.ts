@@ -19,7 +19,7 @@ export class Checkout implements OnInit {
   job = signal<Job | null>(null);
   application = signal<JobApplication | null>(null);
 
-  total = computed(() => this.job()?.budget ?? 0);
+  total = computed(() => (this.job()?.budget ?? 0) - 5);
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
