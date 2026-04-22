@@ -13,7 +13,7 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
-const stripe = new Stripe(environment.stripeSecretKey);
+const stripe = new Stripe(process.env['STRIPE_SECRET_KEY'] ?? '');
 
 type FirestoreFieldValue = {
   integerValue?: string;
