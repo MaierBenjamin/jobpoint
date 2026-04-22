@@ -16,6 +16,7 @@ import { Job, JobApplication, JobService } from '../../../services/job.service';
 export class Checkout implements OnInit {
   loading = signal(true);
   confirming = signal(false);
+  cancelling = signal(false);
   error = signal('');
   success = signal('');
   job = signal<Job | null>(null);
@@ -121,6 +122,36 @@ export class Checkout implements OnInit {
       }
     } finally {
       this.confirming.set(false);
+    }
+  }
+
+  async cancelPayment(): Promise<void> {
+    const user = this.authState.user;
+    const job = this.job();
+
+    if (!user || !job?.id) {
+      this.error.set('Zahlung konnte nicht abgebrochen werden.');
+      return;
+    }
+
+    const shouldCancel = typeof window === 'undefined'
+      ? true
+      : window.confirm('Willst du die aktuelle Zahlung abbrechen und die Bewerber-Auswahl wieder freigeben?');
+
+    if (!shouldCancel) {
+      return;
+    }
+
+    this.cancelling.set(true);
+    this.error.set('');
+
+    try {
+      await this.jobService.cancelPayment(job.id, user.uid);
+      await this.router.navigate(['/dashboard']);
+    } catch (e: any) {
+      this.error.set(e?.message || 'Zahlung konnte nicht abgebrochen werden.');
+    } finally {
+      this.cancelling.set(false);
     }
   }
 

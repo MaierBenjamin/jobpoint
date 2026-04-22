@@ -111,11 +111,31 @@ export class Dashboard implements OnInit {
 
     const applications = this.getApplications(job.id);
 
-    if (job.status === 'assigned') {
+    if (job.status === 'assigned' && job.paymentStatus === 'confirmed') {
       return applications.filter((application) => application.status === 'selected');
     }
 
     return applications;
+  }
+
+  canReselectApplicant(job: Job): boolean {
+    return job.status === 'assigned' && job.paymentStatus !== 'confirmed';
+  }
+
+  canAssignApplicant(job: Job, application: JobApplication): boolean {
+    if (this.selectingApplicationId() === application.id) {
+      return false;
+    }
+
+    if (job.status === 'open') {
+      return application.status === 'pending';
+    }
+
+    if (this.canReselectApplicant(job)) {
+      return application.id !== job.selectedApplicationId;
+    }
+
+    return false;
   }
 
   canShowApplicationContact(job: Job, application: JobApplication): boolean {
@@ -158,8 +178,8 @@ export class Dashboard implements OnInit {
       return;
     }
 
-    if (job.status === 'assigned') {
-      this.error.set('Dieser Job wurde bereits vergeben.');
+    if (job.status === 'assigned' && job.paymentStatus === 'confirmed') {
+      this.error.set('Dieser Job wurde bereits bezahlt und bestätigt.');
       return;
     }
 
@@ -193,11 +213,14 @@ export class Dashboard implements OnInit {
         )
       );
 
+      const canReselect = this.canReselectApplicant(job);
+
       this.applicationsByJob.update((all) => {
         const currentApplications = all[job.id!] ?? [];
         const nextApplications: JobApplication[] = currentApplications.map((currentApplication) => {
-          const nextStatus: JobApplication['status'] =
-            currentApplication.id === application.id ? 'selected' : 'rejected';
+          const nextStatus: JobApplication['status'] = currentApplication.id === application.id
+            ? 'selected'
+            : canReselect ? 'pending' : 'rejected';
 
           return {
             ...currentApplication,

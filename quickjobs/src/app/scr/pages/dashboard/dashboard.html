@@ -135,7 +135,7 @@
 						</div>
 
 						<div class="applications-panel" *ngIf="job.id">
-							<div class="panel-label">{{ job.status === 'assigned' ? 'Ausgewählter Bewerber' : 'Bewerbungen' }}</div>
+							<div class="panel-label">{{ job.status === 'assigned' && job.paymentStatus === 'confirmed' ? 'Ausgewählter Bewerber' : 'Bewerbungen' }}</div>
 							<div class="applications-head">
 								<span class="applications-title">Insgesamt</span>
 								<span class="applications-count">{{ getVisibleApplicationsCount(job) }}</span>
@@ -176,6 +176,10 @@
 										Kontaktdaten werden nach automatisch bestätigter Stripe-Zahlung freigegeben.
 									</div>
 
+									<div class="application-contact locked" *ngIf="canReselectApplicant(job) && application.id === job.selectedApplicationId">
+										Zahlung noch nicht bestätigt. Du kannst bei Bedarf einen anderen Bewerber auswählen.
+									</div>
+
 									<div class="application-profile" *ngIf="application.applicantQualifications || application.applicantAboutMe || application.applicantAge">
 										<div class="application-profile-row" *ngIf="application.applicantAge">
 											<span class="profile-label">Alter</span>
@@ -197,9 +201,9 @@
 										type="button"
 										class="assign-btn"
 										(click)="assignApplicant(job, application)"
-										[disabled]="job.status !== 'open' || application.status !== 'pending' || selectingApplicationId() === application.id"
+										[disabled]="!canAssignApplicant(job, application)"
 									>
-										{{ selectingApplicationId() === application.id ? 'Wird zugewiesen...' : 'Bewerber auswählen' }}
+										{{ selectingApplicationId() === application.id ? 'Wird zugewiesen...' : canReselectApplicant(job) ? 'Diesen Bewerber stattdessen wählen' : 'Bewerber auswählen' }}
 									</button>
 								</div>
 							</div>
