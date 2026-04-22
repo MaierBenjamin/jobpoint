@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AuthStateService } from '../../../auth-state.service';
 import { Job, JobApplication, JobService } from '../../../services/job.service';
 
@@ -25,6 +27,7 @@ export class Checkout implements OnInit {
   private router = inject(Router);
   private authState = inject(AuthStateService);
   private jobService = inject(JobService);
+  private http = inject(HttpClient);
 
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
@@ -78,26 +81,35 @@ export class Checkout implements OnInit {
     }
   }
 
-  async markAsPaid(): Promise<void> {
-    const user = this.authState.user;
+  async redirectToStripe(): Promise<void> {
     const job = this.job();
     const application = this.application();
 
-    if (!user || !job?.id || !application?.id) {
-      this.error.set('Zahlungsstatus konnte nicht aktualisiert werden.');
+    if (!job?.id || !application?.id) {
+      this.error.set('Checkout-Daten fehlen.');
       return;
     }
 
     this.confirming.set(true);
     this.error.set('');
-    this.success.set('');
 
     try {
-      await this.jobService.markPaymentPending(job.id, application.id, user.uid);
-      this.success.set('Danke. Wir haben die Zahlung als eingereicht markiert.');
-      await this.router.navigate(['/dashboard']);
+      const response = await firstValueFrom(
+        this.http.post<{ url: string }>('/api/create-checkout-session', {
+          jobId: job.id,
+          applicationId: application.id,
+          applicantName: application.applicantName,
+        })
+      );
+
+      if (!response?.url) {
+        this.error.set('Stripe-URL konnte nicht abgerufen werden.');
+        return;
+      }
+
+      window.location.href = response.url;
     } catch (e: any) {
-      this.error.set(e?.message || 'Zahlung konnte nicht eingereicht werden.');
+      this.error.set(e?.message || 'Zahlung konnte nicht gestartet werden.');
     } finally {
       this.confirming.set(false);
     }

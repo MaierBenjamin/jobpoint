@@ -1,0 +1,45 @@
+<section class="success-page">
+  <div class="glow glow-left" aria-hidden="true"></div>
+  <div class="glow glow-right" aria-hidden="true"></div>
+
+  <article class="success-card" role="status" aria-live="polite">
+    <div *ngIf="loading()" class="state loading-state">
+      <span class="spinner" aria-hidden="true"></span>
+      Zahlung wird verarbeitet...
+    </div>
+
+    <ng-container *ngIf="!loading()">
+      <div class="badge-row">
+        <span class="success-badge">Zahlung bestätigt</span>
+      </div>
+
+      <div class="checkmark" aria-hidden="true">&#10003;</div>
+      <h1>Zahlung erfolgreich</h1>
+      <p class="lead">
+        Perfekt. Deine Stripe-Zahlung ist eingegangen und wird automatisch dem Job zugeordnet.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Status</span>
+          <strong>Automatisch bestätigt</strong>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Nächster Schritt</span>
+          <strong>Zurück zum Dashboard</strong>
+        </div>
+      </div>
+
+      <p *ngIf="error()" class="state error">{{ error() }}</p>
+
+      <p class="support">
+        Fragen? Schreib uns an
+        <a href="mailto:quickjobs.ch@gmail.com">quickjobs.ch&#64;gmail.com</a>
+      </p>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" (click)="goToDashboard()">Zum Dashboard</button>
+      </div>
+    </ng-container>
+  </article>
+</section>

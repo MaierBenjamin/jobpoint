@@ -124,7 +124,7 @@
 							</div>
 							<ng-template #waitingForPayment>
 								<div class="contact-release muted">
-									Kontaktdaten bleiben gesperrt, bis ein Admin die Zahlung bestätigt.
+									Kontaktdaten bleiben gesperrt, bis Stripe die Zahlung erfolgreich bestätigt.
 								</div>
 							</ng-template>
 							<div class="completion-hint" *ngIf="job.paymentStatus === 'confirmed'">
@@ -173,7 +173,7 @@
 									</div>
 
 									<div class="application-contact locked" *ngIf="!canShowApplicationContact(job, application) && application.status === 'selected'">
-										Kontaktdaten werden nach bestätigter Zahlung freigegeben.
+										Kontaktdaten werden nach automatisch bestätigter Stripe-Zahlung freigegeben.
 									</div>
 
 									<div class="application-profile" *ngIf="application.applicantQualifications || application.applicantAboutMe || application.applicantAge">

@@ -50,7 +50,11 @@ const content = `export const environment = {
     templateId: "${process.env.EMAILJS_TEMPLATE_ID || ''}",
     publicKey: "${process.env.EMAILJS_PUBLIC_KEY || ''}",
     recipientEmail: "${process.env.EMAILJS_RECIPIENT_EMAIL || 'jobpoint.ch@gmail.com'}"
-  }
+  },
+  openaiApiKey: "${process.env.OPENAI_API_KEY || ''}",
+  stripePublishableKey: "${process.env.STRIPE_PUBLISHABLE_KEY || ''}",
+  stripeSecretKey: "${process.env.STRIPE_SECRET_KEY || ''}",
+  stripePaymentLink: "${process.env.STRIPE_PAYMENT_LINK || ''}"
 };
 `;
 
