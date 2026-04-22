@@ -296,9 +296,13 @@
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
   color: white;
 }
+
+.btn--login:hover {
+  background: linear-gradient(135deg, #2e529f, #213f94);
+}
 .btn--ghost:hover {
   border-color: rgba(15, 23, 42, 0.18);
-  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 16px 34px rgba(37, 99, 235, 0.28);
 }
 
 .stats {
