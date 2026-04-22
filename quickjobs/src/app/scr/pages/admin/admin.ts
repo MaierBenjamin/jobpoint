@@ -7,6 +7,8 @@ import { Job } from '../../../services/job.service';
 
 type TabType = 'assigned-jobs' | 'all-jobs' | 'users';
 
+
+
 @Component({
   selector: 'app-admin',
   standalone: true,
@@ -81,6 +83,10 @@ export class AdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadAssignedJobs();
+  }
+
+  getDisplayPrice(budget: number | null | undefined): number {
+    return (budget || 0) - 5;
   }
 
   async loadAssignedJobs(): Promise<void> {
@@ -550,7 +556,7 @@ export class AdminComponent implements OnInit {
     const query = this.assignedJobsSearchQuery.toLowerCase();
     this.filteredAssignedJobs = this.assignedJobs.filter(job => {
       const titleMatch = job.title?.toLowerCase().includes(query);
-      const creatorMatch = 
+      const creatorMatch =
         job.createdByProfile?.firstName?.toLowerCase().includes(query) ||
         job.createdByProfile?.lastName?.toLowerCase().includes(query) ||
         job.createdByProfile?.email?.toLowerCase().includes(query);
@@ -575,7 +581,7 @@ export class AdminComponent implements OnInit {
   filterAllUsers(): void {
     const query = this.usersSearchQuery.toLowerCase();
     this.filteredAllUsers = this.allUsers.filter(user => {
-      const nameMatch = 
+      const nameMatch =
         user.firstName?.toLowerCase().includes(query) ||
         user.lastName?.toLowerCase().includes(query);
       const emailMatch = user.email?.toLowerCase().includes(query);
@@ -591,4 +597,3 @@ export class AdminComponent implements OnInit {
     return (first + last).toUpperCase() || '?';
   }
 }
-

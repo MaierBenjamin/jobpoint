@@ -55,6 +55,16 @@ h1 {
   font-weight: 800;
 }
 
+.price.net {
+  color: #059669;
+}
+
+.price-hint {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
 .placeholder-box {
   border: 1px dashed #cbd5e1;
   border-radius: 12px;

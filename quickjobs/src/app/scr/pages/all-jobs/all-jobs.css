@@ -198,6 +198,12 @@
 	color: #10b981;
 	margin-top: 2px;
 }
+.job-budget .vat-hint {
+	font-size: 0.8rem;
+	font-weight: 400;
+	color: #6b7280;
+	margin-left: 4px;
+}
 .job-status {
 	font-size: 0.97rem;
 	font-weight: 600;
