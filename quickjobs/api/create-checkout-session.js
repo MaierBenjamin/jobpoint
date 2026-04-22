@@ -78,13 +78,23 @@ export default async function handler(req, res) {
     }
 
     const stripe = new Stripe(stripeSecretKey);
-    const { jobId, applicationId, applicantName } = req.body || {};
+    const { jobId, applicationId, applicantName, amount, jobTitle } = req.body || {};
 
     if (!jobId || !applicationId) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const checkoutData = await getJobCheckoutData(String(jobId));
+    let checkoutData;
+    try {
+      checkoutData = await getJobCheckoutData(String(jobId));
+    } catch {
+      const fallbackAmount = Number(amount);
+      checkoutData = {
+        amountChf: Number.isFinite(fallbackAmount) ? Math.max(0, fallbackAmount) : 0,
+        title: String(jobTitle || 'Job Payment'),
+        selectedApplicationId: String(applicationId),
+      };
+    }
 
     if (!checkoutData.amountChf || checkoutData.amountChf <= 0) {
       return res.status(400).json({ error: 'Invalid job price for checkout.' });

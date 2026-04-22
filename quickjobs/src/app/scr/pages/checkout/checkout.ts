@@ -99,6 +99,8 @@ export class Checkout implements OnInit {
           jobId: job.id,
           applicationId: application.id,
           applicantName: application.applicantName,
+          amount: this.total(),
+          jobTitle: job.title,
         })
       );
 
@@ -109,7 +111,9 @@ export class Checkout implements OnInit {
 
       window.location.href = response.url;
     } catch (e: any) {
-      this.error.set(e?.message || 'Zahlung konnte nicht gestartet werden.');
+      const apiError = e?.error?.error;
+      const apiDetails = e?.error?.details;
+      this.error.set(apiError || apiDetails || e?.message || 'Zahlung konnte nicht gestartet werden.');
     } finally {
       this.confirming.set(false);
     }
