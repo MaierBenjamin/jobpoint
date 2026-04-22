@@ -4,9 +4,11 @@
   "scripts": {
     "ng": "ng",
     "prestart": "node generate-env.cjs",
+    "start:local": "set -a; [ -f .env.local ] && . ./.env.local; set +a; node generate-env.cjs && ng serve",
     "start:api": "node dev-api-server.cjs",
     "start": "ng serve",
     "prebuild": "node generate-env.cjs",
+    "build:local": "set -a; [ -f .env.local ] && . ./.env.local; set +a; node generate-env.cjs && ng build",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "jest",
