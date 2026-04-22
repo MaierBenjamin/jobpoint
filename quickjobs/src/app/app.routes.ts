@@ -65,6 +65,10 @@ export const routes: Routes = [
     loadComponent: () => import('./scr/pages/checkout/checkout').then(m => m.Checkout),
   },
   {
+    path: 'checkout-success',
+    loadComponent: () => import('./scr/pages/checkout-success/checkout-success').then(m => m.CheckoutSuccess),
+  },
+  {
     path: 'admin',
     canActivate: [authGuard, adminGuard],
     loadComponent: () => import('./scr/pages/admin/admin').then(m => m.AdminComponent),
