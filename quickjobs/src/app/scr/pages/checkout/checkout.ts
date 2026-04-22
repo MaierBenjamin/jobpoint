@@ -21,6 +21,9 @@ export class Checkout implements OnInit {
   job = signal<Job | null>(null);
   application = signal<JobApplication | null>(null);
 
+  // Originalbetrag für Stripe (vor Abzug der -5 CHF)
+  originalTotal = computed(() => this.job()?.budget ?? 0);
+  // Anzeigebetrag (Original - 5 CHF)
   total = computed(() => (this.job()?.budget ?? 0) - 5);
 
   private route = inject(ActivatedRoute);
