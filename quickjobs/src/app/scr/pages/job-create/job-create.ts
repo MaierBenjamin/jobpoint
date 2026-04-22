@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { addDoc, collection, doc, getDoc, getDocs, query, serverTimestamp, Timestamp, where } from 'firebase/firestore';
+import { FirebaseError } from 'firebase/app';
+import { addDoc, collection, doc, getDoc, getDocs, query, serverTimestamp, where } from 'firebase/firestore';
 import { getFirebaseDb } from '../../../services/../firebase';
 import { AuthStateService } from '../../../auth-state.service';
 
@@ -42,14 +43,17 @@ export class JobCreate {
     todayStart.setHours(0, 0, 0, 0);
 
     const jobsRef = collection(db, 'jobs');
-    const q = query(
-      jobsRef,
-      where('createdBy', '==', userId),
-      where('createdAt', '>=', Timestamp.fromDate(todayStart)),
-    );
+    const q = query(jobsRef, where('createdBy', '==', userId));
 
     const snapshot = await getDocs(q);
-    return snapshot.size;
+    return snapshot.docs.filter((jobDoc) => {
+      const createdAt = (jobDoc.data() as { createdAt?: { toDate?: () => Date } }).createdAt;
+      if (!createdAt?.toDate) {
+        return false;
+      }
+
+      return createdAt.toDate() >= todayStart;
+    }).length;
   }
 
   constructor() {
@@ -81,10 +85,17 @@ export class JobCreate {
         return;
       }
 
-      const jobsCreatedToday = await this.getCreatedJobsTodayCount(user.uid);
-      if (jobsCreatedToday >= JobCreate.MAX_JOBS_PER_DAY) {
-        this.error = `Du kannst pro Tag maximal ${JobCreate.MAX_JOBS_PER_DAY} Jobs erstellen. Versuche es morgen erneut.`;
-        return;
+      const userDoc = await getDoc(doc(db, 'users', user.uid));
+      const profile = userDoc.exists()
+        ? userDoc.data() as { firstName?: string; lastName?: string; isCompany?: boolean; companyName?: string; isAdmin?: boolean }
+        : {};
+
+      if (!profile.isAdmin) {
+        const jobsCreatedToday = await this.getCreatedJobsTodayCount(user.uid);
+        if (jobsCreatedToday >= JobCreate.MAX_JOBS_PER_DAY) {
+          this.error = `Du kannst pro Tag maximal ${JobCreate.MAX_JOBS_PER_DAY} Jobs erstellen. Versuche es morgen erneut.`;
+          return;
+        }
       }
 
       const data: any = {
@@ -113,8 +124,6 @@ export class JobCreate {
 
       data.createdBy = user.uid;
 
-      const userDoc = await getDoc(doc(db, 'users', user.uid));
-      const profile = userDoc.exists() ? userDoc.data() as { firstName?: string; lastName?: string; isCompany?: boolean; companyName?: string } : {};
       const fullName = `${String(profile.firstName || '').trim()} ${String(profile.lastName || '').trim()}`.trim();
       const companyName = String(profile.companyName || '').trim();
       const isCompany = !!profile.isCompany;
@@ -127,7 +136,24 @@ export class JobCreate {
 
       await addDoc(collection(db, 'jobs'), data);
       this.router.navigate(['/jobs']);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      if (e instanceof FirebaseError) {
+        if (e.code === 'permission-denied') {
+          this.error = 'Keine Berechtigung zum Erstellen dieses Jobs. Bitte neu einloggen und erneut versuchen.';
+          return;
+        }
+
+        if (e.code === 'failed-precondition') {
+          this.error = 'Firestore benötigt noch einen Index für diese Abfrage. Bitte kurz später erneut versuchen.';
+          return;
+        }
+
+        if (e.code === 'unavailable') {
+          this.error = 'Firestore ist aktuell nicht erreichbar. Bitte Internetverbindung prüfen und erneut versuchen.';
+          return;
+        }
+      }
+
       this.error = 'Fehler beim Speichern. Bitte versuche es erneut.';
     } finally {
       this.loading = false;
