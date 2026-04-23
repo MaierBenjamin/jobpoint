@@ -402,8 +402,8 @@ export class JobService {
 
     const persistedJob = jobSnapshot.data() as Job;
 
-    if (persistedJob.status === 'assigned') {
-      throw new Error('Dieser Job wurde bereits vergeben.');
+    if (persistedJob.status === 'assigned' && persistedJob.paymentStatus === 'confirmed') {
+      throw new Error('Dieser Job wurde bereits bezahlt und bestätigt.');
     }
 
     const applicationsRef = collection(this.db, 'jobs', job.id, 'applications');
@@ -429,7 +429,7 @@ export class JobService {
         });
       } else {
         batch.update(applicationDoc.ref, {
-          status: 'rejected',
+          status: 'pending',
         });
       }
     });
@@ -521,6 +521,49 @@ export class JobService {
         { jobId },
       ).catch(() => undefined);
     }
+  }
+
+  async cancelPayment(jobId: string, employerId: string): Promise<void> {
+    const jobRef = doc(this.db, 'jobs', jobId);
+    const snapshot = await getDoc(jobRef);
+
+    if (!snapshot.exists()) {
+      throw new Error('Der Job existiert nicht mehr.');
+    }
+
+    const job = snapshot.data() as Job;
+
+    if (job.createdBy && job.createdBy !== employerId) {
+      throw new Error('Nur der Auftraggeber darf die Zahlung abbrechen.');
+    }
+
+    if (job.paymentStatus === 'confirmed') {
+      throw new Error('Eine bestätigte Zahlung kann nicht abgebrochen werden.');
+    }
+
+    const applicationsRef = collection(this.db, 'jobs', jobId, 'applications');
+    const applicationsSnapshot = await getDocs(applicationsRef);
+    const batch = writeBatch(this.db);
+
+    batch.update(jobRef, {
+      status: 'open',
+      assignedTo: null,
+      assignedApplicantName: null,
+      assignedAt: null,
+      selectedApplicationId: null,
+      paymentStatus: 'not_started',
+      paymentRequestedAt: null,
+      paymentConfirmedAt: null,
+    });
+
+    applicationsSnapshot.docs.forEach((applicationDoc) => {
+      batch.update(applicationDoc.ref, {
+        status: 'pending',
+        selectedAt: null,
+      });
+    });
+
+    await batch.commit();
   }
 
   async deleteJob(id: string): Promise<void> {
