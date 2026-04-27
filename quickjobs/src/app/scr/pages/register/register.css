@@ -279,6 +279,30 @@
   text-decoration: underline;
 }
 
+.home-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+  padding: 13px 20px;
+  border-radius: 14px;
+  background: rgba(99, 102, 241, 0.10);
+  border: 1.5px solid rgba(99, 102, 241, 0.30);
+  color: #4f46e5;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.2px;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+.home-btn:hover {
+  background: rgba(99, 102, 241, 0.18);
+  border-color: rgba(99, 102, 241, 0.55);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
 :host-context(body.dark-theme) .register-wrap {
   background:
     radial-gradient(900px 520px at 12% 0%, rgba(14, 165, 233, 0.2), transparent 62%),

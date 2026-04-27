@@ -38,6 +38,7 @@
         <span>Noch kein Konto?</span>
         <a routerLink="/register">Registrieren</a>
       </div>
+      <a routerLink="/" class="home-btn">← Zur Startseite</a>
     </form>
 
     <form class="form" (ngSubmit)="sendReset()" [formGroup]="resetForm" *ngIf="forgotMode">
@@ -61,6 +62,7 @@
       <div class="bottom">
         <button type="button" class="link-btn" (click)="toggleForgot()">Zurück zum Login</button>
       </div>
+      <a routerLink="/" class="home-btn">← Zur Startseite</a>
     </form>
   </div>
 </section>
