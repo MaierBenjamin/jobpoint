@@ -20,6 +20,7 @@ export class Dashboard implements OnInit {
   loadingApplicationsByJob = signal<Record<string, boolean>>({});
   loading = signal(true);
   deletingJobId = signal<string | null>(null);
+  cancellingPaymentJobId = signal<string | null>(null);
   selectingApplicationId = signal<string | null>(null);
   submittingRatingJobId = signal<string | null>(null);
   ratingForms = signal<Record<string, { points: number; reason: string }>>({});
@@ -93,6 +94,71 @@ export class Dashboard implements OnInit {
       this.error.set('Fehler beim Löschen des Jobs.');
     } finally {
       this.deletingJobId.set(null);
+    }
+  }
+
+  async cancelPayment(job: Job) {
+    const user = this.authState.user;
+
+    if (!user || !job.id || job.createdBy !== user.uid) {
+      this.error.set('Diese Zahlung kann nicht abgebrochen werden.');
+      return;
+    }
+
+    if (job.paymentStatus === 'confirmed') {
+      this.error.set('Eine bestätigte Zahlung kann nicht abgebrochen werden.');
+      return;
+    }
+
+    const shouldCancel = typeof window === 'undefined'
+      ? true
+      : window.confirm('Willst du die aktuelle Zahlung abbrechen? Die Bewerber-Auswahl wird wieder freigegeben.');
+
+    if (!shouldCancel) {
+      return;
+    }
+
+    this.cancellingPaymentJobId.set(job.id);
+    this.error.set('');
+    this.success.set('');
+
+    try {
+      await this.jobService.cancelPayment(job.id, user.uid);
+      this.createdJobs.update((jobs) =>
+        jobs.map((currentJob) =>
+          currentJob.id === job.id
+            ? {
+                ...currentJob,
+                status: 'open',
+                assignedTo: undefined,
+                assignedApplicantName: undefined,
+                assignedAt: undefined,
+                selectedApplicationId: undefined,
+                paymentStatus: 'not_started' as const,
+                paymentRequestedAt: undefined,
+                paymentConfirmedAt: undefined,
+              }
+            : currentJob
+        )
+      );
+      this.applicationsByJob.update((all) => {
+        if (!job.id) return all;
+        const applications = all[job.id] ?? [];
+        const nextApplications = applications.map((app) => ({
+          ...app,
+          status: 'pending' as const,
+          selectedAt: undefined,
+        }));
+        return {
+          ...all,
+          [job.id]: nextApplications,
+        };
+      });
+      this.success.set('Zahlung erfolgreich abgebrochen. Bewerberauswahl wurde zurückgesetzt.');
+    } catch (e: any) {
+      this.error.set(e?.message || 'Fehler beim Abbrechen der Zahlung.');
+    } finally {
+      this.cancellingPaymentJobId.set(null);
     }
   }
 

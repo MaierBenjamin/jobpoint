@@ -126,6 +126,14 @@
 								<div class="contact-release muted">
 									Kontaktdaten bleiben gesperrt, bis Stripe die Zahlung erfolgreich bestätigt.
 								</div>
+								<button
+									type="button"
+									class="cancel-payment-btn"
+									(click)="cancelPayment(job)"
+									[disabled]="cancellingPaymentJobId() === job.id"
+								>
+									{{ cancellingPaymentJobId() === job.id ? 'Bricht ab...' : 'Zahlung abbrechen' }}
+								</button>
 							</ng-template>
 							<div class="completion-hint" *ngIf="job.paymentStatus === 'confirmed'">
 								Wenn der Job abgeschlossen ist, melde dich per E-Mail oder Telefon.
