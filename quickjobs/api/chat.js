@@ -1,3 +1,24 @@
+import OpenAI from 'openai';
+
+const openAiApiKey = process.env.OPENAI_API_KEY?.trim() || '';
+const openai = openAiApiKey ? new OpenAI({ apiKey: openAiApiKey }) : null;
+
+const getRetryAfterHeader = (headers) => {
+  if (!headers) {
+    return null;
+  }
+
+  if (typeof headers.get === 'function') {
+    return headers.get('retry-after');
+  }
+
+  if (typeof headers['retry-after'] === 'string') {
+    return headers['retry-after'];
+  }
+
+  return null;
+};
+
 export default async function handler(req, res) {
   const parseRetryAfterSeconds = (value) => {
     if (!value) return 0;
@@ -32,61 +53,50 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid request: messages array required' });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
+    if (!openai) {
       return res.status(500).json({ error: 'OPENAI_API_KEY is not configured on the server' });
     }
 
     const maxRetries = 2;
-    let lastResponse = null;
     let parsedBody = null;
     let retryAfterSeconds = 0;
+    let statusCode = 500;
+    let lastError = null;
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      lastResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: 'gpt-3.5-turbo',
-          messages,
-          max_tokens: 150,
-        }),
-      });
-
-      const rawBody = await lastResponse.text();
       try {
-        parsedBody = rawBody ? JSON.parse(rawBody) : {};
-      } catch {
-        parsedBody = { error: { message: `Non-JSON response from OpenAI: ${rawBody.slice(0, 240)}` } };
-      }
-
-      if (lastResponse.status !== 429) {
+        parsedBody = await openai.chat.completions.create({
+          model: 'gpt-4o-mini',
+          messages,
+        });
+        statusCode = 200;
+        lastError = null;
         break;
+      } catch (error) {
+        lastError = error;
+        statusCode = Number(error?.status) || 500;
+        retryAfterSeconds = parseRetryAfterSeconds(getRetryAfterHeader(error?.headers));
+
+        const errorCode = error?.code;
+        const isQuotaError =
+          errorCode === 'insufficient_quota' || errorCode === 'billing_hard_limit_reached';
+
+        if (statusCode !== 429 || isQuotaError || attempt >= maxRetries) {
+          break;
+        }
+
+        const waitMs = retryAfterSeconds > 0 ? retryAfterSeconds * 1000 : 1500 * attempt;
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
       }
-
-      retryAfterSeconds = parseRetryAfterSeconds(lastResponse.headers.get('retry-after'));
-      const errorCode = parsedBody?.error?.code;
-      const isQuotaError = errorCode === 'insufficient_quota' || errorCode === 'billing_hard_limit_reached';
-
-      // Quota-related 429 errors won't recover with retry.
-      if (isQuotaError) {
-        break;
-      }
-
-      if (attempt >= maxRetries) {
-        break;
-      }
-
-      // Keep request times short for serverless/platform limits.
-      const waitMs = retryAfterSeconds > 0 ? retryAfterSeconds * 1000 : 1500 * attempt;
-      await new Promise(resolve => setTimeout(resolve, waitMs));
     }
 
-    if (!lastResponse.ok) {
+    if (lastError) {
       const payload = {
-        ...parsedBody,
+        error: {
+          message: lastError?.message || 'OpenAI request failed',
+          code: lastError?.code,
+          type: lastError?.type,
+        },
         retryAfterSeconds,
       };
 
@@ -94,7 +104,7 @@ export default async function handler(req, res) {
         res.setHeader('Retry-After', String(retryAfterSeconds));
       }
 
-      return res.status(lastResponse.status).json(payload);
+      return res.status(statusCode).json(payload);
     }
 
     return res.status(200).json(parsedBody);

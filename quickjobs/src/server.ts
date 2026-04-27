@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import OpenAI from 'openai';
 import { environment } from './environments/environment';
 import Stripe from 'stripe';
 
@@ -14,6 +15,8 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 const stripe = new Stripe(process.env['STRIPE_SECRET_KEY'] ?? '');
+const openAiApiKey = process.env['OPENAI_API_KEY']?.trim() || '';
+const openai = openAiApiKey ? new OpenAI({ apiKey: openAiApiKey }) : null;
 
 type FirestoreFieldValue = {
   integerValue?: string;
@@ -95,6 +98,19 @@ const parseRetryAfterSeconds = (value: string | null): number => {
   return Math.max(0, Math.ceil((dateMs - Date.now()) / 1000));
 };
 
+const getRetryAfterHeader = (headers: unknown): string | null => {
+  if (!headers || typeof headers !== 'object') {
+    return null;
+  }
+
+  const typedHeaders = headers as { get?: (name: string) => string | null; 'retry-after'?: string };
+  if (typeof typedHeaders.get === 'function') {
+    return typedHeaders.get('retry-after');
+  }
+
+  return typeof typedHeaders['retry-after'] === 'string' ? typedHeaders['retry-after'] : null;
+};
+
 app.use(express.json());
 
 /**
@@ -104,84 +120,67 @@ app.post('/api/chat', async (req, res) => {
   console.log('Chat API Request received:', req.body);
 
   try {
-    const { messages } = req.body;
-    const envWithOpenAi = environment as {
-      OPENAIAPIKEY?: string;
-      openaiApiKey?: string;
-    };
-    const openAiApiKey =
-      envWithOpenAi.OPENAIAPIKEY ||
-      envWithOpenAi.openaiApiKey ||
-      process.env['OPENAI_API_KEY'] ||
-      '';
+    const { messages } = req.body ?? {};
 
     if (!messages || !Array.isArray(messages)) {
       console.log('Invalid request: messages array required');
       return res.status(400).json({ error: 'Invalid request: messages array required' });
     }
 
-    if (!openAiApiKey) {
+    if (!openai) {
       console.log('OpenAI API key missing in environment');
       return res.status(500).json({ error: 'OpenAI API key is not configured' });
     }
 
-    console.log('Sending request to OpenAI with', messages.length, 'messages');
+    console.log('Sending request to OpenAI with frontend-provided messages');
 
     const maxRetries = 2;
-    let lastResponse: Response | null = null;
     let parsedBody: any = null;
     let retryAfterSeconds = 0;
+    let statusCode = 500;
+    let lastError: any = null;
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      lastResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${openAiApiKey}`
-        },
-        body: JSON.stringify({
-          model: 'gpt-3.5-turbo',
-          messages: messages,
-          max_tokens: 150
-        })
-      });
-
-      console.log(`OpenAI response status (attempt ${attempt}):`, lastResponse.status);
-
-      const rawBody = await lastResponse.text();
       try {
-        parsedBody = rawBody ? JSON.parse(rawBody) : {};
-      } catch {
-        parsedBody = { error: { message: `Non-JSON response from OpenAI: ${rawBody.slice(0, 240)}` } };
-      }
-
-      if (lastResponse.status !== 429) {
+        parsedBody = await openai.chat.completions.create({
+          model: 'gpt-4o-mini',
+          messages,
+        });
+        statusCode = 200;
+        lastError = null;
+        console.log(`OpenAI response status (attempt ${attempt}):`, statusCode);
         break;
+      } catch (error: any) {
+        lastError = error;
+        statusCode = Number(error?.status) || 500;
+        console.log(`OpenAI response status (attempt ${attempt}):`, statusCode);
+
+        retryAfterSeconds = parseRetryAfterSeconds(getRetryAfterHeader(error?.headers));
+        const errorCode = error?.code;
+        const isQuotaError = errorCode === 'insufficient_quota' || errorCode === 'billing_hard_limit_reached';
+
+        if (statusCode !== 429 || isQuotaError || attempt >= maxRetries) {
+          break;
+        }
+
+        const waitMs = retryAfterSeconds > 0 ? retryAfterSeconds * 1000 : 1500 * attempt;
+        console.log(`Rate limited. Waiting ${waitMs}ms before retry ${attempt + 1}...`);
+        await new Promise(resolve => setTimeout(resolve, waitMs));
       }
-
-      retryAfterSeconds = parseRetryAfterSeconds(lastResponse.headers.get('retry-after'));
-      const errorCode = parsedBody?.error?.code;
-      const isQuotaError = errorCode === 'insufficient_quota' || errorCode === 'billing_hard_limit_reached';
-
-      // Quota-related 429 errors won't recover with retry.
-      if (isQuotaError || attempt >= maxRetries) {
-        break;
-      }
-
-      // Keep request times short for server and reverse-proxy limits.
-      const waitMs = retryAfterSeconds > 0 ? retryAfterSeconds * 1000 : 1500 * attempt;
-      console.log(`Rate limited. Waiting ${waitMs}ms before retry ${attempt + 1}...`);
-      await new Promise(resolve => setTimeout(resolve, waitMs));
     }
 
-    if (!lastResponse!.ok) {
-      console.log('OpenAI error:', parsedBody);
+    if (lastError) {
+      console.log('OpenAI error:', lastError);
       if (retryAfterSeconds > 0) {
         res.setHeader('Retry-After', String(retryAfterSeconds));
       }
 
-      return res.status(lastResponse!.status).json({
-        ...parsedBody,
+      return res.status(statusCode).json({
+        error: {
+          message: lastError?.message || 'OpenAI request failed',
+          code: lastError?.code,
+          type: lastError?.type,
+        },
         retryAfterSeconds,
       });
     }
