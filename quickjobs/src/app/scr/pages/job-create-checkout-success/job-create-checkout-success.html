@@ -1,0 +1,59 @@
+<section class="success-page">
+  <div class="glow glow-left" aria-hidden="true"></div>
+  <div class="glow glow-right" aria-hidden="true"></div>
+
+  <article class="success-card" role="status" aria-live="polite">
+    <div *ngIf="loading()" class="state loading-state">
+      <span class="spinner" aria-hidden="true"></span>
+      Zahlung wird verarbeitet...
+    </div>
+
+    <ng-container *ngIf="!loading() && paymentSucceeded()">
+      <div class="badge-row">
+        <span class="success-badge">Zahlung bestätigt</span>
+      </div>
+
+      <div class="checkmark" aria-hidden="true">&#10003;</div>
+      <h1>Job erfolgreich erstellt</h1>
+      <p class="lead">
+        Dein Dringend-Boost wurde bezahlt und der Job ist jetzt veröffentlicht.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Boost</span>
+          <strong>Dringend (1.90 CHF)</strong>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Status</span>
+          <strong>Live auf der Plattform</strong>
+        </div>
+      </div>
+
+      <p *ngIf="error()" class="state error">{{ error() }}</p>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" (click)="goToJobs()">Zu den Jobs</button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!loading() && paymentFailed()">
+      <div class="badge-row">
+        <span class="failure-badge">Job nicht erstellt</span>
+      </div>
+
+      <div class="checkmark failed" aria-hidden="true">!</div>
+      <h1>Zahlung nicht erfolgreich</h1>
+      <p class="lead">
+        Die Zahlung wurde nicht bestätigt. Der Job wurde deshalb nicht erstellt.
+      </p>
+
+      <p class="state error">{{ error() }}</p>
+
+      <div class="actions dual-actions">
+        <button type="button" class="btn-secondary" (click)="retryPayment()">Erneut versuchen</button>
+        <button type="button" class="btn-primary" (click)="goToJobs()">Zu den Jobs</button>
+      </div>
+    </ng-container>
+  </article>
+</section>
