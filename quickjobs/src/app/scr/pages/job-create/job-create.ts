@@ -64,7 +64,7 @@ export class JobCreate {
       qualifications: ['', [Validators.maxLength(400)]],
       category: ['', Validators.required],
       location: ['', Validators.required],
-      budget: [null, [Validators.required, Validators.min(1)]],
+      budget: [null, [Validators.required, Validators.min(10)]],
       isUrgent: [false],
     });
   }
