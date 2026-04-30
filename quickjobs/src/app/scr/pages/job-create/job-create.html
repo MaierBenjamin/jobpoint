@@ -62,9 +62,9 @@
 			</div>
 			<div class="form-row">
 				<label for="budget">Budget (CHF)</label>
-				<input id="budget" type="number" min="1" formControlName="budget" placeholder="z.B. 100" [class.invalid]="form.controls['budget'].touched && form.controls['budget'].invalid" />
+				<input id="budget" type="number" min="10" formControlName="budget" placeholder="z.B. 100" [class.invalid]="form.controls['budget'].touched && form.controls['budget'].invalid" />
 				<div class="err" *ngIf="form.controls['budget'].touched && form.controls['budget'].invalid">
-					Budget ist erforderlich und muss positiv sein
+					Budget ist erforderlich und muss mindestens 10 CHF betragen
 				</div>
 			</div>
 			<div class="urgent-row">
