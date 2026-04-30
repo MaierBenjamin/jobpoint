@@ -46,6 +46,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./scr/pages/job-create/job-create').then(m => m.JobCreate),
   },
+  {
+    path: 'jobs/create/checkout-success',
+    canActivate: [authGuard],
+    loadComponent: () => import('./scr/pages/job-create-checkout-success/job-create-checkout-success').then(m => m.JobCreateCheckoutSuccess),
+  },
  {
     path: 'jobs/:id/apply',
     canActivate: [authGuard],
