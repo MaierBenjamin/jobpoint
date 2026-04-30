@@ -479,6 +479,50 @@
   color: #8ea5cb;
 }
 
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .chat-page {
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .chat-shell {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    width: 100%;
+  }
+
+  .chat-header {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sub {
+    display: none;
+  }
+
+  .bubble-wrap {
+    max-width: calc(100vw - 80px);
+  }
+
+  .chat-input {
+    padding: 10px 10px;
+    gap: 8px;
+  }
+
+  .composer-footer span:last-child {
+    display: none;
+  }
+
+  .send-btn {
+    min-width: 72px;
+    padding: 0 12px;
+    font-size: 0.85rem;
+  }
+}
+
 :host-context(body.dark-theme) .composer textarea:focus {
   background: transparent !important;
   border: none !important;
