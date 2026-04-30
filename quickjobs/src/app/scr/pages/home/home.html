@@ -160,7 +160,9 @@
                 <div class="card__details">
                   <div class="detail-row">{{ card.time }}</div>
                   <div class="detail-row">{{ card.location }}</div>
-                  <div class="detail-row">Bewerbungen: {{ card.applicationCount }}</div>
+                  <div class="detail-row">
+  {{ card.applicationCount }} Bewerbung{{ card.applicationCount === 1 ? '' : 'en' }}
+</div>
                   <div class="detail-row price">{{ card.price }}</div>
                 </div>
 
