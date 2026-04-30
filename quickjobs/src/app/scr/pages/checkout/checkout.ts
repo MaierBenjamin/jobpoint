@@ -21,11 +21,11 @@ export class Checkout implements OnInit {
 
   // Originalbetrag für Stripe (vor Abzug der -5 CHF)
   originalTotal = computed(() => this.job()?.budget ?? 0);
-  // Anzeigebetrag (Original - und Anzeige
-  originalTotal = computed(() => this.job()?.budget ?? 0);
-  // Anzeigebetrag (Originalbetrag)
-  total = computed(() => this.originalTotal()
+  // Anzeigebetrag: Budget abzüglich 5 CHF Servicepauschale
+  total = computed(() => (this.originalTotal() || 0) - 5);
+
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private authState = inject(AuthStateService);
   private jobService = inject(JobService);
 
