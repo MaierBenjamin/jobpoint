@@ -761,6 +761,11 @@
   min-height: 234px;
 }
 
+.job-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
 .popular-jobs-state {
   font-size: 14px;
   color: #475569;
