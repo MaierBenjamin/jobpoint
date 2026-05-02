@@ -29,7 +29,6 @@ export class Checkout implements OnInit {
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private authState = inject(AuthStateService);
   private jobService = inject(JobService);
   private http = inject(HttpClient);
