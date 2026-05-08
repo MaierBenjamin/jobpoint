@@ -53,7 +53,7 @@
 			</button>
 		</div>
 
-		<div *ngIf="applied" class="applied-msg">Bewerbung erfolgreich.</div>
+		<div *ngIf="successMessage" class="applied-msg">{{ successMessage }}</div>
 		<div *ngIf="job.status !== 'open' && !applied && !isOwnJob()" class="job-closed-msg">
 			Dieser Job ist nicht mehr offen für Bewerbungen.
 		</div>

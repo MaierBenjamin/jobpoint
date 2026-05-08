@@ -21,6 +21,7 @@ export class JobDetail implements OnInit {
   successMessage = '';
   motivation = '';
   applied = false;
+  alreadyApplied = false;
   submittingApplication = false;
 
   // Anzeigebetrag: Budget - 5 CHF (ohne MWSt)
@@ -56,6 +57,11 @@ export class JobDetail implements OnInit {
           this.jobService.hasAppliedToJob(this.job.id, user.uid),
           timeout,
         ]);
+
+        if (this.applied) {
+          this.alreadyApplied = true;
+          this.successMessage = 'Du hast dich bereits auf diesen Job beworben.';
+        }
       } catch {
         this.applied = false;
         this.statusHint = 'Bewerbungsstatus konnte nicht geladen werden. Du kannst dich trotzdem bewerben.';
@@ -112,6 +118,7 @@ export class JobDetail implements OnInit {
 
       this.zone.run(() => {
         this.applied = true;
+        this.alreadyApplied = true;
         this.successMessage = 'Bewerbung erfolgreich.';
         this.motivation = '';
         this.submittingApplication = false;

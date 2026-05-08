@@ -309,6 +309,11 @@ export class JobService {
     const applicantAboutMe = (profile.aboutMe || '').trim();
 
     try {
+      const alreadyApplied = await this.hasAppliedToJob(job.id, applicantId);
+      if (alreadyApplied) {
+        throw new Error('Du hast dich bereits auf diesen Job beworben.');
+      }
+
       await addDoc(collection(this.db, 'jobs', job.id, 'applications'), {
         jobId: job.id,
         applicantId,
